@@ -1,0 +1,2958 @@
+<!DOCTYPE html>
+<html lang="ml" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DiGi HuB - Accounts & Stock</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%23211e1f'/%3E%3Ccircle cx='50' cy='50' r='43' fill='none' stroke='%23ffffff' stroke-width='2.5'/%3E%3Cg fill='none' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 45 L27 28 L36 34 L25 51 Z' stroke='%2382c341'/%3E%3Cpath d='M34 36 L47 36 M28 49 L33 54 M52 70 C57 74 63 70 61 64 L54 58 M61 64 C66 68 72 64 70 58 L61 50 M70 58 C75 61 80 56 77 51 L71 46' stroke='%2382c341'/%3E%3Cpath d='M84 45 L73 28 L64 34 L75 51 Z' stroke='%23009fe3'/%3E%3Cpath d='M66 36 L48 36 C42 36 37 40 37 45 L37 50 C37 53 41 53 43 49 L46 43 L54 43 C58 43 60 47 64 49 L73 53' stroke='%23009fe3'/%3E%3Cellipse cx='34' cy='56' rx='4.5' ry='3' transform='rotate(-35 34 56)' stroke='%23009fe3'/%3E%3Cellipse cx='39' cy='61' rx='5' ry='3.2' transform='rotate(-35 39 61)' stroke='%23009fe3'/%3E%3Cellipse cx='44' cy='66' rx='5' ry='3.2' transform='rotate(-35 44 66)' stroke='%23009fe3'/%3E%3Cellipse cx='49' cy='70' rx='4.2' ry='2.8' transform='rotate(-35 49 70)' stroke='%23009fe3'/%3E%3C/g%3E%3C/svg%3E" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/davidshimjs/qrcodejs/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg-grad: radial-gradient(circle at 12% 10%, #0d2b3e 0%, #07121c 45%, #091d16 100%);
+      --glass-bg: rgba(15, 23, 38, 0.78);
+      --glass-strong: rgba(22, 33, 52, 0.94);
+      --glass-border: rgba(255, 255, 255, 0.13);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #009fe3;
+      --accent-green: #82c341;
+      --income: #16a34a;
+      --income-bright: #4ade80;
+      --income-glass: rgba(34, 197, 94, 0.16);
+      --income-glow: rgba(74, 222, 128, 0.35);
+      --expense: #dc2626;
+      --expense-bright: #f87171;
+      --expense-glass: rgba(239, 68, 68, 0.16);
+      --expense-glow: rgba(248, 113, 113, 0.35);
+      --warn: #f59e0b;
+      --input-bg: rgba(8, 13, 24, 0.88);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    [data-theme="light"] {
+      --bg-grad: linear-gradient(135deg, #d8f3dc 0%, #e0f2fe 55%, #d1fae5 100%);
+      --glass-bg: rgba(255, 255, 255, 0.84);
+      --glass-strong: rgba(240, 249, 255, 0.96);
+      --glass-border: rgba(15, 23, 42, 0.14);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --income-bright: #15803d;
+      --expense-bright: #b91c1c;
+      --input-bg: #ffffff;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+
+    body {
+      background: var(--bg-grad);
+      background-attachment: fixed;
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 12px;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; }
+
+    /* Sticky Header */
+    .header {
+      position: sticky; top: 8px; z-index: 900;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 10px 16px; border-radius: 20px;
+      background: var(--glass-bg); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+      border: 1.5px solid var(--glass-border); box-shadow: var(--shadow); margin-bottom: 16px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .logo-circle { width: 58px; height: 58px; border-radius: 50%; overflow: hidden; flex-shrink: 0; box-shadow: 0 0 18px rgba(0, 159, 227, 0.45); }
+    .logo-circle svg { width: 100%; height: 100%; display: block; }
+    .brand-text h1 { font-size: 1.48rem; font-weight: 800; background: linear-gradient(90deg, #009fe3, #82c341); -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 1.1; }
+    .brand-text small { font-size: 0.82rem; color: var(--text-muted); font-weight: 600; }
+
+    .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .time-pill { padding: 7px 14px; border-radius: 24px; background: var(--glass-strong); border: 1px solid var(--glass-border); font-size: 0.96rem; font-weight: 700; }
+
+    .user-pill {
+      padding: 6px 14px; border-radius: 24px;
+      background: linear-gradient(135deg, rgba(0, 159, 227, 0.2), rgba(130, 195, 65, 0.2));
+      border: 1.5px solid var(--primary); color: var(--text-main);
+      font-size: 0.88rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 6px;
+    }
+    .sync-pill {
+      padding: 7px 12px; border-radius: 24px; background: var(--glass-strong);
+      border: 1.5px solid var(--glass-border); color: var(--text-main);
+      font-size: 0.85rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 5px;
+    }
+    .sync-pill.synced { border-color: var(--income-bright); color: var(--income-bright); }
+    .sync-pill.syncing { border-color: var(--primary); color: var(--primary); }
+    .sync-pill.error { border-color: var(--expense-bright); color: var(--expense-bright); }
+
+    .qr-pill {
+      padding: 7px 12px; border-radius: 24px;
+      background: linear-gradient(135deg, rgba(22, 163, 74, 0.22), rgba(0, 159, 227, 0.22));
+      border: 1.5px solid var(--income-bright); color: var(--income-bright);
+      font-size: 0.85rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 5px;
+    }
+
+    .theme-toggle {
+      width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid var(--glass-border);
+      background: var(--glass-strong); color: var(--text-main); font-size: 1.05rem;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+
+    /* Tabs */
+    .tabs { display: flex; gap: 10px; margin-bottom: 16px; overflow-x: auto; padding-bottom: 4px; }
+    .tab-btn {
+      padding: 12px 20px; border: 1.5px solid var(--glass-border); border-radius: 14px;
+      background: var(--glass-bg); color: var(--text-main); font-weight: 700; font-size: 0.98rem;
+      cursor: pointer; white-space: nowrap; transition: all 0.2s;
+    }
+    .tab-btn.active { background: linear-gradient(135deg, #009fe3, #82c341); color: #07121c; border-color: transparent; }
+
+    /* Stats */
+    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+    .stats-row-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 14px; }
+    .stats-row-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .stat-card {
+      padding: 14px 10px; border-radius: 18px; background: var(--glass-bg);
+      border: 1.5px solid var(--glass-border); text-align: center; box-shadow: var(--shadow);
+    }
+    .stat-card.wallet-card { border-top: 3px solid var(--income-bright); }
+    .stat-card.bank-card { border-top: 3px solid var(--primary); }
+    .stat-card span { font-size: 0.82rem; color: var(--text-muted); font-weight: 700; }
+    .stat-card h2 { font-size: 1.45rem; margin-top: 4px; font-weight: 800; }
+
+    /* Cash Management Quick Actions */
+    .cash-action-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .cash-btn {
+      padding: 12px 10px; border-radius: 14px; border: 1.5px solid var(--glass-border);
+      background: var(--glass-strong); color: var(--text-main); font-weight: 700; font-size: 0.92rem;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
+      transition: all 0.2s;
+    }
+    .cash-btn.btn-tr { border-color: rgba(0, 159, 227, 0.45); color: var(--primary); }
+    .cash-btn.btn-tr:hover { background: rgba(0, 159, 227, 0.18); transform: translateY(-1px); }
+    .cash-btn.btn-ci { border-color: rgba(74, 222, 128, 0.45); color: var(--income-bright); }
+    .cash-btn.btn-ci:hover { background: rgba(34, 197, 94, 0.18); transform: translateY(-1px); }
+    .cash-btn.btn-co { border-color: rgba(248, 113, 113, 0.45); color: var(--expense-bright); }
+    .cash-btn.btn-co:hover { background: rgba(239, 68, 68, 0.18); transform: translateY(-1px); }
+
+    /* Glass Panels */
+    .glass {
+      background: var(--glass-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border: 1.5px solid var(--glass-border); border-radius: 22px; padding: 20px;
+      box-shadow: var(--shadow); margin-bottom: 18px;
+    }
+    .panel-title { font-size: 1.1rem; font-weight: 800; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+
+    .edit-mode-btn {
+      padding: 6px 14px; border-radius: 20px; border: 1.5px solid var(--glass-border);
+      background: var(--glass-strong); color: var(--text-muted); font-size: 0.84rem; font-weight: 700; cursor: pointer;
+    }
+    .edit-mode-btn.active { background: rgba(0, 159, 227, 0.22); border-color: var(--primary); color: var(--primary); }
+
+    /* Cards */
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; }
+    .service-card {
+      position: relative; padding: 18px 14px; border-radius: 18px; font-size: 1.02rem; font-weight: 700;
+      cursor: pointer; text-align: center; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 7px; background: var(--glass-strong); border: 1.5px solid var(--glass-border);
+      color: var(--text-main); transition: all 0.2s; min-height: 88px; user-select: none;
+    }
+    .card-in { border-color: rgba(74, 222, 128, 0.38); background: linear-gradient(145deg, rgba(22, 163, 74, 0.18), var(--glass-strong)); }
+    .card-in:hover { border-color: var(--income-bright); box-shadow: 0 6px 22px var(--income-glow); transform: translateY(-2px); }
+    .card-out { border-color: rgba(248, 113, 113, 0.38); background: linear-gradient(145deg, rgba(220, 38, 38, 0.18), var(--glass-strong)); }
+    .card-out:hover { border-color: var(--expense-bright); box-shadow: 0 6px 22px var(--expense-glow); transform: translateY(-2px); }
+    .card-partner { border-color: rgba(0, 159, 227, 0.45); background: linear-gradient(145deg, rgba(0, 159, 227, 0.2), var(--glass-strong)); }
+    .card-partner:hover { border-color: var(--primary); box-shadow: 0 6px 22px rgba(0, 159, 227, 0.35); transform: translateY(-2px); }
+    .card-add { border: 2px dashed var(--glass-border); background: rgba(255, 255, 255, 0.02); color: var(--text-muted); }
+    .card-add:hover { border-color: var(--primary); color: var(--primary); }
+    .card-icon { font-size: 1.55rem; }
+    .profit-tag { font-size: 0.7rem; padding: 2px 8px; border-radius: 10px; background: rgba(0, 159, 227, 0.2); color: var(--primary); border: 1px solid rgba(0, 159, 227, 0.35); font-weight: 700; }
+    .edit-badge { position: absolute; top: -8px; right: -8px; background: var(--primary); color: #fff; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; }
+    .service-card.editing { border-style: dashed; border-color: var(--primary); }
+
+    .action-dual-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .stock-sale-trigger {
+      width: 100%; padding: 18px 16px; border-radius: 18px; border: 1.5px solid rgba(0, 159, 227, 0.55);
+      background: linear-gradient(135deg, rgba(0, 159, 227, 0.24), rgba(130, 195, 65, 0.22));
+      color: var(--text-main); font-size: 1.05rem; font-weight: 800; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .cart-trigger {
+      border-color: rgba(130, 195, 65, 0.65);
+      background: linear-gradient(135deg, rgba(130, 195, 65, 0.26), rgba(0, 159, 227, 0.22));
+    }
+
+    /* Partner Chips Bar */
+    .partner-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .partner-chip {
+      padding: 10px 16px; border-radius: 14px; border: 1.5px solid var(--glass-border);
+      background: var(--glass-strong); color: var(--text-main); font-weight: 700; font-size: 0.94rem;
+      cursor: pointer; transition: 0.2s; display: flex; align-items: center; gap: 6px;
+    }
+    .partner-chip.active { background: linear-gradient(135deg, #009fe3, #82c341); color: #07121c; border-color: transparent; }
+    .partner-chip.add-chip { border-style: dashed; border-color: var(--primary); color: var(--primary); }
+
+    /* Direction Arrows */
+    .arrow-red { color: var(--expense-bright); font-weight: 900; font-size: 1.25rem; }
+    .arrow-green { color: var(--income-bright); font-weight: 900; font-size: 1.25rem; }
+
+    /* Modals */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 2000; background: rgba(4, 8, 16, 0.78);
+      backdrop-filter: blur(10px); display: none; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      width: 100%; max-width: 520px; max-height: 92vh; overflow-y: auto;
+      background: var(--glass-strong); border: 1.5px solid var(--glass-border);
+      border-radius: 24px; padding: 22px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+    }
+    .modal-box.wide { max-width: 660px; }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--glass-border); }
+    .close-btn { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--glass-border); background: rgba(255, 255, 255, 0.08); color: var(--text-main); cursor: pointer; }
+
+    /* QR Display Box */
+    .qr-display-wrap {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: #ffffff; padding: 18px; border-radius: 18px; margin: 14px auto; width: fit-content;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    .qr-meta { text-align: center; margin-top: 10px; color: #0f172a; font-weight: 800; font-size: 0.95rem; }
+
+    /* Forms */
+    .form-group { margin-bottom: 14px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    label { display: block; font-size: 0.9rem; color: var(--text-muted); margin-bottom: 6px; font-weight: 700; }
+    input, select, textarea {
+      width: 100%; padding: 12px 14px; border-radius: 14px; border: 1.5px solid var(--glass-border);
+      background: var(--input-bg); color: var(--text-main); font-size: 1rem; outline: none;
+    }
+    input[type="checkbox"] { width: auto; transform: scale(1.15); cursor: pointer; }
+
+    /* Split Payment Box */
+    .split-panel {
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(0, 159, 227, 0.1);
+      border: 1.5px dashed var(--primary);
+      margin-bottom: 14px;
+    }
+    .split-panel.open { display: grid; }
+
+    /* Balance Pill inside Withdraw Modal */
+    .bal-info-strip {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 11px 14px; border-radius: 14px;
+      background: rgba(34, 197, 94, 0.14);
+      border: 1.5px solid rgba(74, 222, 128, 0.4);
+      margin-bottom: 14px; font-weight: 800; font-size: 0.94rem;
+    }
+
+    .switch-box {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 13px 15px; border-radius: 14px; background: var(--input-bg);
+      border: 1.5px solid var(--glass-border); margin-bottom: 16px; cursor: pointer;
+    }
+    .switch-box small { display: block; color: var(--text-muted); font-size: 0.78rem; margin-top: 2px; font-weight: 500; }
+    .switch { position: relative; width: 48px; height: 26px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; inset: 0; background: #475569; border-radius: 26px; transition: 0.25s; }
+    .slider:before { content: ""; position: absolute; height: 20px; width: 20px; left: 3px; bottom: 3px; background: #fff; border-radius: 50%; transition: 0.25s; }
+    .switch input:checked + .slider { background: linear-gradient(135deg, #009fe3, #82c341); }
+    .switch input:checked + .slider:before { transform: translateX(22px); }
+
+    .toggle-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .pay-combo-row { display: grid; grid-template-columns: 0.95fr 1.2fr auto; gap: 8px; margin-bottom: 14px; align-items: stretch; }
+    .mode-btn { padding: 12px 10px; border-radius: 14px; border: 1.5px solid var(--glass-border); background: var(--input-bg); color: var(--text-main); font-size: 0.92rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; }
+    .mode-btn.active { background: rgba(0, 159, 227, 0.22); border-color: var(--primary); }
+    .mode-btn.active-red { background: rgba(220, 38, 38, 0.22); border-color: var(--expense-bright); color: var(--expense-bright); }
+    .mode-btn.active-green { background: rgba(34, 197, 94, 0.22); border-color: var(--income-bright); color: var(--income-bright); }
+    .mode-btn.active-warn { background: rgba(245, 158, 11, 0.22); border-color: var(--warn); color: var(--warn); }
+
+    .btn-action { width: 100%; padding: 14px; border-radius: 14px; border: none; font-weight: 800; font-size: 1rem; cursor: pointer; color: #fff; }
+    .btn-income { background: linear-gradient(135deg, #16a34a, #22c55e); }
+    .btn-expense { background: linear-gradient(135deg, #dc2626, #ef4444); }
+    .btn-primary { background: linear-gradient(135deg, #009fe3, #0284c7); }
+    .btn-danger-outline { width: 100%; margin-top: 10px; padding: 12px; border-radius: 14px; border: 1.5px solid rgba(248, 113, 113, 0.45); background: rgba(239, 68, 68, 0.12); color: var(--expense-bright); font-weight: 700; cursor: pointer; }
+    .btn-secondary { padding: 9px 14px; border-radius: 12px; border: 1.5px solid var(--glass-border); background: var(--glass-strong); color: var(--text-main); font-weight: 700; cursor: pointer; font-size: 0.88rem; }
+
+    .profit-bar { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; padding: 12px 15px; border-radius: 13px; background: var(--input-bg); border: 1.5px solid rgba(74, 222, 128, 0.3); margin-bottom: 14px; font-weight: 700; }
+
+    .user-select-item {
+      padding: 14px 16px; border-radius: 14px; border: 1.5px solid var(--glass-border);
+      background: var(--input-bg); margin-bottom: 10px; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center; transition: 0.2s;
+    }
+    .user-select-item:hover, .user-select-item.active { border-color: var(--primary); background: rgba(0, 159, 227, 0.16); }
+
+    /* Cart items list */
+    .cart-list { max-height: 200px; overflow-y: auto; margin-bottom: 14px; border: 1px solid var(--glass-border); border-radius: 14px; padding: 8px; background: var(--input-bg); }
+    .cart-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 6px; border-bottom: 1px solid var(--glass-border); font-size: 0.92rem; }
+    .cart-row:last-child { border-bottom: none; }
+
+    /* Autocomplete */
+    .autocomplete-wrapper { position: relative; }
+    .autocomplete-list { position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 2500; background: var(--glass-strong); border: 1.5px solid var(--primary); border-radius: 13px; max-height: 190px; overflow-y: auto; display: none; box-shadow: var(--shadow); }
+    .autocomplete-item { padding: 11px 14px; cursor: pointer; border-bottom: 1px solid var(--glass-border); display: flex; justify-content: space-between; align-items: center; }
+    .autocomplete-item:hover { background: rgba(0, 159, 227, 0.25); }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; margin-top: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 11px 9px; text-align: left; border-bottom: 1px solid var(--glass-border); }
+    th { color: var(--text-muted); background: var(--glass-strong); white-space: nowrap; }
+    .badge { padding: 4px 10px; border-radius: 20px; font-size: 0.78rem; font-weight: 700; display: inline-block; white-space: nowrap; }
+    .badge-in { background: var(--income-glass); color: var(--income-bright); border: 1px solid var(--income); }
+    .badge-out { background: var(--expense-glass); color: var(--expense-bright); border: 1px solid var(--expense); }
+    .badge-transfer { background: rgba(0, 159, 227, 0.18); color: var(--primary); border: 1px solid var(--primary); }
+    .badge-warn { background: rgba(245, 158, 11, 0.16); color: var(--warn); border: 1px solid var(--warn); }
+    .badge-click { cursor: pointer; }
+    .del-btn { padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(248, 113, 113, 0.4); background: rgba(239, 68, 68, 0.15); color: var(--expense-bright); cursor: pointer; }
+    .low-stock-row { background: rgba(239, 68, 68, 0.14); }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    @media (max-width: 600px) {
+      body { padding: 8px; }
+      .card-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+      .action-dual-grid { grid-template-columns: 1fr; }
+      .cash-btn { font-size: 0.8rem; padding: 11px 6px; }
+      .service-card { padding: 16px 10px; min-height: 82px; font-size: 0.96rem; }
+      .time-pill { font-size: 0.84rem; padding: 6px 10px; }
+      .stat-card h2 { font-size: 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <!-- Header -->
+  <header class="header">
+    <div class="brand">
+      <div class="logo-circle">
+        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="50" cy="50" r="49" fill="#211e1f"/>
+          <circle cx="50" cy="50" r="44" fill="none" stroke="#ffffff" stroke-width="2.2"/>
+          <g fill="none" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 46 L26 28 L35 34 L24 52 Z" stroke="#82c341"/>
+            <path d="M33 36 L47 36" stroke="#82c341"/>
+            <path d="M27 50 L32 54" stroke="#82c341"/>
+            <path d="M51 70 C56 75 63 70 60 64 L53 57" stroke="#82c341"/>
+            <path d="M60 64 C66 68 72 64 69 57 L60 49" stroke="#82c341"/>
+            <path d="M69 57 C75 61 80 56 77 50 L71 45" stroke="#82c341"/>
+            <path d="M85 46 L74 28 L65 34 L76 52 Z" stroke="#009fe3"/>
+            <path d="M67 36 L48 36 C42 36 37 40 37 45 L37 50 C37 53 41 53 43 49 L46 43 L54 43 C58 43 60 47 64 49 L73 53" stroke="#009fe3"/>
+            <ellipse cx="34" cy="56" rx="4.4" ry="3" transform="rotate(-35 34 56)" stroke="#009fe3"/>
+            <ellipse cx="39" cy="61" rx="4.8" ry="3.1" transform="rotate(-35 39 61)" stroke="#009fe3"/>
+            <ellipse cx="44" cy="66" rx="4.8" ry="3.1" transform="rotate(-35 44 66)" stroke="#009fe3"/>
+            <ellipse cx="49" cy="70" rx="4.1" ry="2.7" transform="rotate(-35 49 70)" stroke="#009fe3"/>
+          </g>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>DiGi HuB</h1>
+        <small>Accounts & Stock</small>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <div class="time-pill" id="liveTime">--:-- --</div>
+      <div class="time-pill" id="liveDate">--/--/----</div>
+      <button class="qr-pill" onclick="openUpiQrModal('')" title="UPI QR Code കാണിക്കുക">📱 Pay QR</button>
+      <button class="user-pill" id="activeUserBtn" onclick="openUserSelectModal()" title="യൂസർ മാറ്റാൻ ക്ലിക്ക് ചെയ്യുക">
+        👤 <span id="activeUserDisplay">Select User</span>
+      </button>
+      <button class="sync-pill" id="syncBtn" onclick="openSyncModal()">☁️ Sync</button>
+      <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()" title="Day / Night Theme">☀️</button>
+    </div>
+  </header>
+
+  <!-- Tabs -->
+  <nav class="tabs">
+    <button class="tab-btn active" id="tabBtnHome" onclick="switchTab('home', this)">🏠 Home</button>
+    <button class="tab-btn" id="tabBtnPartners" onclick="switchTab('partners', this)">🤝 Partner Ledger</button>
+    <button class="tab-btn" id="tabBtnStock" onclick="switchTab('stock', this)">📦 Stock</button>
+    <button class="tab-btn" id="tabBtnAccounts" onclick="switchTab('accounts', this)">💰 Accounts</button>
+    <button class="tab-btn" id="tabBtnReports" onclick="switchTab('reports', this)">📊 Reports</button>
+    <button class="tab-btn" id="tabBtnUsers" onclick="switchTab('users', this)">👥 Users</button>
+  </nav>
+
+  <!-- 1. HOME TAB -->
+  <section id="home" class="section active">
+    <div class="stats-row">
+      <div class="stat-card"><span>Today IN</span><h2 id="todayIn" style="color: var(--income-bright);">₹0</h2></div>
+      <div class="stat-card"><span>Today OUT</span><h2 id="todayOut" style="color: var(--expense-bright);">₹0</h2></div>
+      <div class="stat-card"><span>Today Profit</span><h2 id="todayProfit" style="color: var(--primary);">₹0</h2></div>
+    </div>
+
+    <div class="glass">
+      <div class="panel-title">
+        <span style="color: var(--income-bright);">⬇️ Services / വരുമാനം (IN)</span>
+        <button class="edit-mode-btn" id="editServiceBtn" onclick="toggleEditMode('Income')">✏️ Edit Cards</button>
+      </div>
+      <div class="card-grid" id="serviceCardsGrid"></div>
+    </div>
+
+    <div class="glass">
+      <div class="panel-title">
+        <span style="color: var(--expense-bright);">⬆️ Expenses / ചെലവുകൾ (OUT)</span>
+        <button class="edit-mode-btn" id="editExpenseBtn" onclick="toggleEditMode('Expense')">✏️ Edit Cards</button>
+      </div>
+      <div class="card-grid" id="expenseCardsGrid"></div>
+    </div>
+
+    <div class="glass">
+      <div class="panel-title">
+        <span style="color: var(--primary);">🤝 Partner Ledger (Akshaya)</span>
+        <button class="edit-mode-btn" onclick="openAddPartnerModal()">➕ Add Partner</button>
+      </div>
+      <div class="card-grid" id="homePartnerCardsGrid"></div>
+    </div>
+
+    <div class="glass">
+      <div class="panel-title"><span>📦 സ്റ്റോക്ക് വിൽപന & മൾട്ടി-ഐറ്റം ബിൽ</span></div>
+      <div class="action-dual-grid">
+        <button class="stock-sale-trigger" onclick="openStockSaleModal()">⚡ Quick Stock Sale (ഒറ്റ ഐറ്റം)</button>
+        <button class="stock-sale-trigger cart-trigger" onclick="openCartModal()">🧾 Multi-Item Bill (കാർട്ട്)</button>
+      </div>
+    </div>
+
+    <!-- Shop Wallet & Bank Balance + Quick Actions -->
+    <div class="glass">
+      <div class="panel-title" style="margin-bottom: 12px;">
+        <span>💼 Shop Wallet & Bank Balance</span>
+      </div>
+      <div class="stats-row-2">
+        <div class="stat-card wallet-card">
+          <span>💵 Shop Wallet (കടയിലെ ക്യാഷ്)</span>
+          <h2 id="homeWalletBal" style="color: var(--income-bright);">₹0</h2>
+        </div>
+        <div class="stat-card bank-card">
+          <span>🏦 Bank Balance (ബാങ്ക് / QR)</span>
+          <h2 id="homeBankBal" style="color: var(--primary);">₹0</h2>
+        </div>
+      </div>
+      <div class="cash-action-row">
+        <button class="cash-btn btn-tr" onclick="openCashModal('Transfer')">🔄 Transfer</button>
+        <button class="cash-btn btn-ci" onclick="openCashModal('Cash In')">➕ Add Cash</button>
+        <button class="cash-btn btn-co" onclick="openCashModal('Cash Out')">➖ Withdraw</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. PARTNER LEDGER TAB -->
+  <section id="partners" class="section">
+    <div class="partner-bar" id="partnerBar"></div>
+
+    <div class="stats-row-4">
+      <div class="stat-card"><span>Work Given (⬆️)</span><h2 id="pStatGiven" style="color: var(--expense-bright);">₹0</h2></div>
+      <div class="stat-card"><span>Work Received (⬇️)</span><h2 id="pStatReceived" style="color: var(--income-bright);">₹0</h2></div>
+      <div class="stat-card"><span>Our Net Profit</span><h2 id="pStatProfit" style="color: var(--primary);">₹0</h2></div>
+      <div class="stat-card"><span>Pending Balance</span><h2 id="pStatPending" style="color: var(--warn);">₹0</h2></div>
+    </div>
+
+    <div class="glass">
+      <div class="panel-title">
+        <span id="partnerPanelTitle" style="color: var(--primary);">🤝 Akshaya</span>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn-secondary" onclick="renameActivePartner()">✏️ Rename</button>
+          <button class="btn-secondary" onclick="deleteActivePartner()" style="color:var(--expense-bright);">🗑️ Delete Partner</button>
+        </div>
+      </div>
+      <div class="action-dual-grid">
+        <button class="service-card card-out" onclick="openPartnerEntryModal(activePartnerId, 'GIVEN')">
+          <span class="arrow-red" style="font-size:1.8rem;">⬆️</span>
+          <span>Work Given (OUT - കൊടുത്തത്)</span>
+        </button>
+        <button class="service-card card-in" onclick="openPartnerEntryModal(activePartnerId, 'RECEIVED')">
+          <span class="arrow-green" style="font-size:1.8rem;">⬇️</span>
+          <span>Work Received (IN - കിട്ടിയത്)</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="glass">
+      <div class="panel-title">
+        <span>📑 Ledger Statement</span>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <button class="btn-secondary" style="border-color:var(--income-bright); color:var(--income-bright);" onclick="markSelectedPartnerPaid()">✅ Mark Paid</button>
+          <select id="pFilterType" onchange="renderPartnerLedger()" style="width:auto; padding:8px 12px; font-size:0.88rem;">
+            <option value="ALL">All Entries</option>
+            <option value="PENDING">⏳ Pending Only</option>
+            <option value="PAID">✅ Paid Only</option>
+            <option value="GIVEN">⬆️ Work Given</option>
+            <option value="RECEIVED">⬇️ Work Received</option>
+          </select>
+          <input type="text" id="pSearch" placeholder="🔍 Search..." oninput="renderPartnerLedger()" style="max-width:130px; padding:8px 10px; font-size:0.88rem;" />
+          <button class="btn-secondary" style="border-color:var(--expense-bright); color:var(--expense-bright);" onclick="exportPartnerPDF('GIVEN')">📄 Given Bill PDF</button>
+          <button class="btn-secondary" style="border-color:var(--income-bright); color:var(--income-bright);" onclick="exportPartnerPDF('RECEIVED')">📄 Received Bill PDF</button>
+          <button class="btn-secondary" style="border-color:var(--primary); color:var(--primary);" onclick="exportPartnerPDF('TOTAL')">📊 Total Account PDF</button>
+          <button class="btn-secondary" style="border-color:var(--accent-green); color:var(--accent-green);" onclick="exportPartnerCSV()">📥 Excel/CSV</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th><input type="checkbox" id="pSelectAll" onchange="toggleSelectAllPartner(this)" title="Select All" /></th>
+              <th>Date</th>
+              <th>Type</th>
+              <th>Customer Name</th>
+              <th>Ref / Phone</th>
+              <th>Work / Service</th>
+              <th>Description</th>
+              <th>Customer Paid</th>
+              <th>Partner Charge</th>
+              <th>Profit</th>
+              <th>Mode</th>
+              <th>Status</th>
+              <th>Del</th>
+            </tr>
+          </thead>
+          <tbody id="partnerTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. STOCK TAB -->
+  <section id="stock" class="section">
+    <div class="glass">
+      <div class="panel-title"><span>➕ പുതിയ സ്റ്റോക്ക് ചേർക്കുക</span></div>
+      <form id="stockForm">
+        <div class="form-grid">
+          <div><label>സാധനത്തിന്റെ പേര്</label><input type="text" id="siName" placeholder="ഉദാ: A4 Paper, Frame" required /></div>
+          <div><label>എണ്ണം (Qty)</label><input type="number" id="siQty" placeholder="0" min="0" required oninput="calcStockAddProfit()" /></div>
+          <div><label>വാങ്ങുന്ന വില (₹)</label><input type="number" id="siPurchasePrice" placeholder="₹0" step="0.01" required oninput="calcStockAddProfit()" /></div>
+          <div><label>വിൽക്കുന്ന വില (₹)</label><input type="number" id="siSellingPrice" placeholder="₹0" step="0.01" required oninput="calcStockAddProfit()" /></div>
+        </div>
+        <div class="profit-bar">
+          <span>ഒന്നിന് ലാഭം: <strong id="addUnitProfit" style="color: var(--income-bright);">₹0</strong></span>
+          <span>ആകെ ലാഭം: <strong id="addTotalProfit" style="color: var(--primary);">₹0</strong></span>
+        </div>
+        <button type="submit" class="btn-action btn-income">📦 സ്റ്റോക്കിലേക്ക് ചേർക്കുക</button>
+      </form>
+    </div>
+
+    <div class="glass">
+      <div class="panel-title">
+        <span>📋 സ്റ്റോക്ക് ലിസ്റ്റ്</span>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <label style="display:flex; align-items:center; gap:6px; margin:0; cursor:pointer; font-size:0.88rem;">
+            <input type="checkbox" id="filterLowStock" onchange="renderStocks()" /> 🔴 Low Stock &le;
+          </label>
+          <input type="number" id="lowStockLimit" value="5" min="0" oninput="renderStocks()" title="Low Stock Limit" style="width:64px; padding:6px 8px; font-size:0.88rem; text-align:center;" />
+          <input type="text" id="stockSearch" placeholder="🔍 Search..." oninput="renderStocks()" style="max-width: 150px; padding: 7px 11px; font-size: 0.88rem;" />
+          <button class="btn-secondary" onclick="printStockList()">🖨️ Print</button>
+          <button class="btn-secondary" onclick="exportStockPDF()">📄 PDF</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Item</th><th>Stock</th><th>വാങ്ങിയ വില</th><th>വിൽക്കുന്ന വില</th><th>ലാഭം/Unit</th><th>Actions</th></tr></thead>
+          <tbody id="stockTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. ACCOUNTS TAB -->
+  <section id="accounts" class="section">
+    <div class="stats-row-2">
+      <div class="stat-card wallet-card"><span>💵 Shop Wallet</span><h2 id="accWalletBal" style="color: var(--income-bright);">₹0</h2></div>
+      <div class="stat-card bank-card"><span>🏦 Bank Balance</span><h2 id="accBankBal" style="color: var(--primary);">₹0</h2></div>
+    </div>
+    <div class="stats-row-4">
+      <div class="stat-card"><span>Total IN</span><h2 id="totalIn" style="color: var(--income-bright);">₹0</h2></div>
+      <div class="stat-card"><span>Total OUT</span><h2 id="totalOut" style="color: var(--expense-bright);">₹0</h2></div>
+      <div class="stat-card"><span>Net Balance</span><h2 id="netBalance" style="color: var(--primary);">₹0</h2></div>
+      <div class="stat-card"><span>Net Profit</span><h2 id="totalProfit" style="color: var(--income-bright);">₹0</h2></div>
+    </div>
+    <div class="glass">
+      <div class="panel-title">
+        <span>📑 Account History</span>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="accSearch" placeholder="🔍 Filter..." oninput="renderAccounts()" style="max-width: 170px; padding: 8px 12px; font-size: 0.9rem;" />
+          <button class="btn-secondary" onclick="exportPDF()">📄 PDF</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Date</th><th>Type</th><th>Details</th><th>Note</th><th>Mode</th><th>Amount</th><th>Profit</th><th>Bill / Del</th></tr></thead>
+          <tbody id="accTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. REPORTS TAB -->
+  <section id="reports" class="section">
+    <div class="glass">
+      <div class="panel-title">
+        <span>📊 Daily / Monthly / Yearly Reports</span>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <select id="reportType" onchange="renderReportPreview()" style="width:auto; padding:8px 14px; font-size:0.92rem;">
+            <option value="daily">ഇന്നത്തെ റിപ്പോർട്ട് (Daily)</option>
+            <option value="monthly">ഈ മാസത്തെ റിപ്പോർട്ട് (Monthly)</option>
+            <option value="yearly">ഈ വർഷത്തെ റിപ്പോർട്ട് (Yearly)</option>
+          </select>
+          <button class="btn-secondary" onclick="printReport()">🖨️ Print</button>
+          <button class="btn-secondary" onclick="exportReportPDF()">📄 PDF</button>
+        </div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card"><span>Report IN</span><h2 id="repIn" style="color: var(--income-bright);">₹0</h2></div>
+        <div class="stat-card"><span>Report OUT</span><h2 id="repOut" style="color: var(--expense-bright);">₹0</h2></div>
+        <div class="stat-card"><span>Report Profit</span><h2 id="repProfit" style="color: var(--primary);">₹0</h2></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Date</th><th>Type</th><th>Details</th><th>Note</th><th>Mode</th><th>Amount</th><th>Profit</th></tr></thead>
+          <tbody id="reportTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. USERS TAB -->
+  <section id="users" class="section">
+    <div class="glass">
+      <div class="panel-title"><span>👤 പുതിയ യൂസറെ ചേർക്കുക</span></div>
+      <form id="userForm">
+        <div class="form-grid">
+          <div><label>User ID</label><input type="text" id="uId" placeholder="ഉദാ: staff01" required /></div>
+          <div><label>User Name</label><input type="text" id="uName" placeholder="ഉദാ: രാഹുൽ" required /></div>
+          <div><label>Role</label><select id="uRole"><option value="Staff">Staff</option><option value="Admin">Admin</option></select></div>
+        </div>
+        <button type="submit" class="btn-action btn-primary">➕ യൂസറെ ചേർക്കുക</button>
+      </form>
+    </div>
+    <div class="glass">
+      <div class="panel-title"><span>📑 യൂസർ ലിസ്റ്റ് (Edit/Delete പാസ്‌വേർഡ് സുരക്ഷിതം)</span></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>User ID</th><th>User Name</th><th>Role</th><th>Actions</th></tr></thead>
+          <tbody id="userTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- MODAL 1: Entry -->
+<div class="modal-overlay" id="entryModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 id="entryModalTitle">Entry</h3>
+      <button class="close-btn" onclick="closeModal('entryModal')">✕</button>
+    </div>
+    <form id="modalEntryForm">
+      <div class="form-group">
+        <label id="mAmountLabel">തുക / Amount (₹)</label>
+        <input type="number" id="mAmount" placeholder="₹0" step="0.01" required oninput="calcEntryProfit(); syncSplitFromTotal('entry')" />
+      </div>
+      <div id="mCostSection" style="display: none;">
+        <div class="form-group">
+          <label>നമുക്ക് ചെലവായ തുക / Cost (₹)</label>
+          <input type="number" id="mCost" placeholder="₹0" step="0.01" oninput="calcEntryProfit()" />
+        </div>
+        <div class="profit-bar">
+          <span>നിങ്ങളുടെ ലാഭം (Profit):</span>
+          <strong id="mProfitDisplay" style="color: var(--income-bright); font-size: 1.15rem;">₹0</strong>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>കുറിപ്പ് / Customer Name (Optional)</label>
+        <div class="autocomplete-wrapper">
+          <input type="text" id="mNote" placeholder="കസ്റ്റമർ പേര് അല്ലെങ്കിൽ കുറിപ്പ്..." autocomplete="off"
+                 oninput="filterNotes('mNote', 'mNoteSuggestions')" onfocus="filterNotes('mNote', 'mNoteSuggestions')" />
+          <div id="mNoteSuggestions" class="autocomplete-list"></div>
+        </div>
+      </div>
+      <label>പേയ്‌മെന്റ് രീതി (ക്ലിക്ക് ചെയ്ത് Cash / QR / Split മാറ്റാം)</label>
+      <div class="pay-combo-row">
+        <button type="button" class="mode-btn active" id="mPayToggle" onclick="togglePayMode('entry')">💵 Cash</button>
+        <div class="autocomplete-wrapper">
+          <input type="text" id="mPayApp" placeholder="App (GPay, Amazon Pay...)" autocomplete="off"
+                 oninput="filterPayApps('mPayApp', 'mPayAppList')" onfocus="filterPayApps('mPayApp', 'mPayAppList')" />
+          <div id="mPayAppList" class="autocomplete-list"></div>
+        </div>
+        <button type="button" class="mode-btn active-green" onclick="openUpiQrModal(document.getElementById('mAmount').value)" title="Show QR">📱 QR</button>
+      </div>
+
+      <!-- Split Payment Panel -->
+      <div id="entrySplitPanel" class="split-panel">
+        <div>
+          <label>💵 Cash തുക (₹)</label>
+          <input type="number" id="entrySplitCash" placeholder="0" step="0.01" oninput="onSplitCashInput('entry')" />
+        </div>
+        <div>
+          <label>📱 QR / Bank തുക (₹)</label>
+          <input type="number" id="entrySplitQr" placeholder="0" step="0.01" oninput="onSplitQrInput('entry')" />
+        </div>
+      </div>
+
+      <div class="form-group" id="entryBillSizeWrap">
+        <label>Bill Paper Size (ബിൽ വേണമെങ്കിൽ)</label>
+        <select id="entryBillSize">
+          <option value="thermal" selected>🧾 Thermal Roll (80mm)</option>
+          <option value="a6">📄 A6</option>
+          <option value="a5">📄 A5</option>
+          <option value="a4">📄 A4</option>
+        </select>
+      </div>
+      <div class="toggle-row" id="entryActionBtns">
+        <button type="submit" id="mSaveBtn" class="btn-action btn-income">💾 Save</button>
+        <button type="button" id="mSaveBillBtn" class="btn-action btn-primary" onclick="saveEntryWithBill()">🧾 Save & Bill PDF</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL 1B: Partner Entry Modal -->
+<div class="modal-overlay" id="partnerEntryModal">
+  <div class="modal-box wide">
+    <div class="modal-header">
+      <h3 id="partnerModalTitle">🤝 Partner Entry</h3>
+      <button class="close-btn" onclick="closeModal('partnerEntryModal')">✕</button>
+    </div>
+
+    <div class="toggle-row">
+      <button type="button" class="mode-btn active-red" id="pmModeGiven" onclick="setPartnerDir('GIVEN')">
+        <span class="arrow-red">⬆️</span> Work Given (കൊടുത്തത്)
+      </button>
+      <button type="button" class="mode-btn" id="pmModeReceived" onclick="setPartnerDir('RECEIVED')">
+        <span class="arrow-green">⬇️</span> Work Received (കിട്ടിയത്)
+      </button>
+    </div>
+
+    <form id="partnerTxnForm">
+      <div class="form-grid">
+        <div>
+          <label>Date</label>
+          <input type="text" id="pDate" placeholder="DD/MM/YYYY" required />
+        </div>
+        <div>
+          <label>Customer Name</label>
+          <input type="text" id="pCustName" placeholder="Name" required />
+        </div>
+        <div>
+          <label>Ref / Phone</label>
+          <input type="text" id="pCustPhone" placeholder="Phone / Ref" />
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="autocomplete-wrapper">
+          <label>Work / Service</label>
+          <input type="text" id="pWorkName" placeholder="e.g. Income Cert, License" autocomplete="off" required
+                 oninput="filterPartnerWorks()" onfocus="filterPartnerWorks()" />
+          <div id="pWorkSuggestions" class="autocomplete-list"></div>
+        </div>
+        <div>
+          <label>Description</label>
+          <input type="text" id="pDesc" placeholder="Details / ID / Note" />
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div>
+          <label id="pAmtLabel">Customer Paid (₹)</label>
+          <input type="number" id="pCustAmt" placeholder="0" step="0.01" required oninput="calcPartnerEntry(); syncSplitFromTotal('partner')" />
+        </div>
+        <div>
+          <label>Partner Charge (₹)</label>
+          <input type="number" id="pCharge" placeholder="0" step="0.01" oninput="calcPartnerEntry()" />
+        </div>
+        <div>
+          <label>Our Profit (Auto ₹)</label>
+          <input type="text" id="pAutoProfitBox" readonly style="font-weight:800; color:var(--income-bright);" value="₹0" />
+        </div>
+      </div>
+
+      <label>Payment Mode (ക്ലിക്ക് ചെയ്ത് Cash / QR / Split മാറ്റാം)</label>
+      <div class="pay-combo-row">
+        <button type="button" class="mode-btn active" id="pPayToggle" onclick="togglePayMode('partner')">💵 Cash</button>
+        <div class="autocomplete-wrapper">
+          <input type="text" id="pPayApp" placeholder="App (GPay, Amazon Pay...)" autocomplete="off"
+                 oninput="filterPayApps('pPayApp', 'pPayAppList')" onfocus="filterPayApps('pPayApp', 'pPayAppList')" />
+          <div id="pPayAppList" class="autocomplete-list"></div>
+        </div>
+        <button type="button" class="mode-btn active-green" onclick="openUpiQrModal(document.getElementById('pCustAmt').value)" title="Show QR">📱 QR</button>
+      </div>
+
+      <div id="partnerSplitPanel" class="split-panel">
+        <div>
+          <label>💵 Cash തുക (₹)</label>
+          <input type="number" id="partnerSplitCash" placeholder="0" step="0.01" oninput="onSplitCashInput('partner')" />
+        </div>
+        <div>
+          <label>📱 QR / Bank തുക (₹)</label>
+          <input type="number" id="partnerSplitQr" placeholder="0" step="0.01" oninput="onSplitQrInput('partner')" />
+        </div>
+      </div>
+
+      <label>Payment Status</label>
+      <div class="toggle-row">
+        <button type="button" class="mode-btn active-green" id="pStatusPaid" onclick="setPartnerPayStatus('PAID')">✅ Paid</button>
+        <button type="button" class="mode-btn" id="pStatusPending" onclick="setPartnerPayStatus('PENDING')">⏳ Pending</button>
+      </div>
+
+      <div class="profit-bar">
+        <span>Partner Charge: <strong id="pPrevTotal" style="color: var(--primary);">₹0</strong></span>
+        <span>Our Profit: <strong id="pPrevProfit" style="color: var(--income-bright);">₹0</strong></span>
+      </div>
+
+      <div class="toggle-row">
+        <button type="submit" class="btn-action btn-income">💾 Save Entry</button>
+        <button type="button" class="btn-action btn-primary" onclick="closeModal('partnerEntryModal'); switchTab('partners', document.getElementById('tabBtnPartners'));">📑 View Ledger</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL 2: Quick Stock Sale -->
+<div class="modal-overlay" id="stockSaleModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>⚡ Quick Stock Sale (ഒറ്റ ഐറ്റം)</h3>
+      <button class="close-btn" onclick="closeModal('stockSaleModal')">✕</button>
+    </div>
+    <form id="quickSaleForm">
+      <div class="form-group">
+        <label>സാധനം ടൈപ്പ് ചെയ്യുക</label>
+        <div class="autocomplete-wrapper">
+          <input type="text" id="qsItemName" placeholder="അക്ഷരങ്ങൾ ടൈപ്പ് ചെയ്യുക..." autocomplete="off" required oninput="filterStock('qsItemName', 'autocomplete-list', 'qsSellingPrice', calculateQuickProfit)" />
+          <div id="autocomplete-list" class="autocomplete-list"></div>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div><label>എണ്ണം (Qty)</label><input type="number" id="qsQty" value="1" min="1" required oninput="calculateQuickProfit(); syncSplitFromTotal('qs')" /></div>
+        <div><label>വില / Rate</label><input type="number" id="qsSellingPrice" placeholder="₹0" step="0.01" required oninput="calculateQuickProfit(); syncSplitFromTotal('qs')" /></div>
+      </div>
+      <div class="profit-bar">
+        <span>ആകെ: <strong id="qsTotalAmt" style="color: var(--primary);">₹0</strong></span>
+        <span>ലാഭം: <strong id="qsEstProfit" style="color: var(--income-bright);">₹0</strong></span>
+      </div>
+      <label>പേയ്‌മെന്റ് രീതി (ക്ലിക്ക് ചെയ്ത് Cash / QR / Split മാറ്റാം)</label>
+      <div class="pay-combo-row">
+        <button type="button" class="mode-btn active" id="qsPayToggle" onclick="togglePayMode('qs')">💵 Cash</button>
+        <div class="autocomplete-wrapper">
+          <input type="text" id="qsPayApp" placeholder="App (GPay, Amazon Pay...)" autocomplete="off"
+                 oninput="filterPayApps('qsPayApp', 'qsPayAppList')" onfocus="filterPayApps('qsPayApp', 'qsPayAppList')" />
+          <div id="qsPayAppList" class="autocomplete-list"></div>
+        </div>
+        <button type="button" class="mode-btn active-green" onclick="openUpiQrModal((parseFloat(document.getElementById('qsQty').value)||0)*(parseFloat(document.getElementById('qsSellingPrice').value)||0))" title="Show QR">📱 QR</button>
+      </div>
+
+      <div id="qsSplitPanel" class="split-panel">
+        <div>
+          <label>💵 Cash തുക (₹)</label>
+          <input type="number" id="qsSplitCash" placeholder="0" step="0.01" oninput="onSplitCashInput('qs')" />
+        </div>
+        <div>
+          <label>📱 QR / Bank തുക (₹)</label>
+          <input type="number" id="qsSplitQr" placeholder="0" step="0.01" oninput="onSplitQrInput('qs')" />
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div>
+          <label>കസ്റ്റമർ പേര് (Optional)</label>
+          <input type="text" id="qsNote" placeholder="കസ്റ്റമർ പേര്..." />
+        </div>
+        <div>
+          <label>Bill Paper Size</label>
+          <select id="qsBillSize">
+            <option value="thermal" selected>🧾 Thermal Roll (80mm)</option>
+            <option value="a6">📄 A6</option>
+            <option value="a5">📄 A5</option>
+            <option value="a4">📄 A4</option>
+          </select>
+        </div>
+      </div>
+      <div class="toggle-row">
+        <button type="submit" class="btn-action btn-income">✅ Save Only</button>
+        <button type="button" class="btn-action btn-primary" onclick="saveQuickSale(true)">🧾 Save & Bill PDF</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL 2B: Multi-Item Bill (Cart) -->
+<div class="modal-overlay" id="cartModal">
+  <div class="modal-box wide">
+    <div class="modal-header">
+      <h3>🧾 Multi-Item Bill (കാർട്ട്)</h3>
+      <button class="close-btn" onclick="closeModal('cartModal')">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="autocomplete-wrapper">
+        <label>സാധനം / സർവീസ്</label>
+        <input type="text" id="cartItemName" placeholder="സ്റ്റോക്ക് അല്ലെങ്കിൽ സർവീസ് പേര്..." autocomplete="off"
+               oninput="filterStock('cartItemName', 'cart-autocomplete-list', 'cartItemRate')" />
+        <div id="cart-autocomplete-list" class="autocomplete-list"></div>
+      </div>
+      <div><label>എണ്ണം (Qty)</label><input type="number" id="cartItemQty" value="1" min="1" /></div>
+      <div><label>വില / Rate (₹)</label><input type="number" id="cartItemRate" placeholder="₹0" step="0.01" /></div>
+    </div>
+    <button type="button" class="btn-action btn-primary" style="margin-bottom:14px; padding:11px;" onclick="addToCart()">➕ ബില്ലിലേക്ക് ചേർക്കുക (Add to Bill)</button>
+
+    <div class="cart-list" id="cartItemsList">
+      <p style="text-align:center; color:var(--text-muted); padding:10px;">ബില്ലിൽ ഐറ്റംസ് ഒന്നും ചേർത്തിട്ടില്ല</p>
+    </div>
+
+    <div class="profit-bar">
+      <span>ആകെ ഐറ്റംസ്: <strong id="cartCount">0</strong></span>
+      <span>ആകെ തുക: <strong id="cartGrandTotal" style="color: var(--income-bright); font-size:1.15rem;">₹0</strong></span>
+    </div>
+
+    <div class="form-grid">
+      <div><label>കസ്റ്റമർ പേര് (Optional)</label><input type="text" id="cartCustomer" placeholder="കസ്റ്റമർ പേര്..." /></div>
+      <div>
+        <label>Bill Paper Size</label>
+        <select id="cartBillSize">
+          <option value="thermal" selected>🧾 Thermal Roll (80mm)</option>
+          <option value="a6">📄 A6</option>
+          <option value="a5">📄 A5</option>
+          <option value="a4">📄 A4</option>
+        </select>
+      </div>
+    </div>
+
+    <label>പേയ്‌മെന്റ് രീതി (ക്ലിക്ക് ചെയ്ത് Cash / QR / Split മാറ്റാം)</label>
+    <div class="pay-combo-row">
+      <button type="button" class="mode-btn active" id="cartPayToggle" onclick="togglePayMode('cart')">💵 Cash</button>
+      <div class="autocomplete-wrapper">
+        <input type="text" id="cartPayApp" placeholder="App (GPay, Amazon Pay...)" autocomplete="off"
+               oninput="filterPayApps('cartPayApp', 'cartPayAppList')" onfocus="filterPayApps('cartPayApp', 'cartPayAppList')" />
+        <div id="cartPayAppList" class="autocomplete-list"></div>
+      </div>
+      <button type="button" class="mode-btn active-green" onclick="openUpiQrModal(cartItems.reduce((s,i)=>s+i.qty*i.rate,0))" title="Show QR">📱 QR</button>
+    </div>
+
+    <div id="cartSplitPanel" class="split-panel">
+      <div>
+        <label>💵 Cash തുക (₹)</label>
+        <input type="number" id="cartSplitCash" placeholder="0" step="0.01" oninput="onSplitCashInput('cart')" />
+      </div>
+      <div>
+        <label>📱 QR / Bank തുക (₹)</label>
+        <input type="number" id="cartSplitQr" placeholder="0" step="0.01" oninput="onSplitQrInput('cart')" />
+      </div>
+    </div>
+
+    <div class="toggle-row">
+      <button type="button" class="btn-action btn-income" onclick="checkoutCart(false)">✅ Save All Only</button>
+      <button type="button" class="btn-action btn-primary" onclick="checkoutCart(true)">🧾 Save & Download PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 3: Add / Edit Custom Card -->
+<div class="modal-overlay" id="cardModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 id="cardModalTitle">പുതിയ കാർഡ് ചേർക്കുക</h3>
+      <button class="close-btn" onclick="closeModal('cardModal')">✕</button>
+    </div>
+    <form id="cardForm">
+      <div class="form-group"><label>കാർഡിന്റെ പേര്</label><input type="text" id="cardNameInput" placeholder="ഉദാ: Ticket Booking..." required /></div>
+      <div class="form-group"><label>ഐക്കൺ / Emoji</label><input type="text" id="cardIconInput" value="✨" /></div>
+      <label class="switch-box" id="cardHasCostWrap">
+        <div>
+          <strong>ചെലവ് / ലാഭം (Cost & Profit)</strong>
+          <small>ഈ കാർഡിൽ ലാഭം (Profit) പ്രത്യേകം രേഖപ്പെടുത്തണോ?</small>
+        </div>
+        <span class="switch">
+          <input type="checkbox" id="cardHasCostInput" />
+          <span class="slider"></span>
+        </span>
+      </label>
+      <button type="submit" class="btn-action btn-income" id="cardSaveBtn">💾 Save Card</button>
+      <button type="button" class="btn-danger-outline" id="cardDeleteBtn" style="display:none;" onclick="deleteActiveCard()">🗑️ ഈ കാർഡ് ഡിലീറ്റ് ചെയ്യുക</button>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL 4: Google Sheet Sync & Local Backup/Restore -->
+<div class="modal-overlay" id="syncModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>☁️ Google Sync & Backup</h3>
+      <button class="close-btn" onclick="closeModal('syncModal')">✕</button>
+    </div>
+    <form id="syncForm">
+      <div class="form-group">
+        <label>Google Apps Script Web App URL</label>
+        <input type="url" id="sheetUrlInput" placeholder="https://script.google.com/macros/s/.../exec" required />
+      </div>
+      <button type="submit" class="btn-action btn-primary" style="margin-bottom: 10px;">💾 Save URL & Sync Now</button>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px;">
+        <button type="button" class="btn-secondary" onclick="syncToGoogle(true)">⬆️ Upload to Sheet</button>
+        <button type="button" class="btn-secondary" onclick="loadFromGoogle(true)">⬇️ Load from Sheet</button>
+      </div>
+    </form>
+    <hr style="border:none; border-top:1px solid var(--glass-border); margin: 14px 0;">
+    <label>💾 Local Backup & Restore (JSON)</label>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+      <button type="button" class="btn-secondary" onclick="downloadBackup()">⬇️ Download Backup</button>
+      <button type="button" class="btn-secondary" onclick="document.getElementById('restoreFile').click()">⬆️ Restore Backup</button>
+      <input type="file" id="restoreFile" accept=".json" style="display:none;" onchange="restoreBackup(event)" />
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 5: Select Active User -->
+<div class="modal-overlay" id="userSelectModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>👤 ഈ ഡിവൈസിലെ യൂസറെ തിരഞ്ഞെടുക്കുക</h3>
+      <button class="close-btn" onclick="closeModal('userSelectModal')">✕</button>
+    </div>
+    <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:14px;">
+      തിരഞ്ഞെടുക്കുന്ന യൂസർ ഈ ഡിവൈസിൽ ഡിഫോൾട്ട് ആയി സേവ് ആകും.
+    </p>
+    <div id="userSelectList"></div>
+  </div>
+</div>
+
+<!-- MODAL 6: Add Partner -->
+<div class="modal-overlay" id="addPartnerModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>🤝 Add Partner</h3>
+      <button class="close-btn" onclick="closeModal('addPartnerModal')">✕</button>
+    </div>
+    <form id="addPartnerForm">
+      <div class="form-group">
+        <label>Partner Name</label>
+        <input type="text" id="newPartnerName" placeholder="e.g. Akshaya 2" required />
+      </div>
+      <button type="submit" class="btn-action btn-income">➕ Add Partner</button>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL 7: Cash & Bank Transfer / Add Cash / Withdraw -->
+<div class="modal-overlay" id="cashManageModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 id="cmTitle">🔄 Transfer</h3>
+      <button class="close-btn" onclick="closeModal('cashManageModal')">✕</button>
+    </div>
+    <div class="bal-info-strip">
+      <span>💵 Shop Wallet: <strong id="cmWalletShow" style="color:var(--income-bright);">₹0</strong></span>
+      <span>🏦 Bank: <strong id="cmBankShow" style="color:var(--primary);">₹0</strong></span>
+    </div>
+    <form id="cashManageForm">
+      <input type="hidden" id="cmType" />
+      <div class="form-group">
+        <label id="cmModeLabel">രീതി തിരഞ്ഞെടുക്കുക</label>
+        <select id="cmMode" required></select>
+      </div>
+      <div class="form-group">
+        <label>തുക / Amount (₹)</label>
+        <input type="number" id="cmAmount" placeholder="₹0" step="0.01" min="0.01" required />
+      </div>
+      <div class="form-group">
+        <label>കുറിപ്പ് / Note (Optional)</label>
+        <input type="text" id="cmNote" placeholder="ഉദാ: ബാങ്കിൽ നിക്ഷേപിച്ചത് / ചില്ലറ" />
+      </div>
+      <button type="submit" id="cmSaveBtn" class="btn-action btn-primary">💾 Save</button>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL 8: Instant UPI QR Code -->
+<div class="modal-overlay" id="upiQrModal">
+  <div class="modal-box" style="max-width: 390px; text-align:center;">
+    <div class="modal-header">
+      <h3>📱 Scan & Pay (DiGi HuB)</h3>
+      <button class="close-btn" onclick="closeModal('upiQrModal')">✕</button>
+    </div>
+    <div class="form-group" style="text-align:left;">
+      <label>തുക / Amount (₹) — Optional</label>
+      <input type="number" id="qrAmtInput" placeholder="തുക നൽകിയാൽ ഓട്ടോമാറ്റിക് ആയി QR മാറും..." step="0.01" oninput="renderUpiQr()" />
+    </div>
+    <div class="qr-display-wrap">
+      <div id="upiQrBox"></div>
+      <div class="qr-meta" id="upiQrLabel">DiGi HuB</div>
+      <div style="font-size:0.78rem; color:#475569; margin-top:2px;">918289828115@federal</div>
+    </div>
+    <button type="button" class="btn-action btn-primary" onclick="closeModal('upiQrModal')">✅ Done</button>
+  </div>
+</div>
+
+<script>
+  const FALLBACK_ADMIN_PASS = "Aby@1225";
+  const SHOP_UPI_ID = "918289828115@federal";
+  const SHOP_UPI_NAME = "DiGi HuB";
+
+  const defaultServices = [
+    { name: "Print / Xerox", icon: "🖨️", hasCost: false },
+    { name: "Photo Print", icon: "🖼️", hasCost: false },
+    { name: "Online Service", icon: "🌐", hasCost: false },
+    { name: "Ticket Booking", icon: "✈️", hasCost: true },
+    { name: "Insurance", icon: "🛡️", hasCost: true },
+    { name: "Lamination", icon: "📄", hasCost: false }
+  ];
+  const defaultExpenses = [
+    { name: "Shop Expense", icon: "🏪" },
+    { name: "Stock Buy", icon: "📦" },
+    { name: "Tea / Snacks", icon: "☕" },
+    { name: "Paper / Ink", icon: "🖨️" },
+    { name: "Staff / Rent", icon: "👤" }
+  ];
+  const defaultPartners = [{ id: "p_akshaya", name: "Akshaya" }];
+  const defaultPayApps = ["GPay", "PhonePe", "Amazon Pay", "Paytm", "BHIM UPI", "Bank Transfer"];
+
+  let GOOGLE_SHEET_URL = localStorage.getItem("digi_gsheet_url") || "";
+  let serviceCards = JSON.parse(localStorage.getItem("digi_service_cards_v3") || "null") || defaultServices;
+  let expenseCards = JSON.parse(localStorage.getItem("digi_expense_cards_v3") || "null") || defaultExpenses;
+  let accounts = JSON.parse(localStorage.getItem("digi_accounts_v2") || "[]");
+  let stocks = JSON.parse(localStorage.getItem("digi_stocks_v2") || "[]");
+  let users = JSON.parse(localStorage.getItem("digi_users_v2") || "[]");
+  let activeUser = JSON.parse(localStorage.getItem("digi_active_user") || "null");
+  let payApps = JSON.parse(localStorage.getItem("digi_pay_apps_v1") || "null") || defaultPayApps;
+  let billCounter = parseInt(localStorage.getItem("digi_bill_counter_v1") || "0", 10);
+
+  let partners = JSON.parse(localStorage.getItem("digi_partners_v1") || "null") || defaultPartners;
+  let partnerTxns = JSON.parse(localStorage.getItem("digi_partner_txns_v1") || "[]");
+  let partnerServices = JSON.parse(localStorage.getItem("digi_partner_services_v1") || "{}");
+  let activePartnerId = partners.length ? partners[0].id : "p_akshaya";
+  let partnerDir = "GIVEN";
+  let partnerPayStatus = "PAID";
+
+  const payState = { entry: "Cash", partner: "Cash", qs: "Cash", cart: "Cash" };
+
+  let editServiceMode = false, editExpenseMode = false;
+  let activeEntryType = "Income", activeEntryCat = "", activeEntryHasCost = false;
+  let cardModalType = "Income", editingCardIndex = -1;
+  let cartItems = [];
+  let isSyncingNow = false;
+  let currentWalletBal = 0;
+  let currentBankBal = 0;
+
+  const mlDays = ["ഞായർ", "തിങ്കൾ", "ചൊവ്വ", "ബുധൻ", "വ്യാഴം", "വെള്ളി", "ശനി"];
+
+  // --- INSTANT UPI QR CODE ---
+  function openUpiQrModal(prefillAmount) {
+    const amtInput = document.getElementById("qrAmtInput");
+    const num = parseFloat(prefillAmount);
+    amtInput.value = (!isNaN(num) && num > 0) ? num : "";
+    renderUpiQr();
+    document.getElementById("upiQrModal").classList.add("open");
+  }
+
+  function renderUpiQr() {
+    const box = document.getElementById("upiQrBox");
+    box.innerHTML = "";
+    const amtVal = parseFloat(document.getElementById("qrAmtInput").value);
+    let upiUri = `upi://pay?pa=${encodeURIComponent(SHOP_UPI_ID)}&pn=${encodeURIComponent(SHOP_UPI_NAME)}&cu=INR`;
+    if (!isNaN(amtVal) && amtVal > 0) {
+      upiUri += `&am=${amtVal.toFixed(2)}`;
+      document.getElementById("upiQrLabel").textContent = `Pay ₹${amtVal.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+    } else {
+      document.getElementById("upiQrLabel").textContent = "Scan & Enter Amount";
+    }
+    if (typeof QRCode !== "undefined") {
+      new QRCode(box, {
+        text: upiUri,
+        width: 210,
+        height: 210,
+        colorDark: "#0f172a",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    }
+  }
+
+  function updateClock() {
+    const now = new Date();
+    document.getElementById("liveTime").textContent = now.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true });
+    const d = String(now.getDate()).padStart(2, "0");
+    const m = String(now.getMonth() + 1).padStart(2, "0");
+    document.getElementById("liveDate").textContent = `${d}/${m}/${now.getFullYear()} (${mlDays[now.getDay()]})`;
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  function toggleTheme() {
+    const html = document.documentElement;
+    const isDark = html.getAttribute("data-theme") === "dark";
+    html.setAttribute("data-theme", isDark ? "light" : "dark");
+    document.getElementById("themeBtn").textContent = isDark ? "🌙" : "☀️";
+  }
+
+  function switchTab(id, btn) {
+    document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+    if (btn) btn.classList.add("active");
+    if (id === "reports") renderReportPreview();
+    if (id === "partners") renderPartnerSection();
+  }
+
+  function formatINR(num) { return "₹" + Number(num || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 }); }
+  function getTodayKey() {
+    const n = new Date();
+    return `${String(n.getDate()).padStart(2, "0")}/${String(n.getMonth() + 1).padStart(2, "0")}/${n.getFullYear()}`;
+  }
+
+  function getNextBillNo() {
+    billCounter += 1;
+    localStorage.setItem("digi_bill_counter_v1", String(billCounter));
+    return "DH-" + String(billCounter).padStart(4, "0");
+  }
+
+  // --- CASH & BANK TRANSFER / ADD CASH / WITHDRAW ---
+  function openCashModal(type) {
+    document.getElementById("cashManageForm").reset();
+    document.getElementById("cmType").value = type;
+    document.getElementById("cmWalletShow").textContent = formatINR(currentWalletBal);
+    document.getElementById("cmBankShow").textContent = formatINR(currentBankBal);
+
+    const modeSel = document.getElementById("cmMode");
+    const saveBtn = document.getElementById("cmSaveBtn");
+
+    if (type === "Transfer") {
+      document.getElementById("cmTitle").textContent = "🔄 Wallet ⇄ Bank Transfer";
+      document.getElementById("cmModeLabel").textContent = "ട്രാൻസ്ഫർ രീതി";
+      modeSel.innerHTML = `
+        <option value="Wallet to Bank">💵 Shop Wallet ➔ 🏦 Bank (കടയിൽ നിന്ന് ബാങ്കിലേക്ക്)</option>
+        <option value="Bank to Wallet">🏦 Bank ➔ 💵 Shop Wallet (ബാങ്കിൽ നിന്ന് കടയിലേക്ക്)</option>
+      `;
+      saveBtn.className = "btn-action btn-primary";
+      saveBtn.textContent = "🔄 Transfer Save ചെയ്യുക";
+    } else if (type === "Cash In") {
+      document.getElementById("cmTitle").textContent = "➕ Add Cash (ക്യാഷ് ആഡ്)";
+      document.getElementById("cmModeLabel").textContent = "ഏതിലേക്കാണ് ആഡ് ചെയ്യേണ്ടത്?";
+      modeSel.innerHTML = `
+        <option value="Wallet">💵 Shop Wallet (കടയിലെ ക്യാഷ്)</option>
+        <option value="Bank">🏦 Bank Balance (ബാങ്ക്)</option>
+      `;
+      saveBtn.className = "btn-action btn-income";
+      saveBtn.textContent = "➕ Cash Add ചെയ്യുക";
+    } else {
+      document.getElementById("cmTitle").textContent = "➖ Withdraw Cash (പിൻവലിക്കൽ)";
+      document.getElementById("cmModeLabel").textContent = "ഏതിൽ നിന്നാണ് പിൻവലിക്കുന്നത്?";
+      modeSel.innerHTML = `
+        <option value="Wallet">💵 Shop Wallet (കടയിലെ ക്യാഷ്)</option>
+        <option value="Bank">🏦 Bank Balance (ബാങ്ക്)</option>
+      `;
+      saveBtn.className = "btn-action btn-expense";
+      saveBtn.textContent = "➖ Withdraw Save ചെയ്യുക";
+    }
+
+    document.getElementById("cashManageModal").classList.add("open");
+    setTimeout(() => document.getElementById("cmAmount").focus(), 100);
+  }
+
+  document.getElementById("cashManageForm").onsubmit = (e) => {
+    e.preventDefault();
+    const type = document.getElementById("cmType").value;
+    const mode = document.getElementById("cmMode").value;
+    const amount = parseFloat(document.getElementById("cmAmount").value) || 0;
+    const note = document.getElementById("cmNote").value.trim();
+    if (amount <= 0) { alert("ശരിയായ തുക നൽകുക!"); return; }
+
+    const catLabel = type === "Transfer" ? mode : `${type} (${mode})`;
+    addAccountRecord(type, catLabel, note || mode, mode, amount, 0, true);
+    closeModal("cashManageModal");
+  };
+
+  // --- CASH / QR / SPLIT TOGGLE & AUTO BALANCE ---
+  function getPayControls(prefix) {
+    const map = {
+      entry: { btn: "mPayToggle", app: "mPayApp", panel: "entrySplitPanel", cash: "entrySplitCash", qr: "entrySplitQr" },
+      partner: { btn: "pPayToggle", app: "pPayApp", panel: "partnerSplitPanel", cash: "partnerSplitCash", qr: "partnerSplitQr" },
+      qs: { btn: "qsPayToggle", app: "qsPayApp", panel: "qsSplitPanel", cash: "qsSplitCash", qr: "qsSplitQr" },
+      cart: { btn: "cartPayToggle", app: "cartPayApp", panel: "cartSplitPanel", cash: "cartSplitCash", qr: "cartSplitQr" }
+    };
+    return map[prefix];
+  }
+
+  function getModalTotalAmount(prefix) {
+    if (prefix === "entry") return parseFloat(document.getElementById("mAmount").value) || 0;
+    if (prefix === "partner") return parseFloat(document.getElementById("pCustAmt").value) || 0;
+    if (prefix === "qs") return (parseFloat(document.getElementById("qsQty").value) || 0) * (parseFloat(document.getElementById("qsSellingPrice").value) || 0);
+    if (prefix === "cart") return cartItems.reduce((s, i) => s + i.total, 0);
+    return 0;
+  }
+
+  function setPayModeUI(prefix, mode) {
+    payState[prefix] = mode;
+    const { btn, app, panel, cash, qr } = getPayControls(prefix);
+    const btnEl = document.getElementById(btn);
+    const appEl = document.getElementById(app);
+    const panelEl = document.getElementById(panel);
+
+    panelEl.classList.remove("open");
+
+    if (mode === "QR") {
+      btnEl.textContent = "📱 QR";
+      btnEl.className = "mode-btn active-green";
+      appEl.placeholder = "App Name (GPay, Amazon Pay...)";
+      appEl.style.opacity = "1";
+    } else if (mode === "Split") {
+      btnEl.textContent = "✂️ Split";
+      btnEl.className = "mode-btn active-warn";
+      appEl.placeholder = "QR App (GPay / Bank...)";
+      appEl.style.opacity = "1";
+      panelEl.classList.add("open");
+      const tot = getModalTotalAmount(prefix);
+      document.getElementById(cash).value = tot > 0 ? (tot / 2).toFixed(2) : "";
+      document.getElementById(qr).value = tot > 0 ? (tot / 2).toFixed(2) : "";
+    } else {
+      btnEl.textContent = "💵 Cash";
+      btnEl.className = "mode-btn active";
+      appEl.placeholder = "Optional App / Note";
+      appEl.style.opacity = "0.75";
+    }
+  }
+
+  function togglePayMode(prefix) {
+    const order = ["Cash", "QR", "Split"];
+    const next = order[(order.indexOf(payState[prefix]) + 1) % order.length];
+    setPayModeUI(prefix, next);
+    if (next === "QR") {
+      document.getElementById(getPayControls(prefix).app).focus();
+    } else if (next === "Split") {
+      document.getElementById(getPayControls(prefix).cash).focus();
+    }
+  }
+
+  function onSplitCashInput(prefix) {
+    const { cash, qr } = getPayControls(prefix);
+    const tot = getModalTotalAmount(prefix);
+    const cVal = parseFloat(document.getElementById(cash).value) || 0;
+    if (tot >= cVal) {
+      document.getElementById(qr).value = (tot - cVal).toFixed(2);
+    }
+  }
+
+  function onSplitQrInput(prefix) {
+    const { cash, qr } = getPayControls(prefix);
+    const tot = getModalTotalAmount(prefix);
+    const qVal = parseFloat(document.getElementById(qr).value) || 0;
+    if (tot >= qVal) {
+      document.getElementById(cash).value = (tot - qVal).toFixed(2);
+    }
+  }
+
+  function syncSplitFromTotal(prefix) {
+    if (payState[prefix] !== "Split") return;
+    onSplitCashInput(prefix);
+  }
+
+  function getFormattedPayMode(prefix) {
+    const mode = payState[prefix] || "Cash";
+    const { app, cash, qr } = getPayControls(prefix);
+    const appName = (document.getElementById(app)?.value || "").trim();
+    if (appName && !payApps.some(a => a.toLowerCase() === appName.toLowerCase())) {
+      payApps.push(appName);
+      localStorage.setItem("digi_pay_apps_v1", JSON.stringify(payApps));
+    }
+    if (mode === "Split") {
+      const cVal = parseFloat(document.getElementById(cash).value) || 0;
+      const qVal = parseFloat(document.getElementById(qr).value) || 0;
+      const qrTag = appName ? `QR:${appName}` : "QR";
+      return `Split (Cash:${cVal} | ${qrTag}:${qVal})`;
+    }
+    if (mode === "QR") return appName ? `QR (${appName})` : "QR";
+    return appName ? `Cash (${appName})` : "Cash";
+  }
+
+  function filterPayApps(inputId, listId) {
+    const input = document.getElementById(inputId);
+    const list = document.getElementById(listId);
+    const q = input.value.trim().toLowerCase();
+    const matches = q ? payApps.filter(a => a.toLowerCase().includes(q)) : payApps;
+    list.innerHTML = "";
+    if (!matches.length) { list.style.display = "none"; return; }
+    matches.slice(0, 8).forEach(appName => {
+      const div = document.createElement("div");
+      div.className = "autocomplete-item";
+      div.innerHTML = `<span>📱 <strong>${appName}</strong></span>`;
+      div.onclick = () => {
+        input.value = appName;
+        list.style.display = "none";
+      };
+      list.appendChild(div);
+    });
+    list.style.display = "block";
+  }
+
+  // --- PARTNER LEDGER FUNCTIONS ---
+  function savePartnerStorage() {
+    localStorage.setItem("digi_partners_v1", JSON.stringify(partners));
+    localStorage.setItem("digi_partner_txns_v1", JSON.stringify(partnerTxns));
+    localStorage.setItem("digi_partner_services_v1", JSON.stringify(partnerServices));
+  }
+
+  function openPartnerEntryModal(partnerId, defaultDir = "GIVEN") {
+    activePartnerId = partnerId;
+    const p = partners.find(x => x.id === activePartnerId);
+    document.getElementById("partnerModalTitle").textContent = `🤝 ${p ? p.name : 'Partner'} Entry`;
+    document.getElementById("partnerTxnForm").reset();
+    document.getElementById("pDate").value = getTodayKey();
+    setPartnerDir(defaultDir);
+    setPayModeUI("partner", "Cash");
+    setPartnerPayStatus("PAID");
+    calcPartnerEntry();
+    document.getElementById("partnerEntryModal").classList.add("open");
+    setTimeout(() => document.getElementById("pCustName").focus(), 100);
+  }
+
+  function openAddPartnerModal() {
+    document.getElementById("newPartnerName").value = "";
+    document.getElementById("addPartnerModal").classList.add("open");
+    setTimeout(() => document.getElementById("newPartnerName").focus(), 100);
+  }
+
+  document.getElementById("addPartnerForm").onsubmit = (e) => {
+    e.preventDefault();
+    const name = document.getElementById("newPartnerName").value.trim();
+    if (!name) return;
+    const newId = "p_" + Date.now();
+    partners.push({ id: newId, name });
+    activePartnerId = newId;
+    savePartnerStorage();
+    closeModal("addPartnerModal");
+    renderAll();
+    syncToGoogle();
+  };
+
+  function renameActivePartner() {
+    const p = partners.find(x => x.id === activePartnerId);
+    if (!p) return;
+    const newName = prompt("New Partner Name:", p.name);
+    if (!newName || !newName.trim()) return;
+    p.name = newName.trim();
+    savePartnerStorage();
+    renderAll();
+    syncToGoogle();
+  }
+
+  function deleteActivePartner() {
+    if (partners.length <= 1) { alert("At least one partner is required."); return; }
+    const p = partners.find(x => x.id === activePartnerId);
+    if (!p || !confirm(`Delete "${p.name}" and its entries?`)) return;
+    partners = partners.filter(x => x.id !== activePartnerId);
+    partnerTxns = partnerTxns.filter(t => t.partnerId !== activePartnerId);
+    activePartnerId = partners[0].id;
+    savePartnerStorage();
+    renderAll();
+    syncToGoogle();
+  }
+
+  function setPartnerDir(dir) {
+    partnerDir = dir;
+    document.getElementById("pmModeGiven").className = "mode-btn" + (dir === "GIVEN" ? " active-red" : "");
+    document.getElementById("pmModeReceived").className = "mode-btn" + (dir === "RECEIVED" ? " active-green" : "");
+    document.getElementById("pAmtLabel").textContent = dir === "GIVEN" ? "Customer Paid (₹)" : "Total Bill / Received (₹)";
+    calcPartnerEntry();
+  }
+
+  function setPartnerPayStatus(status) {
+    partnerPayStatus = status;
+    document.getElementById("pStatusPaid").className = "mode-btn" + (status === "PAID" ? " active-green" : "");
+    document.getElementById("pStatusPending").className = "mode-btn" + (status === "PENDING" ? " active-warn" : "");
+  }
+
+  function filterPartnerWorks() {
+    const input = document.getElementById("pWorkName");
+    const list = document.getElementById("pWorkSuggestions");
+    const q = input.value.trim().toLowerCase();
+    const entries = Object.entries(partnerServices);
+    const matches = q ? entries.filter(([k]) => k.toLowerCase().includes(q)) : entries;
+    list.innerHTML = "";
+    if (!matches.length) { list.style.display = "none"; return; }
+    matches.slice(0, 8).forEach(([workName, info]) => {
+      const chg = Number(info.charge || info.fee || 0);
+      const div = document.createElement("div");
+      div.className = "autocomplete-item";
+      div.innerHTML = `<span><strong>${workName}</strong></span><span style="color:var(--primary)">Partner Charge: ${formatINR(chg)}</span>`;
+      div.onclick = () => {
+        input.value = workName;
+        document.getElementById("pCharge").value = chg || "";
+        list.style.display = "none";
+        calcPartnerEntry();
+      };
+      list.appendChild(div);
+    });
+    list.style.display = "block";
+  }
+
+  function calcPartnerEntry() {
+    const amt = parseFloat(document.getElementById("pCustAmt").value) || 0;
+    const charge = parseFloat(document.getElementById("pCharge").value) || 0;
+    const profit = amt - charge;
+
+    document.getElementById("pPrevTotal").textContent = formatINR(charge);
+    const profEl = document.getElementById("pPrevProfit");
+    const profBox = document.getElementById("pAutoProfitBox");
+    profEl.textContent = formatINR(profit);
+    profBox.value = formatINR(profit);
+    profEl.style.color = profit >= 0 ? "var(--income-bright)" : "var(--expense-bright)";
+    profBox.style.color = profit >= 0 ? "var(--income-bright)" : "var(--expense-bright)";
+  }
+
+  document.getElementById("partnerTxnForm").onsubmit = (e) => {
+    e.preventDefault();
+    const date = document.getElementById("pDate").value.trim() || getTodayKey();
+    const custName = document.getElementById("pCustName").value.trim();
+    const custPhone = document.getElementById("pCustPhone").value.trim();
+    const workName = document.getElementById("pWorkName").value.trim();
+    const desc = document.getElementById("pDesc").value.trim();
+    const amt = parseFloat(document.getElementById("pCustAmt").value) || 0;
+    const charge = parseFloat(document.getElementById("pCharge").value) || 0;
+
+    if (!custName || !workName) { alert("Fill Customer Name & Work."); return; }
+
+    const profit = amt - charge;
+    partnerServices[workName] = { charge };
+
+    partnerTxns.unshift({
+      id: Date.now() + Math.random(),
+      date,
+      partnerId: activePartnerId,
+      type: partnerDir,
+      custName,
+      custPhone,
+      workName,
+      desc,
+      amt,
+      charge,
+      partnerTotal: charge,
+      profit,
+      mode: getFormattedPayMode("partner"),
+      status: partnerPayStatus
+    });
+
+    savePartnerStorage();
+    closeModal("partnerEntryModal");
+    renderAll();
+    syncToGoogle();
+  };
+
+  function togglePartnerTxnStatus(id) {
+    const t = partnerTxns.find(x => x.id === id);
+    if (!t) return;
+    t.status = t.status === "PAID" ? "PENDING" : "PAID";
+    savePartnerStorage();
+    renderAll();
+    syncToGoogle();
+  }
+
+  function toggleSelectAllPartner(master) {
+    document.querySelectorAll(".p-row-chk").forEach(cb => { cb.checked = master.checked; });
+  }
+
+  function markSelectedPartnerPaid() {
+    const checked = Array.from(document.querySelectorAll(".p-row-chk:checked")).map(cb => Number(cb.value));
+    if (!checked.length) { alert("Select entries first."); return; }
+    if (!confirm(`Mark ${checked.length} selected entries as PAID?`)) return;
+    partnerTxns.forEach(t => { if (checked.includes(t.id)) t.status = "PAID"; });
+    savePartnerStorage();
+    document.getElementById("pSelectAll").checked = false;
+    renderAll();
+    syncToGoogle();
+  }
+
+  function deletePartnerTxn(id) {
+    if (!confirm("Delete this entry?")) return;
+    partnerTxns = partnerTxns.filter(x => x.id !== id);
+    savePartnerStorage();
+    renderAll();
+    syncToGoogle();
+  }
+
+  function getPartnerChargeVal(t) {
+    return Number(t.charge !== undefined ? t.charge : (t.partnerTotal || 0));
+  }
+
+  function getFilteredPartnerTxns(overrideDir = null) {
+    const f = overrideDir || (document.getElementById("pFilterType")?.value || "ALL");
+    const q = (document.getElementById("pSearch")?.value || "").trim().toLowerCase();
+    return partnerTxns.filter(t => {
+      if (t.partnerId !== activePartnerId) return false;
+      if (f === "GIVEN" && t.type !== "GIVEN") return false;
+      if (f === "RECEIVED" && t.type !== "RECEIVED") return false;
+      if (f === "PENDING" && t.status !== "PENDING") return false;
+      if (f === "PAID" && t.status !== "PAID") return false;
+      if (q && !(
+        t.custName.toLowerCase().includes(q) ||
+        t.workName.toLowerCase().includes(q) ||
+        (t.custPhone || "").toLowerCase().includes(q) ||
+        (t.desc || "").toLowerCase().includes(q)
+      )) return false;
+      return true;
+    });
+  }
+
+  function renderHomePartnerCards() {
+    const grid = document.getElementById("homePartnerCardsGrid");
+    if (!grid) return;
+    grid.innerHTML = partners.map(p => {
+      const pending = partnerTxns
+        .filter(t => t.partnerId === p.id && t.status === "PENDING")
+        .reduce((s, t) => {
+          const chg = getPartnerChargeVal(t);
+          return s + (t.type === "GIVEN" ? -chg : chg);
+        }, 0);
+      const tag = pending === 0 ? "Settled" : (pending > 0 ? `⬇️ Get ${formatINR(pending)}` : `⬆️ Pay ${formatINR(Math.abs(pending))}`);
+      return `
+        <button class="service-card card-partner" onclick="openPartnerEntryModal('${p.id}', 'GIVEN')">
+          <span class="card-icon">🤝</span>
+          <span>${p.name}</span>
+          <span class="profit-tag">${tag}</span>
+        </button>`;
+    }).join("") +
+    `<button class="service-card card-add" onclick="openAddPartnerModal()">
+      <span class="card-icon">➕</span><span>Add Partner</span>
+    </button>`;
+  }
+
+  function renderPartnerSection() {
+    if (!partners.some(p => p.id === activePartnerId) && partners.length) activePartnerId = partners[0].id;
+    const cur = partners.find(p => p.id === activePartnerId);
+    document.getElementById("partnerPanelTitle").textContent = cur ? `🤝 ${cur.name}` : "🤝 Partner Ledger";
+
+    document.getElementById("partnerBar").innerHTML =
+      partners.map(p => `<button class="partner-chip ${p.id === activePartnerId ? 'active' : ''}" onclick="activePartnerId='${p.id}'; renderPartnerSection();">${p.name}</button>`).join("") +
+      `<button class="partner-chip add-chip" onclick="openAddPartnerModal()">+ Add Partner</button>`;
+
+    renderPartnerLedger();
+  }
+
+  function renderPartnerLedger() {
+    const allForPartner = partnerTxns.filter(t => t.partnerId === activePartnerId);
+    let givenSum = 0, recSum = 0, profSum = 0, pendingNet = 0;
+
+    allForPartner.forEach(t => {
+      const chg = getPartnerChargeVal(t);
+      const prof = Number(t.amt || 0) - chg;
+      if (t.type === "GIVEN") givenSum += chg;
+      else recSum += chg;
+      profSum += prof;
+      if (t.status === "PENDING") {
+        pendingNet += (t.type === "GIVEN" ? -chg : chg);
+      }
+    });
+
+    document.getElementById("pStatGiven").textContent = formatINR(givenSum);
+    document.getElementById("pStatReceived").textContent = formatINR(recSum);
+    document.getElementById("pStatProfit").textContent = formatINR(profSum);
+
+    const pendEl = document.getElementById("pStatPending");
+    if (pendingNet > 0) { pendEl.textContent = `+${formatINR(pendingNet)}`; pendEl.style.color = "var(--income-bright)"; }
+    else if (pendingNet < 0) { pendEl.textContent = `-${formatINR(Math.abs(pendingNet))}`; pendEl.style.color = "var(--expense-bright)"; }
+    else { pendEl.textContent = "₹0"; pendEl.style.color = "var(--primary)"; }
+
+    const list = getFilteredPartnerTxns();
+    document.getElementById("partnerTableBody").innerHTML = list.map(t => {
+      const chg = getPartnerChargeVal(t);
+      const prof = Number(t.amt || 0) - chg;
+      return `
+      <tr>
+        <td><input type="checkbox" class="p-row-chk" value="${t.id}" /></td>
+        <td>${t.date}</td>
+        <td><span class="badge ${t.type === 'GIVEN' ? 'badge-out' : 'badge-in'}">${t.type === 'GIVEN' ? '⬆️ Given' : '⬇️ Recv'}</span></td>
+        <td><strong>${t.custName}</strong></td>
+        <td>${t.custPhone || "-"}</td>
+        <td>${t.workName}</td>
+        <td style="color:var(--text-muted)">${t.desc || "-"}</td>
+        <td>${formatINR(t.amt)}</td>
+        <td><strong style="color:${t.type === 'GIVEN' ? 'var(--expense-bright)' : 'var(--income-bright)'}">${formatINR(chg)}</strong></td>
+        <td style="color:var(--primary); font-weight:700;">${formatINR(prof)}</td>
+        <td>${t.mode || "Cash"}</td>
+        <td>
+          <span class="badge badge-click ${t.status === 'PAID' ? 'badge-in' : 'badge-warn'}" onclick="togglePartnerTxnStatus(${t.id})" title="Click to toggle Paid/Pending">
+            ${t.status === 'PAID' ? 'Paid' : 'Pending'}
+          </span>
+        </td>
+        <td><button class="del-btn" onclick="deletePartnerTxn(${t.id})">✕</button></td>
+      </tr>`;
+    }).join("") || `<tr><td colspan="13" style="text-align:center; color:var(--text-muted);">No entries</td></tr>`;
+  }
+
+  // --- CLEAN SIMPLE PDF HELPER ---
+  function drawSimplePdfTable(doc, headers, rows, startY, headRgb) {
+    let y = startY;
+    const pageW = doc.internal.pageSize.getWidth();
+    const pageH = doc.internal.pageSize.getHeight();
+    const margin = 12;
+    const usableW = pageW - margin * 2;
+    const colW = usableW / headers.length;
+
+    doc.setFillColor(...headRgb);
+    doc.rect(margin, y, usableW, 8, "F");
+    doc.setTextColor(255, 255, 255);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(8);
+    headers.forEach((h, idx) => {
+      doc.text(String(h), margin + idx * colW + 2, y + 5.5);
+    });
+    y += 9;
+
+    doc.setFont("helvetica", "normal");
+    doc.setTextColor(20, 20, 20);
+    doc.setFontSize(7.8);
+
+    rows.forEach((r, rIdx) => {
+      if (y > pageH - 22) {
+        doc.addPage();
+        y = 16;
+      }
+      if (rIdx % 2 === 1) {
+        doc.setFillColor(245, 248, 252);
+        doc.rect(margin, y - 4, usableW, 7, "F");
+      }
+      r.forEach((cell, cIdx) => {
+        const txt = String(cell ?? "-").slice(0, 22);
+        doc.text(txt, margin + cIdx * colW + 2, y + 1);
+      });
+      y += 7;
+    });
+    return y;
+  }
+
+  // --- PARTNER PDF EXPORT ---
+  function exportPartnerPDF(modeType = "TOTAL") {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+    const p = partners.find(x => x.id === activePartnerId);
+    const pName = p ? p.name : "Partner";
+    const billNo = getNextBillNo();
+    const pageW = doc.internal.pageSize.getWidth();
+
+    let titleText = `Partner Total Statement: ${pName}`;
+    let filterDir = null;
+    if (modeType === "GIVEN") {
+      titleText = `${pName} - Work Given Bill (Payable)`;
+      filterDir = "GIVEN";
+    } else if (modeType === "RECEIVED") {
+      titleText = `${pName} - Work Received Bill (Partner Charge)`;
+      filterDir = "RECEIVED";
+    }
+
+    const list = getFilteredPartnerTxns(filterDir);
+
+    doc.setFillColor(15, 23, 38);
+    doc.rect(0, 0, pageW, 28, "F");
+    doc.setFillColor(0, 159, 227);
+    doc.circle(19, 14, 6.5, "F");
+    doc.setTextColor(255, 255, 255);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(9);
+    doc.text("DG", 19, 15.2, { align: "center" });
+
+    doc.setFontSize(16);
+    doc.text("DiGi HuB", 29, 13);
+    doc.setFontSize(9);
+    doc.setFont("helvetica", "normal");
+    doc.setTextColor(130, 195, 65);
+    doc.text(titleText, 29, 19);
+
+    doc.setTextColor(255, 255, 255);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(10);
+    doc.text(`No: ${billNo}`, pageW - 14, 12, { align: "right" });
+    doc.setFont("helvetica", "normal");
+    doc.text(`Date: ${getTodayKey()}`, pageW - 14, 18, { align: "right" });
+
+    if (modeType === "GIVEN" || modeType === "RECEIVED") {
+      let totalPartnerCharge = 0;
+      const body = list.map((t, i) => {
+        const chg = getPartnerChargeVal(t);
+        totalPartnerCharge += chg;
+        return [i + 1, t.date, t.custName, t.custPhone || "-", t.workName, `Rs. ${chg.toFixed(2)}`];
+      });
+
+      const endY = drawSimplePdfTable(
+        doc,
+        ["#", "Date", "Customer", "Phone", "Work", "Charge"],
+        body,
+        34,
+        modeType === "GIVEN" ? [220, 38, 38] : [22, 163, 74]
+      );
+
+      const y = endY + 6;
+      doc.setFillColor(240, 249, 255);
+      doc.rect(14, y - 4, pageW - 28, 14, "F");
+      doc.setTextColor(15, 23, 42);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(11);
+      const sumLabel = modeType === "GIVEN" ? "Total Payable Partner Charge:" : "Total Receivable Partner Charge:";
+      doc.text(`${sumLabel} Rs. ${totalPartnerCharge.toFixed(2)}`, pageW - 18, y + 5, { align: "right" });
+    } else {
+      let totalGiven = 0, totalRecv = 0;
+      const body = list.map((t, i) => {
+        const chg = getPartnerChargeVal(t);
+        if (t.type === "GIVEN") totalGiven += chg;
+        else totalRecv += chg;
+        return [i + 1, t.date, t.type === "GIVEN" ? "Given" : "Recv", t.custName, t.workName, `Rs. ${chg.toFixed(2)}`];
+      });
+
+      const endY = drawSimplePdfTable(
+        doc,
+        ["#", "Date", "Type", "Customer", "Work", "Charge"],
+        body,
+        34,
+        [0, 159, 227]
+      );
+
+      const net = totalRecv - totalGiven;
+      const netLabel = net > 0
+        ? `Net Receivable from ${pName}: Rs. ${net.toFixed(2)}`
+        : net < 0
+          ? `Net Payable to ${pName}: Rs. ${Math.abs(net).toFixed(2)}`
+          : `Settled (Net Balance: Rs. 0.00)`;
+
+      const y = endY + 6;
+      doc.setFillColor(240, 249, 255);
+      doc.rect(14, y - 4, pageW - 28, 20, "F");
+      doc.setTextColor(15, 23, 42);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(9.5);
+      doc.text(`Total Work Given (Payable): Rs. ${totalGiven.toFixed(2)}`, 18, y + 2);
+      doc.text(`Total Work Received (Receivable): Rs. ${totalRecv.toFixed(2)}`, pageW - 18, y + 2, { align: "right" });
+      doc.setTextColor(2, 132, 199);
+      doc.setFontSize(11);
+      doc.text(netLabel, pageW / 2, y + 11, { align: "center" });
+    }
+
+    const safeName = pName.replace(/[^a-zA-Z0-9_-]/g, "_");
+    doc.save(`${safeName}_${modeType}_${getTodayKey().replace(/\//g, "-")}.pdf`);
+  }
+
+  function exportPartnerCSV() {
+    const p = partners.find(x => x.id === activePartnerId);
+    const pName = p ? p.name : "Partner";
+    const list = getFilteredPartnerTxns();
+    let totalGiven = 0, totalRecv = 0;
+
+    const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const rows = [
+      ["DiGi HuB - Partner Statement", pName, "Date:", getTodayKey()],
+      [],
+      ["#", "Date", "Type", "Customer Name", "Ref / Phone", "Work / Service", "Description", "Partner Charge", "Status"]
+    ];
+    list.forEach((t, i) => {
+      const chg = getPartnerChargeVal(t);
+      if (t.type === "GIVEN") totalGiven += chg;
+      else totalRecv += chg;
+      rows.push([
+        i + 1,
+        t.date,
+        t.type,
+        t.custName,
+        t.custPhone || "-",
+        t.workName,
+        t.desc || "-",
+        chg.toFixed(2),
+        t.status
+      ]);
+    });
+    const net = totalRecv - totalGiven;
+    rows.push([]);
+    rows.push(["", "", "", "", "", "", "Total Given (Payable)", totalGiven.toFixed(2), ""]);
+    rows.push(["", "", "", "", "", "", "Total Received (Receivable)", totalRecv.toFixed(2), ""]);
+    rows.push(["", "", "", "", "", "", "Net Balance (Received - Given)", net.toFixed(2), ""]);
+
+    const csv = "\uFEFF" + rows.map(r => r.map(esc).join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    const safeName = pName.replace(/[^a-zA-Z0-9_-]/g, "_");
+    a.download = `${safeName}_Statement_${getTodayKey().replace(/\//g, "-")}.csv`;
+    a.click();
+  }
+
+  // --- ADMIN PASSWORD CHECK ---
+  async function verifyAdminPassword() {
+    const pass = prompt("Admin Password നൽകുക:");
+    if (!pass) return false;
+
+    if (GOOGLE_SHEET_URL) {
+      try {
+        const res = await fetch(GOOGLE_SHEET_URL, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "verifyPass", password: pass })
+        });
+        const data = await res.json();
+        if (data.status === "success") return true;
+        alert("❌ തെറ്റായ പാസ്‌വേർഡ്!");
+        return false;
+      } catch (e) {}
+    }
+    if (pass === FALLBACK_ADMIN_PASS) return true;
+    alert("❌ തെറ്റായ പാസ്‌വേർഡ്!");
+    return false;
+  }
+
+  // --- ACTIVE USER MANAGEMENT ---
+  function renderActiveUserBadge() {
+    const display = document.getElementById("activeUserDisplay");
+    display.textContent = activeUser ? `${activeUser.name} (${activeUser.role})` : "Select User";
+  }
+
+  function openUserSelectModal() {
+    const list = document.getElementById("userSelectList");
+    if (!users.length) {
+      list.innerHTML = `<p style="color:var(--text-muted); text-align:center; padding:12px;">ആദ്യം 'Users' ടാബിൽ പോയി യൂസറെ ചേർക്കുക.</p>`;
+    } else {
+      list.innerHTML = users.map(u => {
+        const isCurrent = activeUser && activeUser.id === u.id;
+        return `
+          <div class="user-select-item ${isCurrent ? 'active' : ''}" onclick="selectActiveUser('${u.id}')">
+            <div><strong>${u.name}</strong> <small style="color:var(--text-muted)">(${u.id})</small></div>
+            <span class="badge badge-in">${isCurrent ? '✅ Active' : u.role}</span>
+          </div>`;
+      }).join("");
+    }
+    document.getElementById("userSelectModal").classList.add("open");
+  }
+
+  function selectActiveUser(userId) {
+    const found = users.find(u => u.id === userId);
+    if (found) {
+      activeUser = found;
+      localStorage.setItem("digi_active_user", JSON.stringify(activeUser));
+      renderActiveUserBadge();
+      closeModal("userSelectModal");
+    }
+  }
+
+  // --- GOOGLE SHEET SYNC ---
+  function setSyncStatus(state, text) {
+    const btn = document.getElementById("syncBtn");
+    btn.className = "sync-pill " + state;
+    btn.textContent = text;
+  }
+
+  function openSyncModal() {
+    document.getElementById("sheetUrlInput").value = GOOGLE_SHEET_URL;
+    document.getElementById("syncModal").classList.add("open");
+  }
+
+  document.getElementById("syncForm").onsubmit = (e) => {
+    e.preventDefault();
+    GOOGLE_SHEET_URL = document.getElementById("sheetUrlInput").value.trim();
+    localStorage.setItem("digi_gsheet_url", GOOGLE_SHEET_URL);
+    closeModal("syncModal");
+    syncToGoogle(true);
+  };
+
+  async function syncToGoogle(showAlert = false) {
+    if (!GOOGLE_SHEET_URL) {
+      setSyncStatus("", "☁️ Setup Sync");
+      if (showAlert) alert("ആദ്യം Google Web App URL നൽകുക.");
+      return;
+    }
+    if (isSyncingNow) return;
+    isSyncingNow = true;
+    setSyncStatus("syncing", "⏳ Syncing...");
+    try {
+      const payload = { accounts, stocks, users, serviceCards, expenseCards, partners, partnerTxns, partnerServices };
+      const res = await fetch(GOOGLE_SHEET_URL, {
+        method: "POST",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (data.status === "success" || data.status === "ok") {
+        setSyncStatus("synced", "☁️ Live");
+        if (showAlert) alert("✅ Google Sheet-ലേക്ക് സേവ് ആയി!");
+      } else {
+        throw new Error(data.message || "Sync failed");
+      }
+    } catch (err) {
+      setSyncStatus("error", "⚠️ Offline");
+      if (showAlert) alert("❌ Sync പിശക്: " + err.message);
+    } finally {
+      isSyncingNow = false;
+    }
+  }
+
+  async function loadFromGoogle(showAlert = false) {
+    if (!GOOGLE_SHEET_URL || isSyncingNow) return;
+    isSyncingNow = true;
+    setSyncStatus("syncing", "⏳ Loading...");
+    try {
+      const sep = GOOGLE_SHEET_URL.includes("?") ? "&" : "?";
+      const res = await fetch(`${GOOGLE_SHEET_URL}${sep}t=${Date.now()}`, { redirect: "follow" });
+      const data = await res.json();
+      if (data.status === "ok" || Array.isArray(data.accounts)) {
+        if (Array.isArray(data.accounts)) accounts = data.accounts;
+        if (Array.isArray(data.stocks)) stocks = data.stocks;
+        if (Array.isArray(data.users)) users = data.users;
+        if (Array.isArray(data.serviceCards) && data.serviceCards.length) serviceCards = data.serviceCards;
+        if (Array.isArray(data.expenseCards) && data.expenseCards.length) expenseCards = data.expenseCards;
+        if (Array.isArray(data.partners) && data.partners.length) partners = data.partners;
+        if (Array.isArray(data.partnerTxns)) partnerTxns = data.partnerTxns;
+        if (data.partnerServices && typeof data.partnerServices === "object") partnerServices = data.partnerServices;
+
+        saveLocalOnly();
+        renderAll();
+        setSyncStatus("synced", "☁️ Live");
+        if (showAlert) alert("✅ Google Sheet-ൽ നിന്നും ഡാറ്റ ലഭിച്ചു!");
+      } else {
+        throw new Error(data.message || "Load failed");
+      }
+    } catch (err) {
+      setSyncStatus("error", "⚠️ Offline");
+      if (showAlert) alert("❌ Load പിശക്: " + err.message);
+    } finally {
+      isSyncingNow = false;
+    }
+  }
+
+  function downloadBackup() {
+    const data = { accounts, stocks, users, serviceCards, expenseCards, partners, partnerTxns, partnerServices, exportedAt: new Date().toISOString() };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `DiGiHuB_Backup_${getTodayKey().replace(/\//g, "-")}.json`;
+    a.click();
+  }
+
+  function restoreBackup(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const d = JSON.parse(e.target.result);
+        if (d.accounts) accounts = d.accounts;
+        if (d.stocks) stocks = d.stocks;
+        if (d.users) users = d.users;
+        if (d.serviceCards) serviceCards = d.serviceCards;
+        if (d.expenseCards) expenseCards = d.expenseCards;
+        if (d.partners) partners = d.partners;
+        if (d.partnerTxns) partnerTxns = d.partnerTxns;
+        if (d.partnerServices) partnerServices = d.partnerServices;
+        saveLocalOnly();
+        renderAll();
+        syncToGoogle();
+        alert("✅ Backup വിജയകരമായി Restore ചെയ്തു!");
+        closeModal("syncModal");
+      } catch (err) {
+        alert("❌ അസാധുവായ Backup ഫയൽ!");
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function saveLocalOnly() {
+    localStorage.setItem("digi_accounts_v2", JSON.stringify(accounts));
+    localStorage.setItem("digi_stocks_v2", JSON.stringify(stocks));
+    localStorage.setItem("digi_users_v2", JSON.stringify(users));
+    localStorage.setItem("digi_service_cards_v3", JSON.stringify(serviceCards));
+    localStorage.setItem("digi_expense_cards_v3", JSON.stringify(expenseCards));
+    savePartnerStorage();
+  }
+
+  // --- CARDS ---
+  function renderCards() {
+    document.getElementById("serviceCardsGrid").innerHTML = serviceCards.map((c, idx) => `
+      <button class="service-card card-in ${editServiceMode ? 'editing' : ''}" onclick="handleCardClick('Income', ${idx})">
+        ${editServiceMode ? '<span class="edit-badge">✏️</span>' : ''}
+        <span class="card-icon">${c.icon}</span><span>${c.name}</span>
+        ${c.hasCost ? '<span class="profit-tag">Cost + Profit</span>' : ''}
+      </button>`).join("") + `<button class="service-card card-add" onclick="openAddCardModal('Income')"><span class="card-icon">➕</span><span>Add Service</span></button>`;
+
+    document.getElementById("expenseCardsGrid").innerHTML = expenseCards.map((c, idx) => `
+      <button class="service-card card-out ${editExpenseMode ? 'editing' : ''}" onclick="handleCardClick('Expense', ${idx})">
+        ${editExpenseMode ? '<span class="edit-badge">✏️</span>' : ''}
+        <span class="card-icon">${c.icon}</span><span>${c.name}</span>
+      </button>`).join("") + `<button class="service-card card-add" onclick="openAddCardModal('Expense')"><span class="card-icon">➕</span><span>Add Expense</span></button>`;
+  }
+
+  function toggleEditMode(type) {
+    if (type === "Income") {
+      editServiceMode = !editServiceMode;
+      document.getElementById("editServiceBtn").classList.toggle("active", editServiceMode);
+      document.getElementById("editServiceBtn").textContent = editServiceMode ? "✅ Done" : "✏️ Edit Cards";
+    } else {
+      editExpenseMode = !editExpenseMode;
+      document.getElementById("editExpenseBtn").classList.toggle("active", editExpenseMode);
+      document.getElementById("editExpenseBtn").textContent = editExpenseMode ? "✅ Done" : "✏️ Edit Cards";
+    }
+    renderCards();
+  }
+
+  function handleCardClick(type, idx) {
+    const isEdit = type === "Income" ? editServiceMode : editExpenseMode;
+    if (isEdit) { openEditCardModal(type, idx); return; }
+    const card = type === "Income" ? serviceCards[idx] : expenseCards[idx];
+    openEntryModal(type, card.name, card.icon, !!card.hasCost);
+  }
+
+  function openAddCardModal(type) {
+    cardModalType = type; editingCardIndex = -1;
+    document.getElementById("cardModalTitle").textContent = type === "Income" ? "➕ പുതിയ Service കാർഡ്" : "➕ പുതിയ Expense കാർഡ്";
+    document.getElementById("cardForm").reset();
+    document.getElementById("cardIconInput").value = type === "Income" ? "✨" : "💸";
+    document.getElementById("cardHasCostWrap").style.display = type === "Income" ? "flex" : "none";
+    document.getElementById("cardHasCostInput").checked = false;
+    document.getElementById("cardDeleteBtn").style.display = "none";
+    document.getElementById("cardModal").classList.add("open");
+  }
+
+  function openEditCardModal(type, idx) {
+    cardModalType = type; editingCardIndex = idx;
+    const card = type === "Income" ? serviceCards[idx] : expenseCards[idx];
+    document.getElementById("cardModalTitle").textContent = "✏️ കാർഡ് എഡിറ്റ് ചെയ്യുക";
+    document.getElementById("cardNameInput").value = card.name;
+    document.getElementById("cardIconInput").value = card.icon;
+    document.getElementById("cardHasCostWrap").style.display = type === "Income" ? "flex" : "none";
+    document.getElementById("cardHasCostInput").checked = !!card.hasCost;
+    document.getElementById("cardDeleteBtn").style.display = "block";
+    document.getElementById("cardModal").classList.add("open");
+  }
+
+  document.getElementById("cardForm").onsubmit = (e) => {
+    e.preventDefault();
+    const name = document.getElementById("cardNameInput").value.trim();
+    const icon = document.getElementById("cardIconInput").value.trim() || "✨";
+    const hasCost = document.getElementById("cardHasCostInput").checked;
+    if (!name) return;
+    if (cardModalType === "Income") {
+      if (editingCardIndex >= 0) serviceCards[editingCardIndex] = { name, icon, hasCost };
+      else serviceCards.push({ name, icon, hasCost });
+    } else {
+      if (editingCardIndex >= 0) expenseCards[editingCardIndex] = { name, icon };
+      else expenseCards.push({ name, icon });
+    }
+    saveLocalOnly(); renderCards(); closeModal("cardModal"); syncToGoogle();
+  };
+
+  function deleteActiveCard() {
+    if (editingCardIndex < 0 || !confirm("ഈ കാർഡ് ഡിലീറ്റ് ചെയ്യണോ?")) return;
+    if (cardModalType === "Income") serviceCards.splice(editingCardIndex, 1);
+    else expenseCards.splice(editingCardIndex, 1);
+    saveLocalOnly(); renderCards(); closeModal("cardModal"); syncToGoogle();
+  }
+
+  // --- ENTRY MODAL ---
+  function openEntryModal(type, cat, icon, hasCost = false) {
+    activeEntryType = type; activeEntryCat = cat; activeEntryHasCost = hasCost;
+    document.getElementById("entryModalTitle").textContent = `${icon} ${cat}`;
+    document.getElementById("modalEntryForm").reset();
+    document.getElementById("mCostSection").style.display = (type === "Income" && hasCost) ? "block" : "none";
+    document.getElementById("mAmountLabel").textContent = (type === "Income" && hasCost) ? "കസ്റ്റമർ തന്ന ആകെ തുക (₹)" : "തുക / Amount (₹)";
+    document.getElementById("mProfitDisplay").textContent = "₹0";
+    document.getElementById("entryBillSizeWrap").style.display = type === "Income" ? "block" : "none";
+    document.getElementById("mSaveBillBtn").style.display = type === "Income" ? "block" : "none";
+    document.getElementById("entryActionBtns").style.gridTemplateColumns = type === "Income" ? "1fr 1fr" : "1fr";
+    document.getElementById("mSaveBtn").className = "btn-action " + (type === "Income" ? "btn-income" : "btn-expense");
+    setPayModeUI("entry", "Cash");
+    document.getElementById("entryModal").classList.add("open");
+    setTimeout(() => document.getElementById("mAmount").focus(), 100);
+  }
+
+  function calcEntryProfit() {
+    if (!activeEntryHasCost) return;
+    const amt = parseFloat(document.getElementById("mAmount").value) || 0;
+    const cost = parseFloat(document.getElementById("mCost").value) || 0;
+    const profit = amt - cost;
+    const disp = document.getElementById("mProfitDisplay");
+    disp.textContent = formatINR(profit);
+    disp.style.color = profit >= 0 ? "var(--income-bright)" : "var(--expense-bright)";
+  }
+
+  function filterNotes(inputId, listId) {
+    const input = document.getElementById(inputId);
+    const list = document.getElementById(listId);
+    const q = input.value.trim().toLowerCase();
+    const notes = [...new Set(accounts.filter(a => a.cat === activeEntryCat && a.note).map(a => a.note.trim()))];
+    const matches = q ? notes.filter(n => n.toLowerCase().includes(q)) : notes;
+    list.innerHTML = "";
+    if (!matches.length) { list.style.display = "none"; return; }
+    matches.slice(0, 6).forEach(n => {
+      const div = document.createElement("div");
+      div.className = "autocomplete-item";
+      div.innerHTML = `<span>👤 <strong>${n}</strong></span>`;
+      div.onclick = () => { input.value = n; list.style.display = "none"; };
+      list.appendChild(div);
+    });
+    list.style.display = "block";
+  }
+
+  function saveEntryCore(withBill) {
+    const amount = parseFloat(document.getElementById("mAmount").value) || 0;
+    const cost = activeEntryHasCost ? (parseFloat(document.getElementById("mCost").value) || 0) : 0;
+    const profit = activeEntryType === "Income" ? (activeEntryHasCost ? (amount - cost) : amount) : 0;
+    const rawNote = document.getElementById("mNote").value.trim();
+    const note = activeUser ? (rawNote ? `${rawNote} [${activeUser.name}]` : `[${activeUser.name}]`) : rawNote;
+    const mode = getFormattedPayMode("entry");
+    const size = document.getElementById("entryBillSize").value;
+
+    if (amount <= 0) { alert("ശരിയായ തുക നൽകുക!"); return; }
+    addAccountRecord(activeEntryType, activeEntryCat, note, mode, amount, profit, true);
+    closeModal("entryModal");
+
+    if (withBill && activeEntryType === "Income") {
+      generateInvoicePDF({
+        customer: rawNote || "Walk-in Customer",
+        mode,
+        size,
+        items: [{ name: activeEntryCat, qty: 1, rate: amount, total: amount }]
+      });
+    }
+  }
+
+  document.getElementById("modalEntryForm").onsubmit = (e) => { e.preventDefault(); saveEntryCore(false); };
+  function saveEntryWithBill() { saveEntryCore(true); }
+
+  function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+  // --- ACCOUNTS & WALLET/BANK BALANCE ---
+  function parseSplitAmounts(modeStr, fallbackAmt) {
+    if (!String(modeStr).startsWith("Split")) return null;
+    const cMatch = String(modeStr).match(/Cash:([\d.]+)/i);
+    const qMatch = String(modeStr).match(/QR[^:]*:([\d.]+)/i);
+    const c = cMatch ? parseFloat(cMatch[1]) : 0;
+    const q = qMatch ? parseFloat(qMatch[1]) : (fallbackAmt - c);
+    return { cash: c, qr: q };
+  }
+
+  function addAccountRecord(type, cat, note, mode, amount, profit, shouldSync = false) {
+    accounts.unshift({ id: Date.now() + Math.random(), date: getTodayKey(), type, cat, note, mode, amount, profit });
+    saveLocalOnly();
+    renderAll();
+    if (shouldSync) syncToGoogle();
+  }
+
+  function deleteAccount(id) {
+    if (!confirm("ഈ എൻട്രി ഡിലീറ്റ് ചെയ്യണോ?")) return;
+    accounts = accounts.filter(a => a.id !== id);
+    saveLocalOnly();
+    renderAll();
+    syncToGoogle();
+  }
+
+  function reprintSingleAccountBill(id) {
+    const a = accounts.find(x => x.id === id);
+    if (!a) return;
+    generateInvoicePDF({
+      customer: a.note || "Walk-in Customer",
+      mode: a.mode,
+      size: "thermal",
+      items: [{ name: a.cat, qty: 1, rate: a.amount, total: a.amount }]
+    });
+  }
+
+  function renderAccounts() {
+    const today = getTodayKey();
+    let tIn = 0, tOut = 0, tProf = 0, totIn = 0, totOut = 0, totProf = 0;
+    let walletBal = 0, bankBal = 0;
+
+    accounts.forEach(a => {
+      const m = String(a.mode || "Cash");
+      const isQRorBank = m.startsWith("QR") || m === "Bank" || m.toLowerCase().includes("bank transfer");
+      const splitObj = parseSplitAmounts(m, Number(a.amount) || 0);
+      const amt = Number(a.amount) || 0;
+      const prof = Number(a.profit) || 0;
+
+      if (a.type === "Income") {
+        totIn += amt;
+        const entryProfit = (a.profit !== undefined && a.profit !== null) ? prof : amt;
+        totProf += entryProfit;
+        if (a.date === today) { tIn += amt; tProf += entryProfit; }
+        if (splitObj) {
+          walletBal += splitObj.cash;
+          bankBal += splitObj.qr;
+        } else if (isQRorBank) {
+          bankBal += amt;
+        } else {
+          walletBal += amt;
+        }
+      } else if (a.type === "Expense") {
+        totOut += amt;
+        totProf -= amt;
+        if (a.date === today) { tOut += amt; tProf -= amt; }
+        if (splitObj) {
+          walletBal -= splitObj.cash;
+          bankBal -= splitObj.qr;
+        } else if (isQRorBank) {
+          bankBal -= amt;
+        } else {
+          walletBal -= amt;
+        }
+      } else if (a.type === "Transfer") {
+        if (m === "Wallet to Bank") {
+          walletBal -= amt;
+          bankBal += amt;
+        } else if (m === "Bank to Wallet") {
+          bankBal -= amt;
+          walletBal += amt;
+        }
+      } else if (a.type === "Cash In") {
+        if (m === "Bank") bankBal += amt;
+        else walletBal += amt;
+      } else if (a.type === "Cash Out") {
+        if (m === "Bank") bankBal -= amt;
+        else walletBal -= amt;
+      }
+    });
+
+    currentWalletBal = walletBal;
+    currentBankBal = bankBal;
+
+    document.getElementById("todayIn").textContent = formatINR(tIn);
+    document.getElementById("todayOut").textContent = formatINR(tOut);
+    document.getElementById("todayProfit").textContent = formatINR(tProf);
+    document.getElementById("homeWalletBal").textContent = formatINR(walletBal);
+    document.getElementById("homeBankBal").textContent = formatINR(bankBal);
+
+    document.getElementById("accWalletBal").textContent = formatINR(walletBal);
+    document.getElementById("accBankBal").textContent = formatINR(bankBal);
+    document.getElementById("totalIn").textContent = formatINR(totIn);
+    document.getElementById("totalOut").textContent = formatINR(totOut);
+    document.getElementById("netBalance").textContent = formatINR(totIn - totOut);
+    document.getElementById("totalProfit").textContent = formatINR(totProf);
+
+    const q = (document.getElementById("accSearch")?.value || "").toLowerCase();
+    const list = accounts.filter(a => a.cat.toLowerCase().includes(q) || (a.note && a.note.toLowerCase().includes(q)) || a.date.includes(q));
+    document.getElementById("accTableBody").innerHTML = list.map(a => {
+      let badgeCls = "badge-out";
+      let prefix = "-";
+      if (a.type === "Income" || a.type === "Cash In") { badgeCls = "badge-in"; prefix = "+"; }
+      else if (a.type === "Transfer") { badgeCls = "badge-transfer"; prefix = "⇄ "; }
+
+      const showProf = a.type === "Income" ? formatINR(a.profit || a.amount) : (a.type === "Expense" ? `-${formatINR(a.amount)}` : "-");
+
+      return `
+      <tr>
+        <td>${a.date}</td>
+        <td><span class="badge ${badgeCls}">${a.type}</span></td>
+        <td><strong>${a.cat}</strong></td>
+        <td style="color:var(--text-muted)">${a.note || "-"}</td>
+        <td>${a.mode}</td>
+        <td style="font-weight:700">${prefix}${formatINR(a.amount)}</td>
+        <td style="color:${a.type === 'Expense' ? 'var(--expense-bright)' : 'var(--primary)'}; font-weight:700;">${showProf}</td>
+        <td style="white-space:nowrap;">
+          ${a.type === 'Income' ? `<button class="btn-secondary" style="padding:5px 8px; margin-right:4px;" onclick="reprintSingleAccountBill(${a.id})" title="Bill PDF">🧾</button>` : ''}
+          <button class="del-btn" onclick="deleteAccount(${a.id})">✕</button>
+        </td>
+      </tr>`;
+    }).join("") || `<tr><td colspan="8" style="text-align:center;color:var(--text-muted)">വിവരങ്ങൾ ഇല്ല</td></tr>`;
+  }
+
+  // --- STOCK ---
+  function calcStockAddProfit() {
+    const qty = parseFloat(document.getElementById("siQty").value) || 0;
+    const buy = parseFloat(document.getElementById("siPurchasePrice").value) || 0;
+    const sell = parseFloat(document.getElementById("siSellingPrice").value) || 0;
+    document.getElementById("addUnitProfit").textContent = formatINR(sell - buy);
+    document.getElementById("addTotalProfit").textContent = formatINR((sell - buy) * qty);
+  }
+
+  document.getElementById("stockForm").onsubmit = (e) => {
+    e.preventDefault();
+    const name = document.getElementById("siName").value.trim();
+    const qty = parseInt(document.getElementById("siQty").value, 10) || 0;
+    const buy = parseFloat(document.getElementById("siPurchasePrice").value) || 0;
+    const sell = parseFloat(document.getElementById("siSellingPrice").value) || 0;
+    const existing = stocks.find(s => s.name.toLowerCase() === name.toLowerCase());
+    if (existing) { existing.qty += qty; existing.buy = buy; existing.sell = sell; }
+    else { stocks.push({ id: Date.now() + Math.random(), name, qty, buy, sell }); }
+    saveLocalOnly(); renderStocks();
+    document.getElementById("stockForm").reset(); calcStockAddProfit();
+    syncToGoogle();
+  };
+
+  function adjustStock(id, d) {
+    const item = stocks.find(s => s.id === id);
+    if (item && item.qty + d >= 0) { item.qty += d; saveLocalOnly(); renderStocks(); syncToGoogle(); }
+  }
+
+  function deleteStock(id) {
+    if (!confirm("ഡിലീറ്റ് ചെയ്യണോ?")) return;
+    stocks = stocks.filter(s => s.id !== id);
+    saveLocalOnly(); renderStocks(); syncToGoogle();
+  }
+
+  function getFilteredStocks() {
+    const q = (document.getElementById("stockSearch")?.value || "").toLowerCase();
+    const onlyLow = document.getElementById("filterLowStock")?.checked || false;
+    const limit = parseInt(document.getElementById("lowStockLimit")?.value, 10);
+    const threshold = isNaN(limit) ? 5 : limit;
+    return stocks.filter(s => {
+      const matchName = s.name.toLowerCase().includes(q);
+      const matchLow = !onlyLow || s.qty <= threshold;
+      return matchName && matchLow;
+    });
+  }
+
+  function renderStocks() {
+    const list = getFilteredStocks();
+    const limit = parseInt(document.getElementById("lowStockLimit")?.value, 10);
+    const threshold = isNaN(limit) ? 5 : limit;
+    document.getElementById("stockTableBody").innerHTML = list.map(s => `
+      <tr class="${s.qty <= threshold ? 'low-stock-row' : ''}">
+        <td><strong>${s.name}</strong></td>
+        <td><strong>${s.qty}</strong> ${s.qty <= threshold ? '🔴' : ''}</td>
+        <td>${formatINR(s.buy)}</td>
+        <td>${formatINR(s.sell)}</td>
+        <td style="color:var(--income-bright); font-weight:700">${formatINR(s.sell - s.buy)}</td>
+        <td style="white-space:nowrap">
+          <button class="btn-secondary" style="padding:5px 9px" onclick="adjustStock(${s.id}, 1)">+1</button>
+          <button class="btn-secondary" style="padding:5px 9px" onclick="adjustStock(${s.id}, -1)">-1</button>
+          <button class="del-btn" onclick="deleteStock(${s.id})">✕</button>
+        </td>
+      </tr>`).join("") || `<tr><td colspan="6" style="text-align:center;color:var(--text-muted)">സ്റ്റോക്ക് ഇല്ല</td></tr>`;
+  }
+
+  function printStockList() {
+    const list = getFilteredStocks();
+    const win = window.open("", "", "width=850,height=650");
+    win.document.write(`<html><head><title>DiGi HuB Stock List</title>
+      <style>
+        body{font-family:sans-serif;padding:20px;}
+        table{width:100%;border-collapse:collapse;margin-top:12px}
+        th,td{border:1px solid #ccc;padding:8px;text-align:left}
+        th{background:#0f172a;color:#fff}
+        .low{background:#fee2e2}
+      </style></head><body>
+      <h2>DiGi HuB - Stock List (${getTodayKey()})</h2>
+      <table><thead><tr><th>#</th><th>Item</th><th>Qty</th><th>Buy Price</th><th>Sell Price</th><th>Profit/Unit</th></tr></thead>
+      <tbody>${list.map((s, i) => `<tr class="${s.qty <= 5 ? 'low' : ''}"><td>${i+1}</td><td>${s.name}</td><td>${s.qty}</td><td>Rs.${s.buy}</td><td>Rs.${s.sell}</td><td>Rs.${(s.sell-s.buy).toFixed(2)}</td></tr>`).join("")}</tbody></table></body></html>`);
+    win.document.close(); win.print();
+  }
+
+  function exportStockPDF() {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    const list = getFilteredStocks();
+    doc.setFontSize(15); doc.text(`DiGi HuB - Stock List (${getTodayKey()})`, 14, 18);
+    drawSimplePdfTable(
+      doc,
+      ["#", "Item", "Stock Qty", "Buy Price", "Sell Price", "Profit/Unit"],
+      list.map((s, i) => [i + 1, s.name, s.qty, `Rs.${s.buy}`, `Rs.${s.sell}`, `Rs.${(s.sell - s.buy).toFixed(2)}`]),
+      25,
+      [15, 23, 38]
+    );
+    doc.save(`DiGiHuB_Stock_${getTodayKey().replace(/\//g, "-")}.pdf`);
+  }
+
+  // --- QUICK STOCK SALE ---
+  function openStockSaleModal() {
+    document.getElementById("quickSaleForm").reset();
+    document.getElementById("qsQty").value = 1;
+    document.getElementById("qsTotalAmt").textContent = "₹0";
+    document.getElementById("qsEstProfit").textContent = "₹0";
+    setPayModeUI("qs", "Cash");
+    document.getElementById("stockSaleModal").classList.add("open");
+    setTimeout(() => document.getElementById("qsItemName").focus(), 100);
+  }
+
+  function filterStock(inputId, listId, rateInputId, callback) {
+    const input = document.getElementById(inputId);
+    const list = document.getElementById(listId);
+    const q = input.value.trim().toLowerCase();
+    list.innerHTML = "";
+    if (!q) { list.style.display = "none"; if (callback) callback(); return; }
+    const matches = stocks.filter(s => s.name.toLowerCase().includes(q));
+    if (!matches.length) { list.style.display = "none"; if (callback) callback(); return; }
+    matches.forEach(item => {
+      const div = document.createElement("div");
+      div.className = "autocomplete-item";
+      div.innerHTML = `<span><strong>${item.name}</strong> <small>(ബാക്കി: ${item.qty})</small></span><span style="color:var(--primary)">${formatINR(item.sell)}</span>`;
+      div.onclick = () => {
+        input.value = item.name;
+        document.getElementById(rateInputId).value = item.sell;
+        list.style.display = "none";
+        if (callback) callback();
+        syncSplitFromTotal("qs");
+      };
+      list.appendChild(div);
+    });
+    list.style.display = "block";
+    if (callback) callback();
+  }
+
+  function calculateQuickProfit() {
+    const name = document.getElementById("qsItemName").value.trim().toLowerCase();
+    const qty = parseInt(document.getElementById("qsQty").value, 10) || 0;
+    const sell = parseFloat(document.getElementById("qsSellingPrice").value) || 0;
+    const item = stocks.find(s => s.name.toLowerCase() === name);
+    document.getElementById("qsTotalAmt").textContent = formatINR(sell * qty);
+    document.getElementById("qsEstProfit").textContent = formatINR((sell - (item ? item.buy : 0)) * qty);
+  }
+
+  function saveQuickSale(withBill) {
+    const name = document.getElementById("qsItemName").value.trim();
+    const qty = parseInt(document.getElementById("qsQty").value, 10) || 0;
+    const sell = parseFloat(document.getElementById("qsSellingPrice").value) || 0;
+    const rawNote = document.getElementById("qsNote").value.trim();
+    const note = activeUser ? (rawNote ? `${rawNote} [${activeUser.name}]` : `[${activeUser.name}]`) : rawNote;
+    const mode = getFormattedPayMode("qs");
+    const size = document.getElementById("qsBillSize").value;
+    if (!name || qty <= 0 || sell <= 0) { alert("ശരിയായ വിവരങ്ങൾ നൽകുക!"); return; }
+
+    const item = stocks.find(s => s.name.toLowerCase() === name.toLowerCase());
+    let buy = 0;
+    if (item) {
+      if (item.qty < qty) { alert(`സ്റ്റോക്കിൽ ${item.qty} എണ്ണമേ ഉള്ളൂ!`); return; }
+      item.qty -= qty; buy = item.buy;
+    }
+    const total = sell * qty;
+    addAccountRecord("Income", `${name} (x${qty})`, note, mode, total, (sell - buy) * qty, true);
+    closeModal("stockSaleModal");
+
+    if (withBill) {
+      generateInvoicePDF({
+        customer: rawNote || "Walk-in Customer",
+        mode,
+        size,
+        items: [{ name, qty, rate: sell, total }]
+      });
+    }
+  }
+
+  document.getElementById("quickSaleForm").onsubmit = (e) => { e.preventDefault(); saveQuickSale(false); };
+
+  // --- MULTI-ITEM BILL (CART) ---
+  function openCartModal() {
+    cartItems = [];
+    renderCart();
+    document.getElementById("cartCustomer").value = "";
+    setPayModeUI("cart", "Cash");
+    document.getElementById("cartModal").classList.add("open");
+    setTimeout(() => document.getElementById("cartItemName").focus(), 100);
+  }
+
+  function addToCart() {
+    const name = document.getElementById("cartItemName").value.trim();
+    const qty = parseInt(document.getElementById("cartItemQty").value, 10) || 0;
+    const rate = parseFloat(document.getElementById("cartItemRate").value) || 0;
+    if (!name || qty <= 0 || rate <= 0) { alert("സാധനം, എണ്ണം, വില എന്നിവ നൽകുക!"); return; }
+
+    const stockItem = stocks.find(s => s.name.toLowerCase() === name.toLowerCase());
+    if (stockItem && stockItem.qty < qty) {
+      alert(`സ്റ്റോക്കിൽ ${stockItem.qty} എണ്ണമേ ഉള്ളൂ!`); return;
+    }
+
+    cartItems.push({
+      name, qty, rate,
+      total: qty * rate,
+      buy: stockItem ? stockItem.buy : 0,
+      stockId: stockItem ? stockItem.id : null
+    });
+    document.getElementById("cartItemName").value = "";
+    document.getElementById("cartItemQty").value = 1;
+    document.getElementById("cartItemRate").value = "";
+    renderCart();
+    syncSplitFromTotal("cart");
+  }
+
+  function removeCartItem(idx) {
+    cartItems.splice(idx, 1);
+    renderCart();
+    syncSplitFromTotal("cart");
+  }
+
+  function renderCart() {
+    const box = document.getElementById("cartItemsList");
+    if (!cartItems.length) {
+      box.innerHTML = `<p style="text-align:center; color:var(--text-muted); padding:10px;">ബില്ലിൽ ഐറ്റംസ് ഒന്നും ചേർത്തിട്ടില്ല</p>`;
+      document.getElementById("cartCount").textContent = "0";
+      document.getElementById("cartGrandTotal").textContent = "₹0";
+      return;
+    }
+    box.innerHTML = cartItems.map((c, idx) => `
+      <div class="cart-row">
+        <div><strong>${c.name}</strong> <small>(x${c.qty} @ ${formatINR(c.rate)})</small></div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <strong style="color:var(--primary)">${formatINR(c.total)}</strong>
+          <button type="button" class="del-btn" style="padding:3px 7px;" onclick="removeCartItem(${idx})">✕</button>
+        </div>
+      </div>`).join("");
+    document.getElementById("cartCount").textContent = cartItems.length;
+    document.getElementById("cartGrandTotal").textContent = formatINR(cartItems.reduce((s, i) => s + i.total, 0));
+  }
+
+  function checkoutCart(downloadPdf) {
+    if (!cartItems.length) { alert("ആദ്യം ബില്ലിലേക്ക് ഐറ്റംസ് ചേർക്കുക!"); return; }
+    const customer = document.getElementById("cartCustomer").value.trim();
+    const mode = getFormattedPayMode("cart");
+    const size = document.getElementById("cartBillSize").value;
+    const note = activeUser ? (customer ? `${customer} [${activeUser.name}]` : `[${activeUser.name}]`) : customer;
+    const grand = cartItems.reduce((s, i) => s + i.total, 0);
+    const splitObj = parseSplitAmounts(mode, grand);
+
+    cartItems.forEach(c => {
+      if (c.stockId) {
+        const st = stocks.find(s => s.id === c.stockId);
+        if (st && st.qty >= c.qty) st.qty -= c.qty;
+      }
+      let itemMode = mode;
+      if (splitObj && grand > 0) {
+        const ratio = c.total / grand;
+        const ic = +(splitObj.cash * ratio).toFixed(2);
+        const iq = +(c.total - ic).toFixed(2);
+        itemMode = `Split (Cash:${ic} | QR:${iq})`;
+      }
+      addAccountRecord("Income", `${c.name} (x${c.qty})`, note, itemMode, c.total, (c.rate - c.buy) * c.qty, false);
+    });
+
+    syncToGoogle();
+    closeModal("cartModal");
+
+    if (downloadPdf) {
+      generateInvoicePDF({
+        customer: customer || "Walk-in Customer",
+        mode,
+        size,
+        items: cartItems
+      });
+    }
+  }
+
+  // --- CLEAN INVOICE PDF GENERATOR ---
+  function generateInvoicePDF({ customer, mode, size, items }) {
+    const { jsPDF } = window.jspdf;
+    const isThermal = size === "thermal";
+    const billNo = getNextBillNo();
+    const grandTotal = items.reduce((s, i) => s + i.total, 0);
+    const totalQty = items.reduce((s, i) => s + i.qty, 0);
+    const timeStr = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true });
+
+    if (isThermal) {
+      const estHeight = Math.max(130, 88 + items.length * 10);
+      const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: [80, estHeight] });
+
+      doc.setFillColor(15, 23, 38);
+      doc.rect(0, 0, 80, 21, "F");
+      doc.setFillColor(0, 159, 227);
+      doc.circle(12, 10.5, 4.5, "F");
+      doc.setTextColor(255, 255, 255);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(6.5);
+      doc.text("DG", 12, 11.5, { align: "center" });
+
+      doc.setFontSize(12);
+      doc.text("DiGi HuB", 20, 10);
+      doc.setFontSize(6.5);
+      doc.setFont("helvetica", "normal");
+      doc.setTextColor(130, 195, 65);
+      doc.text("Digital Services & Retail Center", 20, 14.5);
+
+      doc.setTextColor(20, 20, 20);
+      doc.setFontSize(7.5);
+      doc.setFont("helvetica", "bold");
+      doc.text(`Bill No: ${billNo}`, 5, 26);
+      doc.setFont("helvetica", "normal");
+      doc.text(`${getTodayKey()} ${timeStr}`, 75, 26, { align: "right" });
+      doc.text(`Customer: ${customer}`, 5, 31);
+      doc.text(`Payment: ${mode}`, 5, 35.5);
+
+      let y = 41;
+      doc.setFillColor(0, 159, 227);
+      doc.rect(4, y, 72, 6, "F");
+      doc.setTextColor(255, 255, 255);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(7);
+      doc.text("Item", 5, y + 4);
+      doc.text("Qty", 42, y + 4);
+      doc.text("Rate", 53, y + 4);
+      doc.text("Amt", 75, y + 4, { align: "right" });
+      y += 8;
+
+      doc.setTextColor(20, 20, 20);
+      doc.setFont("helvetica", "normal");
+      items.forEach(i => {
+        doc.text(String(i.name).slice(0, 18), 5, y);
+        doc.text(String(i.qty), 43, y);
+        doc.text(i.rate.toFixed(0), 53, y);
+        doc.text(i.total.toFixed(2), 75, y, { align: "right" });
+        y += 6;
+      });
+
+      y += 2;
+      doc.setDrawColor(180, 180, 180);
+      doc.line(4, y - 2, 76, y - 2);
+      doc.setFontSize(7.5);
+      doc.text(`Total Items: ${totalQty}`, 5, y + 2);
+      doc.setFontSize(10);
+      doc.setFont("helvetica", "bold");
+      doc.text(`GRAND TOTAL: Rs. ${grandTotal.toFixed(2)}`, 75, y + 7, { align: "right" });
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(7);
+      doc.setTextColor(90, 90, 90);
+      doc.text("Thank you for visiting DiGi HuB!", 40, y + 15, { align: "center" });
+
+      doc.save(`${billNo}_DiGiHuB_Thermal.pdf`);
+      return;
+    }
+
+    const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: size });
+    const pageW = doc.internal.pageSize.getWidth();
+    const pageH = doc.internal.pageSize.getHeight();
+    const isSmall = size === "a6";
+    const margin = isSmall ? 8 : 14;
+
+    const headerH = isSmall ? 22 : 28;
+    doc.setFillColor(15, 23, 38);
+    doc.rect(0, 0, pageW, headerH, "F");
+
+    doc.setFillColor(0, 159, 227);
+    doc.circle(margin + 6, headerH / 2, isSmall ? 5.5 : 7.5, "F");
+    doc.setTextColor(255, 255, 255);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(isSmall ? 8 : 10);
+    doc.text("DG", margin + 6, (headerH / 2) + 1.2, { align: "center" });
+
+    doc.setFontSize(isSmall ? 14 : 18);
+    doc.text("DiGi HuB", margin + 15, isSmall ? 10.5 : 13);
+    doc.setFontSize(isSmall ? 7 : 9);
+    doc.setFont("helvetica", "normal");
+    doc.setTextColor(130, 195, 65);
+    doc.text("Digital Services, Printing & Retail Center", margin + 15, isSmall ? 15.5 : 19);
+
+    doc.setTextColor(255, 255, 255);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(isSmall ? 9 : 11);
+    doc.text("TAX INVOICE / RECEIPT", pageW - margin, isSmall ? 10 : 12.5, { align: "right" });
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(isSmall ? 7.5 : 9);
+    doc.text(`Bill No: ${billNo}`, pageW - margin, isSmall ? 15 : 18, { align: "right" });
+
+    const metaY = headerH + (isSmall ? 5 : 7);
+    doc.setFillColor(241, 245, 249);
+    doc.roundedRect(margin, metaY, pageW - margin * 2, isSmall ? 14 : 18, 2, 2, "F");
+
+    doc.setTextColor(30, 41, 59);
+    doc.setFontSize(isSmall ? 8 : 9.5);
+    doc.setFont("helvetica", "bold");
+    doc.text(`Billed To: ${customer}`, margin + 4, metaY + (isSmall ? 5.5 : 7));
+    doc.setFont("helvetica", "normal");
+    doc.text(`Payment Mode: ${mode}`, margin + 4, metaY + (isSmall ? 11 : 13.5));
+
+    doc.text(`Date: ${getTodayKey()}`, pageW - margin - 4, metaY + (isSmall ? 5.5 : 7), { align: "right" });
+    doc.text(`Time: ${timeStr}`, pageW - margin - 4, metaY + (isSmall ? 11 : 13.5), { align: "right" });
+
+    const endY = drawSimplePdfTable(
+      doc,
+      ["#", "Description / Item", "Qty", "Rate", "Amount"],
+      items.map((i, idx) => [idx + 1, i.name, i.qty, `Rs. ${i.rate.toFixed(2)}`, `Rs. ${i.total.toFixed(2)}`]),
+      metaY + (isSmall ? 18 : 23),
+      [0, 159, 227]
+    );
+
+    const finalY = endY + (isSmall ? 6 : 10);
+    const boxW = isSmall ? 52 : 72;
+    const boxX = pageW - margin - boxW;
+    doc.setFillColor(15, 23, 38);
+    doc.roundedRect(boxX, finalY, boxW, isSmall ? 14 : 18, 2, 2, "F");
+
+    doc.setTextColor(148, 163, 184);
+    doc.setFontSize(isSmall ? 7 : 8.5);
+    doc.text(`Total Qty: ${totalQty}`, boxX + 4, finalY + (isSmall ? 5 : 6.5));
+
+    doc.setTextColor(130, 195, 65);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(isSmall ? 10 : 12.5);
+    doc.text(`Total: Rs. ${grandTotal.toFixed(2)}`, boxX + 4, finalY + (isSmall ? 11 : 13.5));
+
+    doc.setTextColor(100, 116, 139);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(isSmall ? 7 : 8.5);
+    doc.text("Thank you for your business! | Powered by DiGi HuB", pageW / 2, pageH - (isSmall ? 6 : 10), { align: "center" });
+
+    doc.save(`${billNo}_DiGiHuB_${size.toUpperCase()}.pdf`);
+  }
+
+  // --- REPORTS ---
+  function getReportData() {
+    const type = document.getElementById("reportType").value;
+    const now = new Date();
+    const dStr = String(now.getDate()).padStart(2, "0");
+    const mStr = String(now.getMonth() + 1).padStart(2, "0");
+    const yStr = String(now.getFullYear());
+    return accounts.filter(a => {
+      const parts = a.date.split("/");
+      if (parts.length !== 3) return false;
+      if (type === "daily") return a.date === `${dStr}/${mStr}/${yStr}`;
+      if (type === "monthly") return parts[1] === mStr && parts[2] === yStr;
+      return parts[2] === yStr;
+    });
+  }
+
+  function renderReportPreview() {
+    const list = getReportData();
+    let rIn = 0, rOut = 0, rProf = 0;
+    list.forEach(a => {
+      const amt = Number(a.amount) || 0;
+      const prof = Number(a.profit) || 0;
+      if (a.type === "Income") {
+        rIn += amt;
+        rProf += (a.profit !== undefined && a.profit !== null) ? prof : amt;
+      } else if (a.type === "Expense") {
+        rOut += amt;
+        rProf -= amt;
+      }
+    });
+    document.getElementById("repIn").textContent = formatINR(rIn);
+    document.getElementById("repOut").textContent = formatINR(rOut);
+    document.getElementById("repProfit").textContent = formatINR(rProf);
+
+    document.getElementById("reportTableBody").innerHTML = list.map(a => `
+      <tr>
+        <td>${a.date}</td>
+        <td><span class="badge ${a.type === 'Income' ? 'badge-in' : 'badge-out'}">${a.type}</span></td>
+        <td><strong>${a.cat}</strong></td>
+        <td>${a.note || "-"}</td>
+        <td>${a.mode}</td>
+        <td>${formatINR(a.amount)}</td>
+        <td style="color:${a.type === 'Expense' ? 'var(--expense-bright)' : 'var(--primary)'}">${a.type === 'Income' ? formatINR(a.profit || a.amount) : (a.type === 'Expense' ? `-${formatINR(a.amount)}` : '-')}</td>
+      </tr>`).join("") || `<tr><td colspan="7" style="text-align:center;color:var(--text-muted)">ഈ കാലയളവിൽ വിവരങ്ങൾ ഇല്ല</td></tr>`;
+  }
+
+  function printReport() {
+    const list = getReportData();
+    const title = document.getElementById("reportType").selectedOptions[0].text;
+    const win = window.open("", "", "width=850,height=650");
+    win.document.write(`<html><head><title>DiGi HuB Report</title>
+      <style>
+        body{font-family:sans-serif;padding:20px;}
+        table{width:100%;border-collapse:collapse;margin-top:12px}
+        th,td{border:1px solid #ccc;padding:8px;text-align:left}
+        th{background:#0f172a;color:#fff}
+      </style></head><body>
+      <h2>DiGi HuB - ${title} (${getTodayKey()})</h2>
+      <table><thead><tr><th>Date</th><th>Type</th><th>Details</th><th>Note</th><th>Mode</th><th>Amount</th><th>Profit</th></tr></thead>
+      <tbody>${list.map(a => `<tr><td>${a.date}</td><td>${a.type}</td><td>${a.cat}</td><td>${a.note||'-'}</td><td>${a.mode}</td><td>Rs.${a.amount}</td><td>${a.type === 'Income' ? 'Rs.' + (a.profit || a.amount) : (a.type === 'Expense' ? '-Rs.' + a.amount : '-')}</td></tr>`).join("")}</tbody></table></body></html>`);
+    win.document.close(); win.print();
+  }
+
+  function exportReportPDF() {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    const list = getReportData();
+    const title = document.getElementById("reportType").value.toUpperCase();
+    doc.setFontSize(15); doc.text(`DiGi HuB - ${title} REPORT (${getTodayKey()})`, 14, 18);
+    drawSimplePdfTable(
+      doc,
+      ["Date", "Type", "Details", "Note", "Mode", "Amount", "Profit"],
+      list.map(a => [a.date, a.type, a.cat, a.note || "-", a.mode, `Rs.${a.amount}`, a.type === 'Income' ? `Rs.${a.profit || a.amount}` : (a.type === 'Expense' ? `-Rs.${a.amount}` : '-')]),
+      25,
+      [15, 23, 38]
+    );
+    doc.save(`DiGiHuB_${title}_Report.pdf`);
+  }
+
+  // --- USERS ---
+  document.getElementById("userForm").onsubmit = (e) => {
+    e.preventDefault();
+    const id = document.getElementById("uId").value.trim();
+    const name = document.getElementById("uName").value.trim();
+    const role = document.getElementById("uRole").value;
+    if (users.some(u => u.id.toLowerCase() === id.toLowerCase())) { alert("ഈ User ID നിലവിലുണ്ട്!"); return; }
+    users.push({ id, name, role });
+    if (!activeUser) {
+      activeUser = { id, name, role };
+      localStorage.setItem("digi_active_user", JSON.stringify(activeUser));
+      renderActiveUserBadge();
+    }
+    saveLocalOnly(); renderUsers(); document.getElementById("userForm").reset(); syncToGoogle();
+  };
+
+  async function editUser(idx) {
+    if (!(await verifyAdminPassword())) return;
+    const u = users[idx];
+    const newName = prompt("പുതിയ പേര് നൽകുക:", u.name);
+    if (!newName || !newName.trim()) return;
+    const newRole = prompt("Role നൽകുക (Staff / Admin):", u.role) || u.role;
+    users[idx] = { id: u.id, name: newName.trim(), role: newRole.trim() };
+    if (activeUser && activeUser.id === u.id) {
+      activeUser = users[idx];
+      localStorage.setItem("digi_active_user", JSON.stringify(activeUser));
+      renderActiveUserBadge();
+    }
+    saveLocalOnly(); renderUsers(); syncToGoogle();
+  }
+
+  async function deleteUser(idx) {
+    if (!(await verifyAdminPassword())) return;
+    if (!confirm("ഈ യൂസറെ ഡിലീറ്റ് ചെയ്യണോ?")) return;
+    const removed = users.splice(idx, 1)[0];
+    if (activeUser && activeUser.id === removed.id) {
+      activeUser = null;
+      localStorage.removeItem("digi_active_user");
+      renderActiveUserBadge();
+    }
+    saveLocalOnly(); renderUsers(); syncToGoogle();
+  }
+
+  function renderUsers() {
+    document.getElementById("userTableBody").innerHTML = users.map((u, idx) => `
+      <tr>
+        <td><strong>${u.id}</strong></td><td>${u.name}</td>
+        <td><span class="badge ${u.role === 'Admin' ? 'badge-out' : 'badge-in'}">${u.role}</span></td>
+        <td style="white-space:nowrap;">
+          <button class="btn-secondary" style="padding:5px 9px; margin-right:5px;" onclick="editUser(${idx})">✏️ Edit</button>
+          <button class="del-btn" onclick="deleteUser(${idx})">✕</button>
+        </td>
+      </tr>`).join("") || `<tr><td colspan="4" style="text-align:center;color:var(--text-muted)">യൂസർമാരില്ല</td></tr>`;
+  }
+
+  function exportPDF() {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    doc.setFontSize(15); doc.text("DiGi HuB - Account Statement", 14, 18);
+    drawSimplePdfTable(
+      doc,
+      ["Date", "Type", "Details", "Note", "Mode", "Amount", "Profit"],
+      accounts.map(a => [a.date, a.type, a.cat, a.note || "-", a.mode, `Rs.${a.amount}`, a.type === 'Income' ? `Rs.${a.profit || a.amount}` : (a.type === 'Expense' ? `-Rs.${a.amount}` : '-')]),
+      25,
+      [15, 23, 38]
+    );
+    doc.save(`DiGiHuB_${getTodayKey().replace(/\//g, "-")}.pdf`);
+  }
+
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".autocomplete-wrapper")) {
+      document.querySelectorAll(".autocomplete-list").forEach(el => { el.style.display = "none"; });
+    }
+  });
+
+  function renderAll() {
+    renderActiveUserBadge();
+    renderCards();
+    renderHomePartnerCards();
+    renderPartnerSection();
+    renderAccounts();
+    renderStocks();
+    renderUsers();
+  }
+
+  renderAll();
+  if (GOOGLE_SHEET_URL) {
+    loadFromGoogle(false);
+    setInterval(() => {
+      const anyModalOpen = document.querySelector(".modal-overlay.open");
+      if (!anyModalOpen && !document.hidden) loadFromGoogle(false);
+    }, 30000);
+  } else {
+    setSyncStatus("", "☁️ Setup Sync");
+  }
+</script>
+</body>
+</html>
