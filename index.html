@@ -418,12 +418,16 @@
     .scan-input-wrap { display: flex; gap: 8px; align-items: center; }
     .scan-input-wrap input { flex: 1; }
     .cam-scan-btn {
-      padding: 11px 14px; border-radius: 14px; border: 1.5px solid var(--accent-green);
-      background: rgba(130, 195, 65, 0.18); color: var(--accent-green);
-      font-weight: 800; font-size: 0.92rem; cursor: pointer; white-space: nowrap;
-      display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0;
+      padding: 2px; border: none; border-radius: 0;
+      background: transparent; color: var(--text-main);
+      cursor: pointer; flex-shrink: 0; width: 42px; height: 42px;
+      display: inline-flex; align-items: center; justify-content: center;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.45));
+      transition: transform 0.18s ease, filter 0.18s ease;
     }
-    .cam-scan-btn:hover { background: rgba(130, 195, 65, 0.3); }
+    .cam-scan-btn:hover { transform: scale(1.12); filter: drop-shadow(0 6px 12px rgba(0, 159, 227, 0.55)); }
+    .cam-scan-btn:active { transform: scale(0.95); }
+    .cam-scan-btn svg { width: 36px; height: 36px; display: block; }
     #qrReaderBox { width: 100%; min-height: 240px; border-radius: 14px; overflow: hidden; background: #020617; }
 
   
@@ -492,6 +496,7 @@
     <button class="tab-btn" id="tabBtnStock" onclick="switchTab('stock', this)">📦 Stock</button>
     <button class="tab-btn" id="tabBtnAccounts" onclick="switchTab('accounts', this)">💰 Accounts</button>
     <button class="tab-btn" id="tabBtnReports" onclick="switchTab('reports', this)">📊 Reports</button>
+    <button class="tab-btn" id="tabBtnContacts" onclick="switchTab('contacts', this)">📇 Customers & Suppliers</button>
     <button class="tab-btn" id="tabBtnUsers" onclick="switchTab('users', this)">👥 Users</button>
   </nav>
 
@@ -636,15 +641,20 @@
   <!-- 3. STOCK TAB -->
   <section id="stock" class="section">
     <div class="glass">
-      <div class="panel-title"><span>➕ പുതിയ സ്റ്റോക്ക് ചേർക്കുക</span></div>
+      <div class="panel-title"><span>➕ പുതിയ സ്റ്റോക്ക് ചേർക്കുക</span><button type="button" class="btn-secondary" onclick="openBatchStockModal()">🧾 Batch Bill (Next Step)</button></div>
       <form id="stockForm">
         <div class="form-grid">
           <div><label>സാധനത്തിന്റെ പേര്</label><input type="text" id="siName" placeholder="ഉദാ: A4 Paper, Frame" required /></div>
-          <div><label>🔍 Barcode (Optional)</label><div class="scan-input-wrap"><input type="text" id="siBarcode" placeholder="സ്കാൻ ചെയ്യുക / ടൈപ്പ് ചെയ്യുക" /><button type="button" class="cam-scan-btn" onclick="openCameraScanner('siBarcode')">📷 Scan</button></div></div>
+          <div><label>🔍 Barcode (Optional)</label><div class="scan-input-wrap"><input type="text" id="siBarcode" placeholder="സ്കാൻ ചെയ്യുക / ടൈപ്പ് ചെയ്യുക" /><button type="button" class="cam-scan-btn" onclick="openCameraScanner('siBarcode')"><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="camBody3d" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#475569"/><stop offset="50%" stop-color="#1e293b"/><stop offset="100%" stop-color="#0f172a"/></linearGradient><linearGradient id="camTop3d" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#82c341"/></linearGradient><radialGradient id="lensGlass3d" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="45%" stop-color="#0284c7"/><stop offset="100%" stop-color="#090d16"/></radialGradient></defs><rect x="20" y="10" width="14" height="8" rx="2" fill="url(#camTop3d)"/><rect x="6" y="17" width="52" height="37" rx="8" fill="url(#camBody3d)" stroke="#94a3b8" stroke-width="1.4"/><rect x="10" y="20" width="44" height="4" rx="2" fill="rgba(255,255,255,0.22)"/><circle cx="49" cy="24" r="3" fill="#facc15"/><circle cx="32" cy="36" r="13" fill="#0f172a" stroke="#cbd5e1" stroke-width="2"/><circle cx="32" cy="36" r="9.5" fill="url(#lensGlass3d)"/><circle cx="28.5" cy="32.5" r="3.2" fill="rgba(255,255,255,0.72)"/></svg></button></div></div>
           <div><label>എണ്ണം (Qty)</label><input type="number" id="siQty" placeholder="0" min="0" required oninput="calcStockAddProfit()" /></div>
+          <div><label>MRP (₹)</label><input type="number" id="siMrp" placeholder="₹0" step="0.01" /></div>
           <div><label>വാങ്ങുന്ന വില (₹)</label><input type="number" id="siPurchasePrice" placeholder="₹0" step="0.01" required oninput="calcStockAddProfit()" /></div>
           <div><label>വിൽക്കുന്ന വില (₹)</label><input type="number" id="siSellingPrice" placeholder="₹0" step="0.01" required oninput="calcStockAddProfit()" /></div>
           <div><label>📷 ഫോട്ടോ (Google Drive)</label><input type="file" id="siPhotoInput" accept="image/*" style="padding:9px 12px; font-size:0.9rem;" /></div>
+          <div><label>📅 Stock Date (Auto / Manual)</label><input type="date" id="siDate" /></div>
+          <div><label>🧾 Bill / Invoice No</label><input type="text" id="siInvoiceNo" placeholder="ഉദാ: INV-1024" /></div>
+          <div><label>🏭 Supplier (Search / Select)</label><input type="text" id="siPartyName" list="supplierDatalist" placeholder="സപ്ലയർ തിരഞ്ഞെടുക്കുക / സെർച്ച്" /><datalist id="supplierDatalist"></datalist></div>
+          <div><label>📞 Phone / GSTIN</label><input type="text" id="siPartyPhone" placeholder="ഫോൺ / Ref" /></div>
         </div>
         <div class="gst-toggle-bar" style="margin-top:8px;">
           <div class="gst-toggle-left">
@@ -682,13 +692,13 @@
           </label>
           <input type="number" id="lowStockLimit" value="5" min="0" oninput="renderStocks()" title="Low Stock Limit" style="width:64px; padding:6px 8px; font-size:0.88rem; text-align:center;" />
           <input type="text" id="stockSearch" placeholder="🔍 Search..." oninput="renderStocks()" style="max-width: 150px; padding: 7px 11px; font-size: 0.88rem;" />
-          <button class="btn-secondary" onclick="printStockList()">🖨️ Print</button>
+          <button class="btn-secondary" onclick="printStockList(false)">🖨️ Admin Print</button><button class="btn-secondary" onclick="printStockList(true)">🧾 Customer Bill Print</button>
           <button class="btn-secondary" onclick="exportStockPDF()">📄 PDF</button>
         </div>
       </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Photo</th><th>Item</th><th>Stock</th><th>വാങ്ങിയ വില</th><th>വിൽക്കുന്ന വില</th><th>ലാഭം/Unit</th><th>Actions</th></tr></thead>
+          <thead><tr><th>Photo</th><th>Item</th><th>Stock</th><th>MRP</th><th>വാങ്ങിയ വില</th><th>വിൽക്കുന്ന വില</th><th>ലാഭം/Unit</th><th>Actions</th></tr></thead>
           <tbody id="stockTableBody"></tbody>
         </table>
       </div>
@@ -748,6 +758,37 @@
         <table>
           <thead><tr><th>Date</th><th>Type</th><th>Details</th><th>Note</th><th>Mode</th><th>Amount</th><th>Profit</th></tr></thead>
           <tbody id="reportTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5B. CUSTOMERS & SUPPLIERS TAB -->
+  <section id="contacts" class="section">
+    <div class="glass">
+      <div class="panel-title"><span>📇 Customer / Supplier ചേർക്കുക</span></div>
+      <form id="contactForm">
+        <div class="form-grid">
+          <div><label>തരം (Type)</label><select id="ctType"><option value="Customer">👤 Customer</option><option value="Supplier">🏭 Supplier</option></select></div>
+          <div><label>പേര് / സ്ഥാപനത്തിന്റെ പേര്</label><input type="text" id="ctName" placeholder="പേര്" required /></div>
+          <div><label>ഫോൺ നമ്പർ</label><input type="text" id="ctPhone" placeholder="ഫോൺ" /></div>
+          <div><label>ഇമെയിൽ (Email)</label><input type="email" id="ctEmail" placeholder="email@example.com" /></div>
+          <div><label>GSTIN (Optional)</label><input type="text" id="ctGstin" placeholder="GSTIN" /></div>
+          <div><label>📷 Photo / Supplier Logo</label><input type="file" id="ctPhotoInput" accept="image/*" style="padding:9px 12px; font-size:0.9rem;" /></div>
+          <div><label>വിലാസം (Address)</label><input type="text" id="ctAddress" placeholder="സ്ഥലം / വിലാസം" /></div>
+        </div>
+        <button type="submit" class="btn-action btn-income">➕ Save Contact</button>
+      </form>
+    </div>
+    <div class="glass">
+      <div class="panel-title">
+        <span>📋 Saved Customers & Suppliers</span>
+        <input type="text" id="contactSearch" placeholder="🔍 Search..." oninput="renderContacts()" style="max-width:180px; padding:7px 11px; font-size:0.88rem;" />
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Photo/Logo</th><th>Type</th><th>Name</th><th>Phone</th><th>Email</th><th>GSTIN</th><th>Address</th><th>Del</th></tr></thead>
+          <tbody id="contactTableBody"></tbody>
         </table>
       </div>
     </div>
@@ -992,7 +1033,7 @@
     <form id="quickSaleForm">
       <div class="form-group">
         <label>🔍 Barcode Scan (സ്കാൻ ചെയ്താൽ സാധനം തനിയെ വരും)</label>
-        <div class="scan-input-wrap"><input type="text" id="qsBarcode" placeholder="ബാർകോഡ് സ്കാൻ ചെയ്യുക..." onchange="handleQsBarcodeScan(this.value)" oninput="handleQsBarcodeScan(this.value)" /><button type="button" class="cam-scan-btn" onclick="openCameraScanner('qsBarcode')">📷 Scan</button></div>
+        <div class="scan-input-wrap"><input type="text" id="qsBarcode" placeholder="ബാർകോഡ് സ്കാൻ ചെയ്യുക..." onchange="handleQsBarcodeScan(this.value)" oninput="handleQsBarcodeScan(this.value)" /><button type="button" class="cam-scan-btn" onclick="openCameraScanner('qsBarcode')"><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="camBody3d" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#475569"/><stop offset="50%" stop-color="#1e293b"/><stop offset="100%" stop-color="#0f172a"/></linearGradient><linearGradient id="camTop3d" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#82c341"/></linearGradient><radialGradient id="lensGlass3d" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="45%" stop-color="#0284c7"/><stop offset="100%" stop-color="#090d16"/></radialGradient></defs><rect x="20" y="10" width="14" height="8" rx="2" fill="url(#camTop3d)"/><rect x="6" y="17" width="52" height="37" rx="8" fill="url(#camBody3d)" stroke="#94a3b8" stroke-width="1.4"/><rect x="10" y="20" width="44" height="4" rx="2" fill="rgba(255,255,255,0.22)"/><circle cx="49" cy="24" r="3" fill="#facc15"/><circle cx="32" cy="36" r="13" fill="#0f172a" stroke="#cbd5e1" stroke-width="2"/><circle cx="32" cy="36" r="9.5" fill="url(#lensGlass3d)"/><circle cx="28.5" cy="32.5" r="3.2" fill="rgba(255,255,255,0.72)"/></svg></button></div>
       </div>
       <div class="form-group">
         <label>സാധനം / നമ്പർ ടൈപ്പ് ചെയ്യുക</label>
@@ -1036,8 +1077,21 @@
 
       <div class="form-grid">
         <div>
-          <label>കസ്റ്റമർ പേര് (Optional)</label>
-          <input type="text" id="qsNote" placeholder="കസ്റ്റമർ പേര്..." />
+          <label>👤 കസ്റ്റമർ (Search / Select)</label>
+          <input type="text" id="qsNote" list="customerDatalist" placeholder="കസ്റ്റമർ പേര് സെർച്ച് / ടൈപ്പ്..." />
+          <datalist id="customerDatalist"></datalist>
+        </div>
+        <div>
+          <label>🏭 സപ്ലയർ (Search / Select)</label>
+          <input type="text" id="qsSupplier" list="supplierDatalist" placeholder="സപ്ലയർ സെർച്ച് / തിരഞ്ഞെടുക്കുക" />
+        </div>
+        <div>
+          <label>🧾 Invoice No</label>
+          <input type="text" id="qsInvoiceNo" placeholder="INV-001" />
+        </div>
+        <div>
+          <label>📅 Date (Auto / Manual)</label>
+          <input type="date" id="qsDate" />
         </div>
         <div>
           <label>Bill Paper Size</label>
@@ -1085,7 +1139,7 @@
     </div>
     <div class="form-group">
       <label>🔍 Barcode Scan (സ്കാൻ ചെയ്താൽ കാർട്ടിലേക്ക് തനിയെ ചേരും)</label>
-      <div class="scan-input-wrap"><input type="text" id="cartBarcode" placeholder="ബാർകോഡ് സ്കാൻ ചെയ്ത് Enter അമർത്തുക..." onkeydown="if(event.key==='Enter'){event.preventDefault();handleCartBarcodeScan(this.value);}" /><button type="button" class="cam-scan-btn" onclick="openCameraScanner('cartBarcode')">📷 Scan</button></div>
+      <div class="scan-input-wrap"><input type="text" id="cartBarcode" placeholder="ബാർകോഡ് സ്കാൻ ചെയ്ത് Enter അമർത്തുക..." onkeydown="if(event.key==='Enter'){event.preventDefault();handleCartBarcodeScan(this.value);}" /><button type="button" class="cam-scan-btn" onclick="openCameraScanner('cartBarcode')"><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="camBody3d" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#475569"/><stop offset="50%" stop-color="#1e293b"/><stop offset="100%" stop-color="#0f172a"/></linearGradient><linearGradient id="camTop3d" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#82c341"/></linearGradient><radialGradient id="lensGlass3d" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="45%" stop-color="#0284c7"/><stop offset="100%" stop-color="#090d16"/></radialGradient></defs><rect x="20" y="10" width="14" height="8" rx="2" fill="url(#camTop3d)"/><rect x="6" y="17" width="52" height="37" rx="8" fill="url(#camBody3d)" stroke="#94a3b8" stroke-width="1.4"/><rect x="10" y="20" width="44" height="4" rx="2" fill="rgba(255,255,255,0.22)"/><circle cx="49" cy="24" r="3" fill="#facc15"/><circle cx="32" cy="36" r="13" fill="#0f172a" stroke="#cbd5e1" stroke-width="2"/><circle cx="32" cy="36" r="9.5" fill="url(#lensGlass3d)"/><circle cx="28.5" cy="32.5" r="3.2" fill="rgba(255,255,255,0.72)"/></svg></button></div>
     </div>
     <div class="form-grid">
       <div class="autocomplete-wrapper">
@@ -1114,7 +1168,10 @@
     </div>
 
     <div class="form-grid">
-      <div><label>കസ്റ്റമർ പേര് (Optional)</label><input type="text" id="cartCustomer" placeholder="കസ്റ്റമർ പേര്..." /></div>
+      <div><label>👤 കസ്റ്റമർ (Search / Select)</label><input type="text" id="cartCustomer" list="customerDatalist" placeholder="കസ്റ്റമർ പേര് സെർച്ച് / ടൈപ്പ്..." /></div>
+      <div><label>🏭 സപ്ലയർ (Search / Select)</label><input type="text" id="cartSupplier" list="supplierDatalist" placeholder="സപ്ലയർ സെർച്ച് / തിരഞ്ഞെടുക്കുക" /></div>
+      <div><label>🧾 Invoice No</label><input type="text" id="cartInvoiceNo" placeholder="INV-001" /></div>
+      <div><label>📅 Date (Auto / Manual)</label><input type="date" id="cartDate" /></div>
       <div>
         <label>Bill Paper Size</label>
         <select id="cartBillSize">
@@ -1342,7 +1399,7 @@
         <label>🔍 Barcode (Optional / Later Edit)</label>
         <div class="scan-input-wrap">
           <input type="text" id="esBarcode" placeholder="സ്കാൻ ചെയ്യുക / ടൈപ്പ് ചെയ്യുക" />
-          <button type="button" class="cam-scan-btn" onclick="openCameraScanner('esBarcode')">📷 Scan</button>
+          <button type="button" class="cam-scan-btn" onclick="openCameraScanner('esBarcode')"><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="camBody3d" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#475569"/><stop offset="50%" stop-color="#1e293b"/><stop offset="100%" stop-color="#0f172a"/></linearGradient><linearGradient id="camTop3d" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#82c341"/></linearGradient><radialGradient id="lensGlass3d" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="45%" stop-color="#0284c7"/><stop offset="100%" stop-color="#090d16"/></radialGradient></defs><rect x="20" y="10" width="14" height="8" rx="2" fill="url(#camTop3d)"/><rect x="6" y="17" width="52" height="37" rx="8" fill="url(#camBody3d)" stroke="#94a3b8" stroke-width="1.4"/><rect x="10" y="20" width="44" height="4" rx="2" fill="rgba(255,255,255,0.22)"/><circle cx="49" cy="24" r="3" fill="#facc15"/><circle cx="32" cy="36" r="13" fill="#0f172a" stroke="#cbd5e1" stroke-width="2"/><circle cx="32" cy="36" r="9.5" fill="url(#lensGlass3d)"/><circle cx="28.5" cy="32.5" r="3.2" fill="rgba(255,255,255,0.72)"/></svg></button>
         </div>
       </div>
       <div class="form-grid">
@@ -1378,6 +1435,59 @@
       </div>
       <button type="submit" class="btn-action btn-income">💾 Update Stock Item</button>
     </form>
+  </div>
+</div>
+
+<!-- MODAL 13: Step-by-Step Batch Stock Bill & Rate Check -->
+<div class="modal-overlay" id="batchStockModal">
+  <div class="modal-box wide">
+    <div class="modal-header">
+      <h3>🧾 Batch Stock Bill (Next/Prev & Rate Check)</h3>
+      <button class="close-btn" onclick="closeModal('batchStockModal')">✕</button>
+    </div>
+    <div class="form-grid">
+      <div><label>🏭 Supplier (Search / Select)</label><input type="text" id="bsSupplierSelect" list="supplierDatalist" placeholder="സപ്ലയർ സെർച്ച് / തിരഞ്ഞെടുക്കുക" /></div>
+      <div><label>🧾 Invoice No</label><input type="text" id="bsInvoiceNo" placeholder="INV-001" /></div>
+      <div><label>📅 Date (Auto / Manual)</label><input type="date" id="bsDate" /></div>
+    </div>
+    <div class="profit-bar">
+      <span>Step <strong id="bsStepLabel">1 / 4</strong></span>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn-secondary" onclick="stepBatchStock(-1)">◀ Prev</button>
+        <button type="button" class="btn-secondary" onclick="stepBatchStock(1)">Next ▶</button>
+      </div>
+    </div>
+    <div id="bsStep1" class="form-grid">
+      <div><label>Item Name</label><input type="text" id="bsName" placeholder="സാധനത്തിന്റെ പേര്" /></div>
+      <div><label>Barcode</label><div class="scan-input-wrap"><input type="text" id="bsBarcode" placeholder="കോഡ്" /><button type="button" class="cam-scan-btn" onclick="openCameraScanner('bsBarcode')"><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="camBody3d" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#475569"/><stop offset="50%" stop-color="#1e293b"/><stop offset="100%" stop-color="#0f172a"/></linearGradient><linearGradient id="camTop3d" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#82c341"/></linearGradient><radialGradient id="lensGlass3d" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="45%" stop-color="#0284c7"/><stop offset="100%" stop-color="#090d16"/></radialGradient></defs><rect x="20" y="10" width="14" height="8" rx="2" fill="url(#camTop3d)"/><rect x="6" y="17" width="52" height="37" rx="8" fill="url(#camBody3d)" stroke="#94a3b8" stroke-width="1.4"/><rect x="10" y="20" width="44" height="4" rx="2" fill="rgba(255,255,255,0.22)"/><circle cx="49" cy="24" r="3" fill="#facc15"/><circle cx="32" cy="36" r="13" fill="#0f172a" stroke="#cbd5e1" stroke-width="2"/><circle cx="32" cy="36" r="9.5" fill="url(#lensGlass3d)"/><circle cx="28.5" cy="32.5" r="3.2" fill="rgba(255,255,255,0.72)"/></svg></button></div></div>
+    </div>
+    <div id="bsStep2" class="form-grid" style="display:none;">
+      <div><label>MRP (₹)</label><input type="number" id="bsMrp" step="0.01" /></div>
+      <div><label>Qty</label><input type="number" id="bsQty" value="1" min="1" oninput="renderBatchStep()" /></div>
+    </div>
+    <div id="bsStep3" class="form-grid" style="display:none;">
+      <div><label>Buy Rate (₹)</label><input type="number" id="bsBuy" step="0.01" oninput="renderBatchStep()" /></div>
+      <div><label>Sell Rate (₹)</label><input type="number" id="bsSell" step="0.01" /></div>
+    </div>
+    <div id="bsStep4" class="form-grid" style="display:none;">
+      <div><label>GST %</label><select id="bsGst" onchange="renderBatchStep()"><option value="0">0%</option><option value="5">5%</option><option value="12">12%</option><option value="18">18%</option><option value="28">28%</option></select></div>
+      <div><label>Line Total</label><input type="text" id="bsLineTotalPreview" readonly /></div>
+    </div>
+    <button type="button" class="btn-action btn-primary" style="margin-bottom:12px;" onclick="addBatchStockItem()">➕ Add Item to Bill</button>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Item</th><th>Barcode</th><th>MRP</th><th>Qty</th><th>Buy</th><th>Sell</th><th>GST</th><th>Rate Match</th><th>Total</th><th>Del</th></tr></thead>
+        <tbody id="bsItemsBody"></tbody>
+      </table>
+    </div>
+    <div class="profit-bar" style="margin-top:12px;">
+      <span>Bill Total: <strong id="bsGrandTotal">₹0</strong></span>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn-secondary" onclick="printBatchBill(false)">🖨️ Admin Print</button>
+        <button type="button" class="btn-secondary" onclick="printBatchBill(true)">🧾 Customer Print</button>
+        <button type="button" class="btn-action btn-income" style="width:auto; padding:10px 18px;" onclick="commitBatchStockBill()">✅ Save All Stock & Bill</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -1824,7 +1934,8 @@
     savePartnerStorage();
     closeModal("addPartnerModal");
     initGstSwitch();
-    renderAll();
+    const _siD = document.getElementById("siDate"); if (_siD && !_siD.value) _siD.value = ddmmyyyyToIso(getTodayKey());
+  renderAll();
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
       navigator.serviceWorker.register("sw.js").catch(() => {});
@@ -2785,7 +2896,11 @@
     const cost = activeEntryHasCost ? (parseFloat(document.getElementById("mCost").value) || 0) : 0;
     const profit = activeEntryType === "Income" ? (activeEntryHasCost ? (amount - cost) : amount) : 0;
     const rawNote = document.getElementById("mNote").value.trim();
-    const note = activeUser ? (rawNote ? `${rawNote} [${activeUser.name}]` : `[${activeUser.name}]`) : rawNote;
+    const qsSup = (document.getElementById("qsSupplier")?.value || "").trim();
+    const qsInv = (document.getElementById("qsInvoiceNo")?.value || "").trim();
+    const qsExtra = [qsSup ? `Sup:${qsSup}` : "", qsInv ? `Inv:${qsInv}` : ""].filter(Boolean).join(" | ");
+    const noteBase = [rawNote, qsExtra].filter(Boolean).join(" - ");
+    const note = activeUser ? (noteBase ? `${noteBase} [${activeUser.name}]` : `[${activeUser.name}]`) : noteBase;
     const mode = getFormattedPayMode("entry");
     const size = document.getElementById("entryBillSize").value;
 
@@ -2818,6 +2933,50 @@
       }
     } catch (e) {}
   }
+  async function openCameraScanner(targetInputId) {
+    activeScanTargetInputId = targetInputId || "";
+    const statusEl = document.getElementById("cameraScanStatus");
+    const boxEl = document.getElementById("qrReaderBox");
+    if (boxEl) boxEl.innerHTML = "";
+    if (statusEl) statusEl.textContent = "ക്യാമറ തുറക്കുന്നു...";
+    document.getElementById("cameraScannerModal").classList.add("open");
+    await stopCameraScannerInstance();
+    if (typeof Html5Qrcode === "undefined") {
+      if (statusEl) statusEl.textContent = "Scanner library load ആയില്ല (Internet ചെക്ക് ചെയ്യുക)";
+      return;
+    }
+    try {
+      html5QrScannerInstance = new Html5Qrcode("qrReaderBox");
+      const onScanSuccess = (decodedText) => {
+        const cleanCode = String(decodedText || "").trim();
+        if (!cleanCode) return;
+        const target = document.getElementById(activeScanTargetInputId);
+        if (target) {
+          target.value = cleanCode;
+          target.dispatchEvent(new Event("input", { bubbles: true }));
+          target.dispatchEvent(new Event("change", { bubbles: true }));
+          if (activeScanTargetInputId === "cartBarcode") handleCartBarcodeScan(cleanCode);
+          if (activeScanTargetInputId === "qsBarcode") handleQsBarcodeScan(cleanCode);
+        }
+        closeCameraScanner();
+      };
+      const config = { fps: 12, qrbox: { width: 250, height: 150 }, rememberLastUsedCamera: true };
+      try {
+        await html5QrScannerInstance.start({ facingMode: "environment" }, config, onScanSuccess, () => {});
+        if (statusEl) statusEl.textContent = "Rear Camera Active — ബാർകോഡ് കാണിക്കുക";
+      } catch (rearErr) {
+        const cams = await Html5Qrcode.getCameras();
+        if (cams && cams.length) {
+          const backCam = cams.find(c => /back|rear|environment/i.test(c.label)) || cams[0];
+          await html5QrScannerInstance.start(backCam.id, config, onScanSuccess, () => {});
+          if (statusEl) statusEl.textContent = `Camera Active: ${backCam.label || "Default"}`;
+        } else { throw rearErr; }
+      }
+    } catch (err) {
+      if (statusEl) statusEl.textContent = "ക്യാമറ തുറക്കാനായില്ല: " + (err && err.message ? err.message : "Permission / HTTPS error");
+    }
+  }
+
   async function closeCameraScanner() {
     await stopCameraScannerInstance();
     closeModal("cameraScannerModal");
@@ -3160,6 +3319,7 @@
         <td>${photoBtnHtml}</td>
         <td><strong>${s.name}</strong>${s.gstEnabled && s.gstRate > 0 ? ` <span class="badge badge-warn" style="font-size:0.7rem;">GST ${s.gstRate}%</span>` : ""}</td>
         <td><strong>${s.qty}</strong> ${s.qty <= threshold ? '🔴' : ''}</td>
+        <td>${formatINR(s.mrp || s.sell)}</td>
         <td>${formatINR(s.buy)}</td>
         <td>${formatINR(s.sell)}</td>
         <td style="color:var(--income-bright); font-weight:700">${formatINR(s.sell - s.buy)}</td>
@@ -3173,7 +3333,7 @@
     }).join("") || `<tr><td colspan="7" style="text-align:center;color:var(--text-muted)">സ്റ്റോക്ക് ഇല്ല</td></tr>`;
   }
 
-    function printStockList() {
+    function printStockList(customerOnly = false) {
     const list = getFilteredStocks();
     const limit = parseInt(document.getElementById("lowStockLimit")?.value, 10);
     const threshold = isNaN(limit) ? 5 : limit;
@@ -3219,6 +3379,7 @@
   function openStockSaleModal() {
     document.getElementById("quickSaleForm").reset();
     document.getElementById("qsQty").value = 1;
+    const qsd = document.getElementById("qsDate"); if (qsd) qsd.value = ddmmyyyyToIso(getTodayKey());
     document.getElementById("qsTotalAmt").textContent = "₹0";
     document.getElementById("qsEstProfit").textContent = "₹0";
     setPayModeUI("qs", "Cash");
@@ -3314,6 +3475,9 @@
     cartItems = [];
     renderCart();
     document.getElementById("cartCustomer").value = "";
+    const cd = document.getElementById("cartDate"); if (cd) cd.value = ddmmyyyyToIso(getTodayKey());
+    const cs = document.getElementById("cartSupplier"); if (cs) cs.value = "";
+    const ci = document.getElementById("cartInvoiceNo"); if (ci) ci.value = "";
     setPayModeUI("cart", "Cash");
     document.getElementById("cartModal").classList.add("open");
     setTimeout(() => document.getElementById("cartItemName").focus(), 100);
@@ -3372,9 +3536,14 @@
   function checkoutCart(downloadPdf) {
     if (!cartItems.length) { alert("ആദ്യം ബില്ലിലേക്ക് ഐറ്റംസ് ചേർക്കുക!"); return; }
     const customer = document.getElementById("cartCustomer").value.trim();
+    const cartSup = (document.getElementById("cartSupplier")?.value || "").trim();
+    const cartInv = (document.getElementById("cartInvoiceNo")?.value || "").trim();
+    const cartDateVal = document.getElementById("cartDate")?.value || "";
     const mode = getFormattedPayMode("cart");
     const size = document.getElementById("cartBillSize").value;
-    const note = activeUser ? (customer ? `${customer} [${activeUser.name}]` : `[${activeUser.name}]`) : customer;
+    const cartExtra = [cartSup ? `Sup:${cartSup}` : "", cartInv ? `Inv:${cartInv}` : "", cartDateVal ? `Dt:${isoToDdmmyyyy(cartDateVal)}` : ""].filter(Boolean).join(" | ");
+    const cartBase = [customer, cartExtra].filter(Boolean).join(" - ");
+    const note = activeUser ? (cartBase ? `${cartBase} [${activeUser.name}]` : `[${activeUser.name}]`) : cartBase;
     const grand = cartItems.reduce((s, i) => s + i.total, 0);
     const splitObj = parseSplitAmounts(mode, grand);
 
@@ -3780,6 +3949,191 @@
     el.addEventListener("touchcancel", cancelHold);
   })();
 
+
+  let contacts = JSON.parse(localStorage.getItem("digi_contacts_v1") || "[]");
+  let batchStockItems = [];
+  let bsStep = 1;
+
+  document.getElementById("contactForm")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const file = document.getElementById("ctPhotoInput")?.files?.[0];
+    let photoUrl = "";
+    if (file) {
+      photoUrl = await new Promise((resolve) => compressImageFile(file, 360, 0.8, resolve));
+    }
+    contacts.unshift({
+      id: Date.now() + Math.random(),
+      type: document.getElementById("ctType").value,
+      name: document.getElementById("ctName").value.trim(),
+      phone: document.getElementById("ctPhone").value.trim(),
+      email: document.getElementById("ctEmail").value.trim(),
+      gstin: document.getElementById("ctGstin").value.trim(),
+      address: document.getElementById("ctAddress").value.trim(),
+      photoUrl
+    });
+    localStorage.setItem("digi_contacts_v1", JSON.stringify(contacts));
+    e.target.reset();
+    renderContacts();
+    syncToGoogle();
+  });
+
+  function deleteContact(id) {
+    if (!confirm("ഈ Contact ഡിലീറ്റ് ചെയ്യണോ?")) return;
+    contacts = contacts.filter(c => c.id !== id);
+    localStorage.setItem("digi_contacts_v1", JSON.stringify(contacts));
+    renderContacts();
+  }
+
+  function renderContacts() {
+    const dlSup = document.getElementById("supplierDatalist");
+    if (dlSup) {
+      const sups = contacts.filter(c => c.type === "Supplier");
+      dlSup.innerHTML = sups.map(s => `<option value="${s.name}">${s.phone || ""}</option>`).join("");
+    }
+    const dlCus = document.getElementById("customerDatalist");
+    if (dlCus) {
+      const cus = contacts.filter(c => c.type === "Customer");
+      dlCus.innerHTML = cus.map(c => `<option value="${c.name}">${c.phone || ""}</option>`).join("");
+    }
+    const tb = document.getElementById("contactTableBody");
+    if (!tb) return;
+    const q = (document.getElementById("contactSearch")?.value || "").trim().toLowerCase();
+    const list = q ? contacts.filter(c => (c.name||"").toLowerCase().includes(q) || (c.phone||"").toLowerCase().includes(q) || (c.type||"").toLowerCase().includes(q)) : contacts;
+    tb.innerHTML = list.map(c => `
+      <tr>
+        <td>${c.photoUrl ? `<img src="${c.photoUrl}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;cursor:pointer;" onclick="showPhotoPopup('${c.name.replace(/'/g,"\'")}','${c.photoUrl}')" />` : '-'}</td>
+        <td><span class="badge ${c.type === 'Supplier' ? 'badge-transfer' : 'badge-in'}">${c.type}</span></td>
+        <td><strong>${c.name}</strong></td>
+        <td>${c.phone || "-"}</td>
+        <td>${c.email || "-"}</td>
+        <td>${c.gstin || "-"}</td>
+        <td>${c.address || "-"}</td>
+        <td><button class="del-btn" onclick="deleteContact(${c.id})">✕</button></td>
+      </tr>`).join("") || `<tr><td colspan="8" style="text-align:center;color:var(--text-muted)">Contacts ഇല്ല</td></tr>`;
+  }
+
+  function openBatchStockModal() {
+    batchStockItems = [];
+    bsStep = 1;
+    const supEl = document.getElementById("bsSupplierSelect");
+    if (supEl) supEl.value = "";
+    const invEl = document.getElementById("bsInvoiceNo");
+    if (invEl) invEl.value = "";
+    const d = document.getElementById("bsDate");
+    if (d) d.value = ddmmyyyyToIso(getTodayKey());
+    renderBatchStep();
+    renderBatchItems();
+    document.getElementById("batchStockModal").classList.add("open");
+  }
+
+  function stepBatchStock(delta) {
+    bsStep = Math.min(4, Math.max(1, bsStep + delta));
+    renderBatchStep();
+  }
+
+  function renderBatchStep() {
+    document.getElementById("bsStepLabel").textContent = `${bsStep} / 4`;
+    [1,2,3,4].forEach(n => {
+      const el = document.getElementById("bsStep" + n);
+      if (el) el.style.display = (n === bsStep) ? "grid" : "none";
+    });
+    const qty = parseFloat(document.getElementById("bsQty")?.value) || 0;
+    const buy = parseFloat(document.getElementById("bsBuy")?.value) || 0;
+    const gst = parseFloat(document.getElementById("bsGst")?.value) || 0;
+    const tot = qty * buy * (1 + gst / 100);
+    const prev = document.getElementById("bsLineTotalPreview");
+    if (prev) prev.value = formatINR(tot);
+  }
+
+  function addBatchStockItem() {
+    const name = (document.getElementById("bsName").value || "").trim();
+    const barcode = (document.getElementById("bsBarcode").value || "").trim();
+    const mrp = parseFloat(document.getElementById("bsMrp").value) || 0;
+    const qty = parseInt(document.getElementById("bsQty").value, 10) || 0;
+    const buy = parseFloat(document.getElementById("bsBuy").value) || 0;
+    const sell = parseFloat(document.getElementById("bsSell").value) || 0;
+    const gst = parseFloat(document.getElementById("bsGst").value) || 0;
+    if (!name || qty <= 0) { alert("Item name & Qty നൽകുക."); return; }
+    const existingStock = stocks.find(s => s.name.toLowerCase() === name.toLowerCase());
+    const prevBuy = existingStock ? Number(existingStock.buy || 0) : null;
+    const rateMatch = prevBuy === null ? "New" : (Math.abs(prevBuy - buy) < 0.01 ? "✅ Same" : `⚠️ Diff (${formatINR(prevBuy)})`);
+    const total = +(qty * buy * (1 + gst / 100)).toFixed(2);
+    batchStockItems.push({ name, barcode, mrp, qty, buy, sell, gst, rateMatch, total });
+    ["bsName","bsBarcode","bsMrp","bsBuy","bsSell"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
+    document.getElementById("bsQty").value = 1;
+    bsStep = 1;
+    renderBatchStep();
+    renderBatchItems();
+  }
+
+  function removeBatchItem(idx) {
+    batchStockItems.splice(idx, 1);
+    renderBatchItems();
+  }
+
+  function renderBatchItems() {
+    const tb = document.getElementById("bsItemsBody");
+    if (!tb) return;
+    tb.innerHTML = batchStockItems.map((it, i) => `
+      <tr>
+        <td>${it.name}</td><td>${it.barcode || "-"}</td><td>${formatINR(it.mrp)}</td>
+        <td>${it.qty}</td><td>${formatINR(it.buy)}</td><td>${formatINR(it.sell)}</td>
+        <td>${it.gst}%</td><td>${it.rateMatch}</td><td>${formatINR(it.total)}</td>
+        <td><button class="del-btn" onclick="removeBatchItem(${i})">✕</button></td>
+      </tr>`).join("") || `<tr><td colspan="10" style="text-align:center;color:var(--text-muted)">Items ചേർത്തിട്ടില്ല</td></tr>`;
+    const sum = batchStockItems.reduce((s, x) => s + x.total, 0);
+    document.getElementById("bsGrandTotal").textContent = formatINR(sum);
+  }
+
+  function printBatchBill(customerOnly = false) {
+    if (!batchStockItems.length) { alert("ആദ്യം Items ചേർക്കുക."); return; }
+    const sup = document.getElementById("bsSupplierSelect").value || "Walk-in";
+    const inv = document.getElementById("bsInvoiceNo").value || "-";
+    const dt = document.getElementById("bsDate").value || getTodayKey();
+    const headers = customerOnly
+      ? ["#", "Item", "Qty", "MRP", "Sell Rate", "Amount"]
+      : ["#", "Item", "Barcode", "MRP", "Qty", "Buy", "Sell", "GST", "Match", "Total"];
+    const rows = batchStockItems.map((it, i) => customerOnly
+      ? [i+1, it.name, it.qty, it.mrp, it.sell || it.mrp, (it.qty * (it.sell || it.mrp)).toFixed(2)]
+      : [i+1, it.name, it.barcode||"-", it.mrp, it.qty, it.buy, it.sell, it.gst+"%", it.rateMatch, it.total]
+    );
+    const htmlContent = `<html><head><title>DiGi HuB Bill</title><style>body{font-family:sans-serif;padding:20px}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border:1px solid #ccc;padding:7px;text-align:left}th{background:#0f172a;color:#fff}</style></head><body>
+      <h2>DiGi HuB - ${customerOnly ? "Customer Bill" : "Supplier Purchase Bill"}</h2>
+      <p><strong>${customerOnly ? "Customer" : "Supplier"}:</strong> ${sup} | <strong>Invoice:</strong> ${inv} | <strong>Date:</strong> ${dt}</p>
+      <table><thead><tr>${headers.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></body></html>`;
+    const win = window.open("", "_blank", "width=850,height=650");
+    if (win) { win.document.write(htmlContent); win.document.close(); win.focus(); setTimeout(()=>win.print(), 300); }
+  }
+
+  function commitBatchStockBill() {
+    if (!batchStockItems.length) { alert("ആദ്യം Items ചേർക്കുക."); return; }
+    const sup = document.getElementById("bsSupplierSelect").value || "";
+    const inv = (document.getElementById("bsInvoiceNo").value || "").trim();
+    const dt = isoToDdmmyyyy(document.getElementById("bsDate").value || "");
+    batchStockItems.forEach(it => {
+      const existing = stocks.find(s => s.name.toLowerCase() === it.name.toLowerCase());
+      if (existing) {
+        existing.qty += it.qty; existing.buy = it.buy; existing.sell = it.sell || existing.sell;
+        existing.mrp = it.mrp || existing.mrp; existing.barcode = it.barcode || existing.barcode;
+        existing.partyName = sup || existing.partyName; existing.invoiceNo = inv || existing.invoiceNo; existing.stockDate = dt;
+        existing.gstEnabled = it.gst > 0; existing.gstRate = it.gst;
+      } else {
+        stocks.push({
+          id: Date.now() + Math.random(), name: it.name, barcode: it.barcode, mrp: it.mrp,
+          qty: it.qty, buy: it.buy, sell: it.sell || it.buy, photoUrl: "",
+          partyName: sup, invoiceNo: inv, stockDate: dt, gstEnabled: it.gst > 0, gstRate: it.gst
+        });
+      }
+    });
+    const grand = batchStockItems.reduce((s, x) => s + x.total, 0);
+    addAccountRecord("Expense", `Stock Bill (${inv || "Batch"})`, `${sup} [${batchStockItems.length} items]`, "Cash", grand, 0, false);
+    saveLocalOnly();
+    renderAll();
+    syncToGoogle();
+    closeModal("batchStockModal");
+    alert("✅ Batch Stock & Bill സേവ് ചെയ്തു!");
+  }
+
   function renderAll() {
     applyLogoUI();
     renderActiveUserBadge();
@@ -3789,6 +4143,7 @@
     renderAccounts();
     renderStocks();
     renderUsers();
+    renderContacts();
   }
 
   renderAll();
