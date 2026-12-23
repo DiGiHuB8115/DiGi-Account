@@ -1,17 +1,21 @@
 {
   "name": "DiGi HuB - Accounts & Stock",
   "short_name": "DiGi HuB",
-  "description": "DiGi HuB Accounts, Partner Ledger & Stock Management App",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#07121c",
+  "background_color": "#141210",
   "theme_color": "#0d2b3e",
-  "orientation": "any",
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%23211e1f'/%3E%3Ccircle cx='50' cy='50' r='43' fill='none' stroke='%23ffffff' stroke-width='2.5'/%3E%3Cg fill='none' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 45 L27 28 L36 34 L25 51 Z' stroke='%2382c341'/%3E%3Cpath d='M34 36 L47 36 M28 49 L33 54 M52 70 C57 74 63 70 61 64 L54 58 M61 64 C66 68 72 64 70 58 L61 50 M70 58 C75 61 80 56 77 51 L71 46' stroke='%2382c341'/%3E%3Cpath d='M84 45 L73 28 L64 34 L75 51 Z' stroke='%23009fe3'/%3E%3Cpath d='M66 36 L48 36 C42 36 37 40 37 45 L37 50 C37 53 41 53 43 49 L46 43 L54 43 C58 43 60 47 64 49 L73 53' stroke='%23009fe3'/%3E%3Cellipse cx='34' cy='56' rx='4.5' ry='3' transform='rotate(-35 34 56)' stroke='%23009fe3'/%3E%3Cellipse cx='39' cy='61' rx='5' ry='3.2' transform='rotate(-35 39 61)' stroke='%23009fe3'/%3E%3Cellipse cx='44' cy='66' rx='5' ry='3.2' transform='rotate(-35 44 66)' stroke='%23009fe3'/%3E%3Cellipse cx='49' cy='70' rx='4.2' ry='2.8' transform='rotate(-35 49 70)' stroke='%23009fe3'/%3E%3C/g%3E%3C/svg%3E",
-      "sizes": "192x192 512x512",
-      "type": "image/svg+xml",
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]
