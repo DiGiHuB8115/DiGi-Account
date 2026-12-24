@@ -644,7 +644,7 @@
       <form id="stockForm">
         <div class="form-grid">
           <div><label>🔍 Barcode (Optional)</label><div class="scan-input-wrap"><input type="text" id="siBarcode" placeholder="സ്കാൻ ചെയ്യുക / ടൈപ്പ് ചെയ്യുക" oninput="handleSiBarcodeScan(this.value)" onchange="handleSiBarcodeScan(this.value)" /><button type="button" class="cam-scan-btn" onclick="openCameraScanner('siBarcode')"><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cb_u1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#475569"/><stop offset="50%" stop-color="#1e293b"/><stop offset="100%" stop-color="#0f172a"/></linearGradient><linearGradient id="ct_u1" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#82c341"/></linearGradient><radialGradient id="lg_u1" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="45%" stop-color="#0284c7"/><stop offset="100%" stop-color="#090d16"/></radialGradient></defs><rect x="20" y="10" width="14" height="8" rx="2" fill="url(#ct_u1)"/><rect x="6" y="17" width="52" height="37" rx="8" fill="url(#cb_u1)" stroke="#94a3b8" stroke-width="1.4"/><rect x="10" y="20" width="44" height="4" rx="2" fill="rgba(255,255,255,0.22)"/><circle cx="49" cy="24" r="3" fill="#facc15"/><circle cx="32" cy="36" r="13" fill="#0f172a" stroke="#cbd5e1" stroke-width="2"/><circle cx="32" cy="36" r="9.5" fill="url(#lg_u1)"/><circle cx="28.5" cy="32.5" r="3.2" fill="rgba(255,255,255,0.72)"/></svg></button></div></div>
-          <div><label>സാധനത്തിന്റെ പേര്</label><input type="text" id="siName" placeholder="ഉദാ: A4 Paper, Frame" required /><div style="margin-top:6px; display:flex; align-items:center; gap:8px;"><button type="button" class="cam-scan-btn" onclick="document.getElementById('siPhotoInput').click()" title="ഫോട്ടോ ചേർക്കുക" style="padding:4px 8px;"><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cb_u2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#475569"/><stop offset="50%" stop-color="#1e293b"/><stop offset="100%" stop-color="#0f172a"/></linearGradient><linearGradient id="ct_u2" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#82c341"/></linearGradient><radialGradient id="lg_u2" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="45%" stop-color="#0284c7"/><stop offset="100%" stop-color="#090d16"/></radialGradient></defs><rect x="20" y="10" width="14" height="8" rx="2" fill="url(#ct_u2)"/><rect x="6" y="17" width="52" height="37" rx="8" fill="url(#cb_u2)" stroke="#94a3b8" stroke-width="1.4"/><rect x="10" y="20" width="44" height="4" rx="2" fill="rgba(255,255,255,0.22)"/><circle cx="49" cy="24" r="3" fill="#facc15"/><circle cx="32" cy="36" r="13" fill="#0f172a" stroke="#cbd5e1" stroke-width="2"/><circle cx="32" cy="36" r="9.5" fill="url(#lg_u2)"/><circle cx="28.5" cy="32.5" r="3.2" fill="rgba(255,255,255,0.72)"/></svg></button><input type="file" id="siPhotoInput" accept="image/*" capture="environment" style="display:none;" onchange="onStockAddPhotoSelected(this)" /><span id="siPhotoStatus" onclick="previewStockAddPhoto()" style="font-size:0.82rem; color:var(--income-bright); cursor:pointer; text-decoration:underline; display:inline-flex; align-items:center; gap:4px;"></span></div></div>
+          <div><label>സാധനത്തിന്റെ പേര്</label><input type="text" id="siName" placeholder="ഉദാ: A4 Paper, Frame" required /><div style="margin-top:6px; display:flex; align-items:center; gap:8px;"><button type="button" class="cam-scan-btn" onclick="document.getElementById('siPhotoInput').click()" title="ഫോട്ടോ ചേർക്കുക" style="padding:4px 8px;"><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cb_u2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#475569"/><stop offset="50%" stop-color="#1e293b"/><stop offset="100%" stop-color="#0f172a"/></linearGradient><linearGradient id="ct_u2" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#82c341"/></linearGradient><radialGradient id="lg_u2" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="45%" stop-color="#0284c7"/><stop offset="100%" stop-color="#090d16"/></radialGradient></defs><rect x="20" y="10" width="14" height="8" rx="2" fill="url(#ct_u2)"/><rect x="6" y="17" width="52" height="37" rx="8" fill="url(#cb_u2)" stroke="#94a3b8" stroke-width="1.4"/><rect x="10" y="20" width="44" height="4" rx="2" fill="rgba(255,255,255,0.22)"/><circle cx="49" cy="24" r="3" fill="#facc15"/><circle cx="32" cy="36" r="13" fill="#0f172a" stroke="#cbd5e1" stroke-width="2"/><circle cx="32" cy="36" r="9.5" fill="url(#lg_u2)"/><circle cx="28.5" cy="32.5" r="3.2" fill="rgba(255,255,255,0.72)"/></svg></button><input type="file" id="siPhotoInput" accept="image/*" capture="environment" style="display:none;" onchange="onStockAddPhotoSelected(this)" /><span id="siPhotoStatus" style="font-size:0.82rem; color:var(--income-bright); display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap;"></span><button type="button" id="siViewPhotoBtn" class="btn-secondary" style="padding:5px 10px; font-size:0.8rem; display:none;" onclick="previewStockAddPhoto()">👁️ കാണുക</button></div></div>
           <div><label>എണ്ണം (Qty)</label><input type="number" id="siQty" placeholder="0" min="0" required oninput="calcStockAddProfit()" /></div>
           <div><label>MRP (₹)</label><input type="number" id="siMrp" placeholder="₹0" step="0.01" /></div>
           <div><label>വാങ്ങുന്ന വില (₹)</label><input type="number" id="siPurchasePrice" placeholder="₹0" step="0.01" required oninput="calcStockAddProfit()" /></div>
@@ -1827,12 +1827,14 @@
   function onStockAddPhotoSelected(inputEl) {
     const f = inputEl?.files?.[0];
     const st = document.getElementById("siPhotoStatus");
+    const vBtn = document.getElementById("siViewPhotoBtn");
     if (!f) return;
-    compressImageFile(f, 720, 0.78, (compressedDataUrl) => {
-      stockAddPreviewUrl = compressedDataUrl;
-      if (st) {
-        st.textContent = "📷 " + f.name + " (കാണാൻ ക്ലിക്ക് ചെയ്യുക)";
-      }
+    if (st) st.textContent = "⏳ ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുന്നു...";
+    compressImageFile(f, 720, 0.78, async (compressedDataUrl) => {
+      const nm = (document.getElementById("siName")?.value || f.name || "Stock").trim();
+      stockAddPreviewUrl = await uploadStockPhotoToDrive(nm, compressedDataUrl);
+      if (st) st.innerHTML = '<img src="' + stockAddPreviewUrl + '" style="width:28px;height:28px;border-radius:6px;object-fit:cover;border:1px solid var(--glass-border);" /> <span>' + (f.name || "Photo") + '</span>';
+      if (vBtn) vBtn.style.display = "inline-flex";
     });
   }
   function previewStockAddPhoto() {
@@ -2903,6 +2905,27 @@
   }
 
   
+  
+  let _dhAudioCtx = null;
+  function playBarcodeBeep() {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!_dhAudioCtx) _dhAudioCtx = new Ctx();
+      if (_dhAudioCtx.state === "suspended") _dhAudioCtx.resume();
+      const osc = _dhAudioCtx.createOscillator();
+      const gain = _dhAudioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(1760, _dhAudioCtx.currentTime);
+      gain.gain.setValueAtTime(0.18, _dhAudioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, _dhAudioCtx.currentTime + 0.14);
+      osc.connect(gain);
+      gain.connect(_dhAudioCtx.destination);
+      osc.start();
+      osc.stop(_dhAudioCtx.currentTime + 0.15);
+    } catch (_) {}
+  }
+
   function handleSiBarcodeScan(code) {
     const c = (code || "").trim().toLowerCase();
     if (!c) return;
@@ -2915,7 +2938,9 @@
       if (item.photoUrl) {
         stockAddPreviewUrl = item.photoUrl;
         const st = document.getElementById("siPhotoStatus");
-        if (st) st.textContent = "🖼️ സേവ് ചെയ്ത ഫോട്ടോ കാണുക";
+        const vBtn = document.getElementById("siViewPhotoBtn");
+        if (st) st.innerHTML = '<img src="' + item.photoUrl + '" style="width:28px;height:28px;border-radius:6px;object-fit:cover;border:1px solid var(--glass-border);" /> <span>സേവ് ചെയ്ത ഫോട്ടോ</span>';
+        if (vBtn) vBtn.style.display = "inline-flex";
       }
       const stToggle = document.getElementById("siGstToggle");
       const stSel = document.getElementById("siGstRateSelect");
@@ -3072,6 +3097,7 @@
       const onScanSuccess = (decodedText) => {
         const cleanCode = String(decodedText || "").trim();
         if (!cleanCode) return;
+        playBarcodeBeep();
         const target = document.getElementById(activeScanTargetInputId);
         if (target) {
           target.value = cleanCode;
@@ -3314,8 +3340,8 @@
     const gstRate = gstEnabled ? (parseFloat(document.getElementById("siGstRateSelect")?.value) || 0) : 0;
     const photoFile = document.getElementById("siPhotoInput").files[0];
 
-    let photoUrl = "";
-    if (photoFile) {
+    let photoUrl = stockAddPreviewUrl || "";
+    if (photoFile && !photoUrl) {
       photoUrl = await new Promise((resolve) => {
         compressImageFile(photoFile, 720, 0.78, async (compressedDataUrl) => {
           const uploadedUrl = await uploadStockPhotoToDrive(name, compressedDataUrl);
@@ -3334,7 +3360,7 @@
       stocks.push({ id: Date.now() + Math.random(), name, barcode, qty, buy, sell, photoUrl, gstEnabled, gstRate });
     }
     saveLocalOnly(); renderStocks();
-    document.getElementById("stockForm").reset(); stockAddPreviewUrl = ""; const sSt = document.getElementById("siPhotoStatus"); if (sSt) sSt.textContent = ""; calcStockAddProfit();
+    document.getElementById("stockForm").reset(); stockAddPreviewUrl = ""; const sSt = document.getElementById("siPhotoStatus"); if (sSt) sSt.innerHTML = ""; const sVb = document.getElementById("siViewPhotoBtn"); if (sVb) sVb.style.display = "none"; calcStockAddProfit();
     syncToGoogle();
   };
 
