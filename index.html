@@ -15,6 +15,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/gh/davidshimjs/qrcodejs/qrcode.min.js"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
     :root {
       --bg-grad: radial-gradient(circle at 12% 10%, #0d2b3e 0%, #07121c 45%, #091d16 100%);
@@ -644,6 +645,20 @@
   <section id="stock" class="section">
     <div class="glass">
       <div class="stock-toolbar-row" style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:nowrap; width:100%; margin-bottom:14px; overflow-x:auto;">
+        <!-- 0. 3D MSN Supplier/Invoice/Date Popup Button (FIRST) -->
+        <button type="button" class="st-tb-btn" onclick="openSupplierInvoicePopup()" title="സപ്ലയർ, ഇൻവോയ്‌സ്, ഡേറ്റ് തിരഞ്ഞെടുക്കുക"
+                style="flex:1 1 0; max-width:46px; height:42px; border:none; background:transparent; cursor:pointer; padding:0; display:inline-flex; align-items:center; justify-content:center; filter:drop-shadow(0 3px 7px rgba(0,159,227,0.45));">
+          <svg viewBox="0 0 64 64" width="34" height="34" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="msnHeadG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0284c7"/></linearGradient>
+              <linearGradient id="msnBodyG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#82c341"/><stop offset="100%" stop-color="#15803d"/></linearGradient>
+            </defs>
+            <circle cx="32" cy="20" r="11" fill="url(#msnHeadG)" stroke="#e0f2fe" stroke-width="1.5"/>
+            <path d="M12 52 C12 37, 52 37, 52 52 C52 56, 48 58, 44 58 L20 58 C16 58, 12 56, 12 52 Z" fill="url(#msnBodyG)" stroke="#dcfce7" stroke-width="1.5"/>
+            <circle cx="28" cy="17" r="2.8" fill="rgba(255,255,255,0.65)"/>
+          </svg>
+        </button>
+
         <!-- 1. 3D Prev Bill Arrow (⬅️) -->
         <button type="button" class="st-tb-btn" onclick="switchStockBillByOffset(-1)" title="മുമ്പത്തെ ബില്ലിലേക്ക് (Previous Bill)"
                 style="flex:1 1 0; max-width:46px; height:42px; border:none; background:transparent; cursor:pointer; padding:0; display:inline-flex; align-items:center; justify-content:center; filter:drop-shadow(0 3px 6px rgba(0,159,227,0.45));">
@@ -673,20 +688,6 @@
             <defs><radialGradient id="arrR3d" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0369a1"/></radialGradient></defs>
             <circle cx="32" cy="32" r="26" fill="url(#arrR3d)" stroke="#bae6fd" stroke-width="2"/>
             <path d="M28 18 L44 32 L28 46" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </button>
-
-        <!-- 4. 3D MSN Supplier/Invoice/Date Popup Button -->
-        <button type="button" class="st-tb-btn" onclick="openSupplierInvoicePopup()" title="സപ്ലയർ, ഇൻവോയ്‌സ്, ഡേറ്റ് തിരഞ്ഞെടുക്കുക"
-                style="flex:1 1 0; max-width:46px; height:42px; border:none; background:transparent; cursor:pointer; padding:0; display:inline-flex; align-items:center; justify-content:center; filter:drop-shadow(0 3px 7px rgba(0,159,227,0.45));">
-          <svg viewBox="0 0 64 64" width="34" height="34" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="msnHeadG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0284c7"/></linearGradient>
-              <linearGradient id="msnBodyG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#82c341"/><stop offset="100%" stop-color="#15803d"/></linearGradient>
-            </defs>
-            <circle cx="32" cy="20" r="11" fill="url(#msnHeadG)" stroke="#e0f2fe" stroke-width="1.5"/>
-            <path d="M12 52 C12 37, 52 37, 52 52 C52 56, 48 58, 44 58 L20 58 C16 58, 12 56, 12 52 Z" fill="url(#msnBodyG)" stroke="#dcfce7" stroke-width="1.5"/>
-            <circle cx="28" cy="17" r="2.8" fill="rgba(255,255,255,0.65)"/>
           </svg>
         </button>
 
@@ -750,14 +751,6 @@
 
       <!-- Multi-Bill Tabs Strip (Shows open bills when user clicks Red 3D '+') -->
       <div id="multiBillTabsBar" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; align-items:center;"></div>
-
-      <!-- Compact Selected Bill Info Strip (shows Date / Invoice / Supplier, click to edit) -->
-      <div id="selectedBillSummaryBar" onclick="openSupplierInvoicePopup()"
-           style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:10px 14px; margin-bottom:14px; border-radius:14px; background:rgba(0,159,227,0.1); border:1px dashed rgba(0,159,227,0.45); cursor:pointer; font-size:0.88rem;">
-        <span id="sumDateDisp">📅 Date: --/--/----</span>
-        <span id="sumInvDisp">🧾 Invoice: -</span>
-        <span id="sumSupDisp" style="color:var(--primary); font-weight:800;">🏭 Supplier: തിരഞ്ഞെടുക്കൂ</span>
-      </div>
 
       <form id="stockForm" oninput="autoSaveStockDraft()" onchange="autoSaveStockDraft()">
         <!-- Hidden synced fields for Supplier / Invoice / Date -->
@@ -1664,25 +1657,22 @@
 
 
 
-<!-- MODAL 18: Supplier / Invoice / Date Popup (MSN 3D Icon) -->
+<!-- MODAL 18: Supplier / Invoice / Date Popup (MSN 3D Icon) + Free OCR Bill Upload -->
 <div class="modal-overlay" id="supplierInvoiceModal">
-  <div class="modal-box" style="max-width: 440px;">
+  <div class="modal-box" style="max-width: 480px;">
     <div class="modal-header">
-      <h3>🏭 ബിൽ &amp; സപ്ലയർ വിവരങ്ങൾ</h3>
+      <h3>🏭 ബിൽ, സപ്ലയർ &amp; OCR സ്കാൻ</h3>
       <button type="button" class="close-btn" onclick="closeModal('supplierInvoiceModal')">✕</button>
     </div>
     <div style="display:flex; flex-direction:column; gap:14px;">
-      <!-- Line 1: Date (Auto IST, changeable) -->
       <div>
         <label>📅 Date (ഇന്നത്തെ തീയതി ഓട്ടോമാറ്റിക് — മാറ്റണമെങ്കിൽ മാറ്റാം)</label>
         <input type="date" id="popDate" onchange="syncSupplierPopupToForm()" />
       </div>
-      <!-- Line 2: Invoice No -->
       <div>
         <label>🧾 Bill / Invoice No</label>
         <input type="text" id="popInvoiceNo" placeholder="ഉദാ: INV-1024" oninput="syncSupplierPopupToForm()" />
       </div>
-      <!-- Line 3: Supplier Full-width + '+' Add Button -->
       <div>
         <label>🏭 Supplier (സപ്ലയർ തിരഞ്ഞെടുക്കുക)</label>
         <div style="display:flex; gap:8px; align-items:center;">
@@ -1692,8 +1682,19 @@
         </div>
         <datalist id="supplierDatalist"></datalist>
       </div>
+
+      <div style="padding:12px; border-radius:14px; background:rgba(0,159,227,0.09); border:1.5px dashed rgba(0,159,227,0.5);">
+        <label style="margin-bottom:8px; color:var(--primary);">🧾 ബിൽ ഫോട്ടോ എടുക്കൂ / അപ്‌ലോഡ് ചെയ്യൂ (Auto OCR)</label>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button type="button" class="btn-action btn-primary" style="padding:10px; font-size:0.9rem;" onclick="document.getElementById('ocrBillCameraInput').click()">📷 Camera Scan</button>
+          <button type="button" class="btn-secondary" style="padding:10px; font-size:0.9rem; border-color:var(--accent-green); color:var(--accent-green);" onclick="document.getElementById('ocrBillFileInput').click()">📁 Upload Bill</button>
+        </div>
+        <input type="file" id="ocrBillCameraInput" accept="image/*" capture="environment" style="display:none;" onchange="handleOcrBillImage(this)" />
+        <input type="file" id="ocrBillFileInput" accept="image/*" style="display:none;" onchange="handleOcrBillImage(this)" />
+        <div id="ocrStatusMsg" style="margin-top:8px; font-size:0.82rem; color:var(--text-muted); text-align:center;"></div>
+      </div>
     </div>
-    <button type="button" class="btn-action btn-income" style="margin-top:18px;" onclick="confirmSupplierInvoicePopup()">✅ OK / Apply</button>
+    <button type="button" class="btn-action btn-income" style="margin-top:16px;" onclick="confirmSupplierInvoicePopup()">✅ OK / Apply</button>
   </div>
 </div>
 
@@ -5914,6 +5915,634 @@ checkoutCart = function(downloadPdf) {
 };
 
 renderMultiCartTabsBar();
+</script>
+
+
+<!-- MODAL 20: Batch Stock Review & Barcode Linking (after OCR or Bulk Add) -->
+<div class="modal-overlay" id="ocrBatchModal">
+  <div class="modal-box wide" style="max-width:860px;">
+    <div class="modal-header">
+      <h3>📦 OCR ബിൽ ഇനങ്ങൾ &amp; ബാർകോഡ് ലിങ്കിംഗ്</h3>
+      <button type="button" class="close-btn" onclick="closeModal('ocrBatchModal')">✕</button>
+    </div>
+    <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:10px;">
+      OCR വഴി തിരിച്ചറിഞ്ഞ ഇനങ്ങൾ താഴെ പരിശോധിക്കാം. ഓരോ ഇനത്തിനും ബാർകോഡ് സ്കാൻ ചെയ്യാനോ എഡിറ്റ് ചെയ്യാനോ സാധിക്കും.
+    </p>
+    <div class="table-wrap" style="max-height:52vh; overflow-y:auto;">
+      <table style="font-size:0.83rem;">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Barcode (സ്കാൻ / ടൈപ്പ്)</th>
+            <th>Item Name</th>
+            <th>Qty</th>
+            <th>MRP</th>
+            <th>Buy Rate</th>
+            <th>GST%</th>
+            <th>Total</th>
+            <th>Del</th>
+          </tr>
+        </thead>
+        <tbody id="ocrBatchTableBody"></tbody>
+      </table>
+    </div>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; flex-wrap:wrap; gap:10px;">
+      <strong style="color:var(--income-bright); font-size:1rem;">ആകെ: <span id="ocrBatchTotal">₹0</span></strong>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn-secondary" onclick="addEmptyOcrRow()">➕ Add Row</button>
+        <button type="button" class="btn-action btn-income" style="width:auto; padding:10px 18px;" onclick="applyOcrBatchToCurrentBill()">✅ ബില്ലിലേക്ക് ചേർക്കുക</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// =========================================================
+// DiGi HuB - FREE TESSERACT OCR BILL PARSER & BARCODE LINKING
+// =========================================================
+let ocrParsedItems = [];
+
+async function handleOcrBillImage(inputEl) {
+  const file = inputEl && inputEl.files && inputEl.files[0];
+  if (!file) return;
+  const statusEl = document.getElementById("ocrStatusMsg");
+  if (typeof Tesseract === "undefined") {
+    if (statusEl) statusEl.textContent = "OCR ലൈബ്രറി ലോഡ് ആയില്ല. ഇന്റർനെറ്റ് കണക്ഷൻ ചെക്ക് ചെയ്യുക.";
+    return;
+  }
+  if (statusEl) statusEl.textContent = "⏳ ബിൽ വായിക്കുന്നു (OCR Processing)... ദയവായി കാത്തിരിക്കുക.";
+  try {
+    const result = await Tesseract.recognize(file, "eng", {
+      logger: m => {
+        if (m.status === "recognizing text" && statusEl) {
+          statusEl.textContent = "⏳ ബിൽ വായിക്കുന്നു: " + Math.round((m.progress || 0) * 100) + "%";
+        }
+      }
+    });
+    const text = (result && result.data && result.data.text) ? result.data.text : "";
+    parseOcrInvoiceText(text);
+    if (statusEl) statusEl.textContent = "✅ OCR പൂർത്തിയായി! " + ocrParsedItems.length + " ഇനങ്ങൾ കണ്ടെത്തി.";
+    inputEl.value = "";
+    openOcrBatchModal();
+  } catch (err) {
+    if (statusEl) statusEl.textContent = "❌ OCR പിശക്: " + (err && err.message ? err.message : "വായിക്കാൻ കഴിഞ്ഞില്ല");
+  }
+}
+
+function parseOcrInvoiceText(rawText) {
+  const lines = String(rawText || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  ocrParsedItems = [];
+
+  for (const line of lines) {
+    const invMatch = line.match(/Invoice\s*No\s*[:\-]?\s*([A-Za-z0-9\-\/]+)/i);
+    if (invMatch && invMatch[1] && document.getElementById("popInvoiceNo")) {
+      document.getElementById("popInvoiceNo").value = invMatch[1].trim();
+      syncSupplierPopupToForm();
+    }
+    const dateMatch = line.match(/Date\s*[:\-]?\s*(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{2,4})/i);
+    if (dateMatch && document.getElementById("popDate")) {
+      let y = dateMatch[3];
+      if (y.length === 2) y = "20" + y;
+      const iso = y + "-" + dateMatch[2].padStart(2, "0") + "-" + dateMatch[1].padStart(2, "0");
+      document.getElementById("popDate").value = iso;
+      syncSupplierPopupToForm();
+    }
+    if (!document.getElementById("popSupplierName")?.value && /^[A-Z][A-Z\s&]{5,}$/.test(line) && !/INVOICE|TAX|DATE|PHONE|GSTIN|TOTAL|AMOUNT/.test(line)) {
+      document.getElementById("popSupplierName").value = line.trim();
+      syncSupplierPopupToForm();
+    }
+  }
+
+  for (let i = 0; i < lines.length; i++) {
+    const nameMatch = lines[i].match(/^(\d{1,3})\s+([A-Za-z0-9].{2,})$/);
+    if (nameMatch) {
+      const itemName = nameMatch[2].trim();
+      let qty = 1, mrp = 0, buy = 0, gstRate = 0, total = 0, hsn = "";
+      if (i + 1 < lines.length) {
+        const numLine = lines[i + 1].replace(/%/g, " % ").replace(/\s+/g, " ").trim();
+        const nums = numLine.match(/\d+(?:\.\d+)?/g) || [];
+        if (nums.length >= 4) {
+          if (nums[0].length >= 4) {
+            hsn = nums[0];
+            qty = parseFloat(nums[1]) || 1;
+            mrp = parseFloat(nums[2]) || 0;
+            buy = parseFloat(nums[3]) || 0;
+            gstRate = nums[4] ? (parseFloat(nums[4]) || 0) : 0;
+            total = nums[5] ? (parseFloat(nums[5]) || (qty * buy)) : (qty * buy);
+          } else {
+            qty = parseFloat(nums[0]) || 1;
+            mrp = parseFloat(nums[1]) || 0;
+            buy = parseFloat(nums[2]) || 0;
+            gstRate = nums[3] ? (parseFloat(nums[3]) || 0) : 0;
+            total = nums[4] ? (parseFloat(nums[4]) || (qty * buy)) : (qty * buy);
+          }
+          i++;
+        }
+      }
+      ocrParsedItems.push({
+        barcode: hsn || "",
+        name: itemName,
+        qty,
+        mrp,
+        buy,
+        sell: mrp || buy,
+        gstRate,
+        total: +total.toFixed(2)
+      });
+    }
+  }
+}
+
+function openOcrBatchModal() {
+  renderOcrBatchTable();
+  document.getElementById("ocrBatchModal").classList.add("open");
+}
+
+function addEmptyOcrRow() {
+  ocrParsedItems.push({ barcode: "", name: "", qty: 1, mrp: 0, buy: 0, sell: 0, gstRate: 0, total: 0 });
+  renderOcrBatchTable();
+}
+
+function removeOcrRow(idx) {
+  ocrParsedItems.splice(idx, 1);
+  renderOcrBatchTable();
+}
+
+function updateOcrRow(idx, field, val) {
+  const it = ocrParsedItems[idx];
+  if (!it) return;
+  if (field === "name" || field === "barcode") {
+    it[field] = val;
+  } else {
+    it[field] = parseFloat(val) || 0;
+    it.total = +(it.qty * it.buy).toFixed(2);
+    if (field === "mrp" && !it.sell) it.sell = it.mrp;
+  }
+  const totCell = document.getElementById("ocrRowTot_" + idx);
+  if (totCell) totCell.textContent = "₹" + (it.total || 0).toFixed(2);
+  updateOcrBatchGrandTotal();
+}
+
+function updateOcrBatchGrandTotal() {
+  const g = ocrParsedItems.reduce((s, x) => s + (Number(x.total) || 0), 0);
+  const el = document.getElementById("ocrBatchTotal");
+  if (el) el.textContent = "₹" + g.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function renderOcrBatchTable() {
+  const tb = document.getElementById("ocrBatchTableBody");
+  if (!tb) return;
+  if (!ocrParsedItems.length) {
+    tb.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:18px; color:var(--text-muted);">ഇനങ്ങൾ കണ്ടെത്തിയില്ല. "Add Row" ക്ലിക്ക് ചെയ്ത് ചേർക്കാം.</td></tr>';
+    updateOcrBatchGrandTotal();
+    return;
+  }
+  tb.innerHTML = ocrParsedItems.map((it, i) => `
+    <tr>
+      <td>${i + 1}</td>
+      <td style="min-width:130px;">
+        <div style="display:flex; gap:4px; align-items:center;">
+          <input type="text" id="ocrBc_${i}" value="${(it.barcode || '').replace(/"/g, '&quot;')}" placeholder="Barcode" style="padding:5px 7px; font-size:0.78rem;" oninput="updateOcrRow(${i}, 'barcode', this.value)" />
+          <button type="button" class="btn-secondary" style="padding:4px 7px; font-size:0.8rem;" onclick="openCameraScanner('ocrBc_${i}')" title="Scan Barcode">📷</button>
+        </div>
+      </td>
+      <td style="min-width:150px;"><input type="text" value="${(it.name || '').replace(/"/g, '&quot;')}" style="padding:5px 7px; font-size:0.78rem;" oninput="updateOcrRow(${i}, 'name', this.value)" /></td>
+      <td style="width:65px;"><input type="number" value="${it.qty}" min="1" style="padding:5px; font-size:0.78rem;" oninput="updateOcrRow(${i}, 'qty', this.value)" /></td>
+      <td style="width:75px;"><input type="number" value="${it.mrp}" step="0.01" style="padding:5px; font-size:0.78rem;" oninput="updateOcrRow(${i}, 'mrp', this.value)" /></td>
+      <td style="width:80px;"><input type="number" value="${it.buy}" step="0.01" style="padding:5px; font-size:0.78rem;" oninput="updateOcrRow(${i}, 'buy', this.value)" /></td>
+      <td style="width:65px;"><input type="number" value="${it.gstRate}" step="1" style="padding:5px; font-size:0.78rem;" oninput="updateOcrRow(${i}, 'gstRate', this.value)" /></td>
+      <td id="ocrRowTot_${i}" style="font-weight:700; color:var(--income-bright); white-space:nowrap;">₹${(it.total || 0).toFixed(2)}</td>
+      <td><button type="button" class="del-btn" style="padding:4px 7px;" onclick="removeOcrRow(${i})">✕</button></td>
+    </tr>`).join("");
+  updateOcrBatchGrandTotal();
+}
+
+function applyOcrBatchToCurrentBill() {
+  let added = 0;
+  ocrParsedItems.forEach(it => {
+    const nm = (it.name || "").trim();
+    if (!nm || it.qty <= 0) return;
+    currentBillItems.push({
+      name: nm,
+      barcode: (it.barcode || "").trim(),
+      qty: Number(it.qty) || 1,
+      mrp: Number(it.mrp) || 0,
+      buy: Number(it.buy) || 0,
+      sell: Number(it.sell || it.mrp || it.buy) || 0,
+      unit: "Piece",
+      qtyPerUnit: 1,
+      buyPriceMode: "UNIT",
+      gstEnabled: Number(it.gstRate) > 0,
+      gstRate: Number(it.gstRate) || 0,
+      photoUrl: "",
+      total: +(Number(it.qty) * Number(it.buy)).toFixed(2)
+    });
+    added++;
+  });
+  if (typeof renderCurrentBillItems === "function") renderCurrentBillItems();
+  if (typeof autoSaveStockDraft === "function") autoSaveStockDraft();
+  closeModal("ocrBatchModal");
+  closeModal("supplierInvoiceModal");
+  alert("✅ " + added + " ഇനങ്ങൾ ബില്ലിലേക്ക് ചേർത്തു!");
+}
+</script>
+
+
+<!-- DiGi HuB v44 - UNIT/BOX TOGGLE PER ITEM + FULL CAMERA BARCODE SCANNER & BEEP -->
+<style>
+  .dh-wiz-backdrop{position:fixed;inset:0;z-index:3500;background:rgba(2,6,23,.88);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:12px}
+  .dh-wiz-backdrop.open{display:flex}
+  .dh-wiz-box{width:100%;max-width:490px;max-height:94vh;overflow-y:auto;background:linear-gradient(160deg,#0f172a 0%,#1e293b 100%);border:2px solid #f59e0b;border-radius:22px;padding:18px;box-shadow:0 24px 60px rgba(0,0,0,.82);color:#f8fafc}
+  .dh-wiz-head{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid rgba(255,255,255,.14);padding-bottom:10px;margin-bottom:10px}
+  .dh-wiz-title{font-size:1.15rem;font-weight:900;color:#fde68a}
+  .dh-wiz-badge{background:linear-gradient(135deg,#fde68a,#f59e0b);color:#0f172a;padding:4px 11px;border-radius:999px;font-weight:900;font-size:.86rem;white-space:nowrap}
+  .dh-wiz-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:12px;align-items:center}
+  .dh-wiz-tab{padding:6px 11px;border-radius:999px;border:1.5px solid rgba(255,255,255,.18);background:rgba(15,23,42,.85);color:#cbd5e1;font-size:.8rem;font-weight:800;cursor:pointer;white-space:nowrap;flex-shrink:0}
+  .dh-wiz-tab.active{background:linear-gradient(135deg,#38bdf8,#0284c7);color:#fff;border-color:#bae6fd}
+  .dh-wiz-tab-add{padding:6px 13px;border-radius:999px;border:none;background:linear-gradient(180deg,#ef4444,#b91c1c);box-shadow:0 3px 0 #7f1d1d;color:#fff;font-size:.86rem;font-weight:900;cursor:pointer;white-space:nowrap;flex-shrink:0}
+  .dh-wiz-field{margin-bottom:12px}
+  .dh-wiz-field label{display:block;font-size:.88rem;font-weight:800;color:#fde68a;margin-bottom:5px}
+  .dh-wiz-field input,.dh-wiz-field select{width:100%;padding:13px 14px;border-radius:12px;border:1.5px solid rgba(56,189,248,.35);background:#090d16;color:#fff;font-size:1.12rem;font-weight:700}
+  .dh-wiz-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .dh-wiz-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .dh-wiz-inline{display:flex;gap:8px;align-items:center}
+  .dh-wiz-cam-3d{min-width:52px;height:48px;border:none;border-radius:14px;background:linear-gradient(180deg,#38bdf8,#0284c7);box-shadow:0 4px 0 #075985;color:#fff;font-size:1.35rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+  .dh-wiz-cam-3d:active{transform:translateY(3px)}
+  .dh-wiz-cam-3d.has-photo{background:linear-gradient(180deg,#34d399,#059669);box-shadow:0 4px 0 #065f46}
+  .dh-wiz-unit-icon{min-width:48px;height:48px;border:1.5px solid rgba(245,158,11,.55);border-radius:14px;background:linear-gradient(180deg,#334155,#0f172a);box-shadow:0 4px 0 #020617;color:#fde68a;font-size:1.3rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+  .dh-wiz-unit-icon:active{transform:translateY(3px)}
+  .dh-wiz-unit-panel{display:none;background:rgba(9,13,22,.92);border:1.5px solid rgba(56,189,248,.45);border-radius:14px;padding:12px;margin-bottom:12px}
+  .dh-wiz-unit-panel.open{display:block}
+  .dh-wiz-mode-btn{padding:10px 8px;border-radius:10px;border:1.5px solid rgba(255,255,255,.18);background:#1e293b;color:#cbd5e1;font-size:.82rem;font-weight:800;cursor:pointer}
+  .dh-wiz-mode-btn.active{background:linear-gradient(135deg,#0284c7,#0369a1);color:#fff;border-color:#7dd3fc}
+  .dh-wiz-btn-3d{border:none;border-radius:14px;padding:12px 14px;font-size:.96rem;font-weight:900;cursor:pointer;color:#fff}
+  .dh-wiz-prev{background:linear-gradient(180deg,#475569,#1e293b);box-shadow:0 4px 0 #0f172a}
+  .dh-wiz-plus{background:linear-gradient(180deg,#ef4444,#b91c1c);box-shadow:0 4px 0 #7f1d1d}
+  .dh-wiz-next{background:linear-gradient(180deg,#fde047,#d97706);box-shadow:0 4px 0 #78350f;color:#0f172a}
+  .dh-wiz-ok{background:linear-gradient(180deg,#34d399,#059669);box-shadow:0 4px 0 #065f46}
+  .dh-wiz-sum-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px dashed rgba(255,255,255,.16);font-size:1.05rem}
+  .dh-wiz-gst-box{display:flex;justify-content:space-between;align-items:center;background:rgba(15,23,42,.85);border:1.5px solid rgba(245,158,11,.45);border-radius:14px;padding:12px 14px;margin:12px 0}
+  .dh-wiz-grand{font-size:1.45rem;font-weight:900;color:#fde68a;border-bottom:none;padding-top:12px}
+</style>
+
+<div class="dh-wiz-backdrop" id="dhItemWizModal">
+  <div class="dh-wiz-box">
+    <div class="dh-wiz-head">
+      <div class="dh-wiz-title">📦 ഐറ്റം വിശദാംശങ്ങൾ</div>
+      <div style="display:flex;align-items:center;gap:6px">
+        <span class="dh-wiz-badge" id="dhWizBadge">1 / 1</span>
+        <button type="button" onclick="dhWizOpenSummary()" style="background:rgba(16,185,129,.22);border:1px solid #34d399;color:#34d399;border-radius:999px;padding:4px 10px;font-size:.78rem;font-weight:800;cursor:pointer">Summary</button>
+      </div>
+    </div>
+
+    <div class="dh-wiz-tabs" id="dhWizTabsBar"></div>
+
+    <div class="dh-wiz-field">
+      <label>Item Name (ക്ലിക്ക് ചെയ്ത് എഡിറ്റ് ചെയ്യാം)</label>
+      <div class="dh-wiz-inline">
+        <input type="text" id="dhWizName" placeholder="സാധനത്തിന്റെ പേര്" />
+        <button type="button" class="dh-wiz-cam-3d" id="dhWizPhotoBtn" title="ഫോട്ടോ ചേർക്കുക" onclick="document.getElementById('dhWizPhotoInput').click()">📷</button>
+      </div>
+      <input type="file" id="dhWizPhotoInput" accept="image/*" capture="environment" style="display:none" onchange="dhWizOnPhoto(this)" />
+      <small id="dhWizPhotoStatus" style="color:#94a3b8;font-size:.78rem;margin-top:3px;display:block"></small>
+    </div>
+
+    <div class="dh-wiz-field">
+      <label>Barcode (എഡിറ്റ് / 3D സ്കാൻ)</label>
+      <div class="dh-wiz-inline">
+        <input type="text" id="dhWizBarcode" placeholder="Barcode Number" onchange="dhWizAutoFillByBarcode(this.value)" />
+        <button type="button" class="dh-wiz-cam-3d" style="background:linear-gradient(180deg,#818cf8,#4f46e5);box-shadow:0 4px 0 #312e81" title="Barcode Scan" onclick="dhWizScanBarcode()">🎥</button>
+      </div>
+    </div>
+
+    <div class="dh-wiz-row">
+      <div class="dh-wiz-field">
+        <label>Qty (എണ്ണം) <small id="dhWizUnitBadge" style="color:#38bdf8;font-weight:800">[Piece]</small></label>
+        <div class="dh-wiz-inline">
+          <input type="number" id="dhWizQty" step="any" min="0" oninput="dhWizCalcLine()" />
+          <button type="button" class="dh-wiz-unit-icon" title="Box / Unit / Price Mode മാറ്റാൻ ക്ലിക്ക് ചെയ്യുക" onclick="dhWizToggleUnitPanel()">📦</button>
+        </div>
+      </div>
+      <div class="dh-wiz-field"><label>MRP (സാധനത്തിലെ വില)</label><input type="number" id="dhWizMrp" step="any" min="0" /></div>
+    </div>
+
+    <!-- Per-Item Expandable Box / Unit / Price Mode Panel -->
+    <div class="dh-wiz-unit-panel" id="dhWizUnitPanel">
+      <div style="font-size:.82rem;font-weight:800;color:#7dd3fc;margin-bottom:8px">📦 Unit &amp; Price Mode (ഈ ഐറ്റത്തിന് മാത്രം)</div>
+      <div class="dh-wiz-row" style="margin-bottom:8px">
+        <button type="button" class="dh-wiz-mode-btn active" id="dhWizModeUnitBtn" onclick="dhWizSetBuyMode('UNIT')">1️⃣ ഒരെണ്ണത്തിന് (Per Unit)</button>
+        <button type="button" class="dh-wiz-mode-btn" id="dhWizModeTotalBtn" onclick="dhWizSetBuyMode('TOTAL')">📦 ബോക്സ്/മൊത്തം (Total)</button>
+      </div>
+      <div class="dh-wiz-row">
+        <div>
+          <label style="font-size:.76rem;color:#cbd5e1">Unit തരം</label>
+          <select id="dhWizUnitSelect" style="padding:8px 10px;font-size:.9rem" onchange="dhWizUpdateUnitState()">
+            <option value="Piece">Piece (എണ്ണം)</option>
+            <option value="Box">Box (ബോക്സ്)</option>
+            <option value="Pack">Pack (പാക്കറ്റ്)</option>
+            <option value="Kg">Kg (കിലോഗ്രാം)</option>
+            <option value="Gram">Gram (ഗ്രാം)</option>
+            <option value="Litre">Litre (ലിറ്റർ)</option>
+            <option value="Meter">Meter (മീറ്റർ)</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:.76rem;color:#cbd5e1">1 Unit-ൽ എത്ര?</label>
+          <input type="number" id="dhWizQtyPerUnit" value="1" min="0.01" step="0.01" style="padding:8px 10px;font-size:.9rem" oninput="dhWizUpdateUnitState()" />
+        </div>
+      </div>
+    </div>
+
+    <div class="dh-wiz-row">
+      <div class="dh-wiz-field"><label id="dhWizRateLabel">Rate (കിട്ടുന്ന വില)</label><input type="number" id="dhWizRate" step="any" min="0" oninput="dhWizCalcLine()" /></div>
+      <div class="dh-wiz-field"><label>Our Selling Rate (മാനുവൽ)</label><input type="number" id="dhWizSell" step="any" min="0" placeholder="Manual" /></div>
+    </div>
+
+    <div class="dh-wiz-field">
+      <label>Total Amount (ആകെ തുക) <small id="dhWizUnitCostHint" style="color:#34d399;font-weight:700"></small></label>
+      <input type="number" id="dhWizTotal" step="any" readonly style="color:#fde68a;font-size:1.35rem;text-align:right" />
+    </div>
+
+    <div class="dh-wiz-row-3" style="margin-top:14px">
+      <button type="button" class="dh-wiz-btn-3d dh-wiz-prev" id="dhWizPrevBtn" onclick="dhWizPrev()">⬅ Prev</button>
+      <button type="button" class="dh-wiz-btn-3d dh-wiz-plus" onclick="dhWizAddNewItem()">➕ Add</button>
+      <button type="button" class="dh-wiz-btn-3d dh-wiz-next" id="dhWizNextBtn" onclick="dhWizNext()">Next ➡</button>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
+      <button type="button" onclick="dhWizDeleteCurrent()" style="background:none;border:none;color:#f87171;font-size:.86rem;font-weight:700;cursor:pointer">🗑️ Delete Item</button>
+      <button type="button" onclick="dhWizClose()" style="background:none;border:none;color:#94a3b8;font-size:.88rem;cursor:pointer">Close Window</button>
+    </div>
+  </div>
+</div>
+
+<div class="dh-wiz-backdrop" id="dhSumWizModal">
+  <div class="dh-wiz-box">
+    <div class="dh-wiz-head">
+      <div class="dh-wiz-title">🧾 Final Bill Summary &amp; GST</div>
+      <span class="dh-wiz-badge" id="dhSumItemsBadge">0 items</span>
+    </div>
+    <div class="dh-wiz-sum-row"><span>Items Subtotal</span><strong id="dhSumSub">₹0.00</strong></div>
+    <div class="dh-wiz-gst-box">
+      <div>
+        <div style="font-weight:800;font-size:1rem">18% GST Add / Remove</div>
+        <div style="font-size:.78rem;color:#94a3b8">ഓൺ/ഓഫ് ചെയ്ത് ആകെ തുക പരിശോധിക്കുക</div>
+      </div>
+      <label class="switch"><input type="checkbox" id="dhSumGstSwitch" onchange="dhWizUpdateSummary()" /><span class="slider"></span></label>
+    </div>
+    <div class="dh-wiz-sum-row"><span>18% GST Amount</span><strong id="dhSumGst">₹0.00</strong></div>
+    <div class="dh-wiz-field" style="margin-top:12px"><label>Discount (ഡിസ്കൗണ്ട് ഉണ്ടെങ്കിൽ ₹)</label><input type="number" id="dhSumDiscount" value="0" step="any" min="0" oninput="dhWizUpdateSummary()" /></div>
+    <div class="dh-wiz-sum-row dh-wiz-grand"><span>Grand Total</span><span id="dhSumGrand">₹0.00</span></div>
+    <div class="dh-wiz-row" style="margin-top:16px">
+      <button type="button" class="dh-wiz-btn-3d dh-wiz-prev" onclick="dhWizBackToLast()">⬅ Back / + Add</button>
+      <button type="button" class="dh-wiz-btn-3d dh-wiz-ok" onclick="dhWizConfirmSubmit()">✅ OK / Save to Bill</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let _dhWizIdx = 0;
+
+function dhWizToggleUnitPanel() {
+  document.getElementById("dhWizUnitPanel").classList.toggle("open");
+}
+
+function dhWizSetBuyMode(mode) {
+  if (!ocrParsedItems[_dhWizIdx]) return;
+  ocrParsedItems[_dhWizIdx].buyPriceMode = (mode === "TOTAL") ? "TOTAL" : "UNIT";
+  document.getElementById("dhWizModeUnitBtn").classList.toggle("active", ocrParsedItems[_dhWizIdx].buyPriceMode === "UNIT");
+  document.getElementById("dhWizModeTotalBtn").classList.toggle("active", ocrParsedItems[_dhWizIdx].buyPriceMode === "TOTAL");
+  document.getElementById("dhWizRateLabel").textContent = (mode === "TOTAL") ? "Total Box/Pack Rate (മൊത്തം വില)" : "Rate (കിട്ടുന്ന വില)";
+  dhWizCalcLine();
+}
+
+function dhWizUpdateUnitState() {
+  if (!ocrParsedItems[_dhWizIdx]) return;
+  const u = document.getElementById("dhWizUnitSelect").value || "Piece";
+  const qpu = parseFloat(document.getElementById("dhWizQtyPerUnit").value) || 1;
+  ocrParsedItems[_dhWizIdx].unit = u;
+  ocrParsedItems[_dhWizIdx].qtyPerUnit = qpu;
+  document.getElementById("dhWizUnitBadge").textContent = "[" + u + (qpu > 1 ? " ×" + qpu : "") + "]";
+  dhWizCalcLine();
+}
+
+function dhWizRenderTabs() {
+  const bar = document.getElementById("dhWizTabsBar");
+  if (!bar) return;
+  const tabsHtml = ocrParsedItems.map((it, i) => {
+    const label = (it.name && it.name.trim()) ? it.name.trim().slice(0, 12) : ("Item " + (i + 1));
+    return '<button type="button" class="dh-wiz-tab ' + (i === _dhWizIdx ? 'active' : '') + '" onclick="dhWizSaveCurrent();dhWizOpen(' + i + ');">' + (i + 1) + '. ' + label + '</button>';
+  }).join("");
+  bar.innerHTML = tabsHtml + '<button type="button" class="dh-wiz-tab-add" onclick="dhWizAddNewItem()">➕ New</button>';
+}
+
+function dhWizOpen(idx) {
+  if (typeof ocrParsedItems === "undefined" || !ocrParsedItems.length) {
+    if (typeof currentBillItems !== "undefined" && currentBillItems.length) {
+      ocrParsedItems = currentBillItems.map(it => ({
+        barcode: it.barcode || "", name: it.name || "", qty: Number(it.qty) || 1,
+        mrp: Number(it.mrp) || 0, buy: Number(it.buy) || 0, sell: Number(it.sell) || 0,
+        unit: it.unit || "Piece", qtyPerUnit: Number(it.qtyPerUnit) || 1,
+        buyPriceMode: it.buyPriceMode || "UNIT",
+        gstRate: Number(it.gstRate) || 0, photoUrl: it.photoUrl || "",
+        total: Number(it.total) || ((Number(it.qty)||1) * (Number(it.buy)||0))
+      }));
+    } else {
+      ocrParsedItems = [{ barcode:"", name:"", qty:1, mrp:0, buy:0, sell:0, unit:"Piece", qtyPerUnit:1, buyPriceMode:"UNIT", gstRate:0, photoUrl:"", total:0 }];
+    }
+  }
+  _dhWizIdx = Math.max(0, Math.min(idx || 0, ocrParsedItems.length - 1));
+  const it = ocrParsedItems[_dhWizIdx];
+  it.unit = it.unit || "Piece";
+  it.qtyPerUnit = Number(it.qtyPerUnit) || 1;
+  it.buyPriceMode = it.buyPriceMode || "UNIT";
+
+  document.getElementById("dhWizBadge").textContent = (_dhWizIdx + 1) + " / " + ocrParsedItems.length;
+  document.getElementById("dhWizName").value = it.name || "";
+  document.getElementById("dhWizBarcode").value = it.barcode || "";
+  document.getElementById("dhWizQty").value = it.qty ?? 1;
+  document.getElementById("dhWizMrp").value = it.mrp ?? 0;
+  document.getElementById("dhWizRate").value = it.buy ?? 0;
+  document.getElementById("dhWizSell").value = it.sell || "";
+  document.getElementById("dhWizUnitSelect").value = it.unit;
+  document.getElementById("dhWizQtyPerUnit").value = it.qtyPerUnit;
+  document.getElementById("dhWizUnitBadge").textContent = "[" + it.unit + (it.qtyPerUnit > 1 ? " ×" + it.qtyPerUnit : "") + "]";
+  document.getElementById("dhWizModeUnitBtn").classList.toggle("active", it.buyPriceMode === "UNIT");
+  document.getElementById("dhWizModeTotalBtn").classList.toggle("active", it.buyPriceMode === "TOTAL");
+  document.getElementById("dhWizRateLabel").textContent = (it.buyPriceMode === "TOTAL") ? "Total Box/Pack Rate (മൊത്തം വില)" : "Rate (കിട്ടുന്ന വില)";
+  document.getElementById("dhWizUnitPanel").classList.remove("open");
+
+  const pBtn = document.getElementById("dhWizPhotoBtn");
+  const pSt = document.getElementById("dhWizPhotoStatus");
+  if (it.photoUrl) { pBtn.classList.add("has-photo"); pSt.textContent = "✅ ഫോട്ടോ ചേർത്തിട്ടുണ്ട്"; }
+  else { pBtn.classList.remove("has-photo"); pSt.textContent = ""; }
+  document.getElementById("dhWizPrevBtn").disabled = (_dhWizIdx === 0);
+  document.getElementById("dhWizNextBtn").textContent = (_dhWizIdx === ocrParsedItems.length - 1) ? "Summary ➡" : "Next ➡";
+  dhWizCalcLine();
+  dhWizRenderTabs();
+  document.getElementById("dhSumWizModal").classList.remove("open");
+  document.getElementById("dhItemWizModal").classList.add("open");
+}
+
+function dhWizAddNewItem() {
+  dhWizSaveCurrent();
+  ocrParsedItems.push({ barcode:"", name:"", qty:1, mrp:0, buy:0, sell:0, unit:"Piece", qtyPerUnit:1, buyPriceMode:"UNIT", gstRate:0, photoUrl:"", total:0 });
+  dhWizOpen(ocrParsedItems.length - 1);
+}
+
+function dhWizDeleteCurrent() {
+  if (ocrParsedItems.length <= 1) {
+    ocrParsedItems[0] = { barcode:"", name:"", qty:1, mrp:0, buy:0, sell:0, unit:"Piece", qtyPerUnit:1, buyPriceMode:"UNIT", gstRate:0, photoUrl:"", total:0 };
+    dhWizOpen(0); return;
+  }
+  ocrParsedItems.splice(_dhWizIdx, 1);
+  dhWizOpen(Math.max(0, _dhWizIdx - 1));
+}
+
+function dhWizSaveCurrent() {
+  if (!ocrParsedItems[_dhWizIdx]) return;
+  const qty = parseFloat(document.getElementById("dhWizQty").value) || 0;
+  const rawRate = parseFloat(document.getElementById("dhWizRate").value) || 0;
+  const mode = ocrParsedItems[_dhWizIdx].buyPriceMode || "UNIT";
+  const lineTotal = (mode === "TOTAL") ? rawRate : +(qty * rawRate).toFixed(2);
+  ocrParsedItems[_dhWizIdx].name = document.getElementById("dhWizName").value.trim();
+  ocrParsedItems[_dhWizIdx].barcode = document.getElementById("dhWizBarcode").value.trim();
+  ocrParsedItems[_dhWizIdx].qty = qty;
+  ocrParsedItems[_dhWizIdx].mrp = parseFloat(document.getElementById("dhWizMrp").value) || 0;
+  ocrParsedItems[_dhWizIdx].buy = rawRate;
+  ocrParsedItems[_dhWizIdx].sell = parseFloat(document.getElementById("dhWizSell").value) || 0;
+  ocrParsedItems[_dhWizIdx].total = lineTotal;
+}
+
+function dhWizCalcLine() {
+  const qty = parseFloat(document.getElementById("dhWizQty").value) || 0;
+  const rawRate = parseFloat(document.getElementById("dhWizRate").value) || 0;
+  const it = ocrParsedItems[_dhWizIdx] || {};
+  const mode = it.buyPriceMode || "UNIT";
+  const hint = document.getElementById("dhWizUnitCostHint");
+  if (mode === "TOTAL") {
+    document.getElementById("dhWizTotal").value = rawRate.toFixed(2);
+    if (hint) hint.textContent = qty > 0 ? "(1 Unit = ₹" + (rawRate / qty).toFixed(2) + ")" : "";
+  } else {
+    document.getElementById("dhWizTotal").value = (qty * rawRate).toFixed(2);
+    if (hint) hint.textContent = "";
+  }
+}
+
+function dhWizScanBarcode() {
+  // Use the app's native camera scanner with beep sound & auto-close
+  if (typeof openCameraScanner === "function") {
+    openCameraScanner("dhWizBarcode");
+    // Ensure modal stays above wizard
+    const camMod = document.getElementById("cameraScannerModal");
+    if (camMod) camMod.style.zIndex = "4500";
+  } else {
+    const code = prompt("Enter / scan barcode:", document.getElementById("dhWizBarcode").value);
+    if (code !== null) {
+      document.getElementById("dhWizBarcode").value = code.trim();
+      dhWizAutoFillByBarcode(code.trim());
+    }
+  }
+}
+
+function dhWizAutoFillByBarcode(code) {
+  const c = (code || "").trim().toLowerCase();
+  if (!c || typeof stocks === "undefined") return;
+  const found = stocks.find(s => (s.barcode && String(s.barcode).toLowerCase() === c) || (s.name && s.name.toLowerCase() === c));
+  if (found) {
+    if (!document.getElementById("dhWizName").value.trim()) document.getElementById("dhWizName").value = found.name || "";
+    if (!parseFloat(document.getElementById("dhWizMrp").value)) document.getElementById("dhWizMrp").value = found.mrp || 0;
+    if (!parseFloat(document.getElementById("dhWizRate").value)) document.getElementById("dhWizRate").value = found.buy || 0;
+    if (!parseFloat(document.getElementById("dhWizSell").value)) document.getElementById("dhWizSell").value = found.sell || "";
+    dhWizCalcLine();
+    if (typeof playBarcodeBeep === "function") playBarcodeBeep();
+  }
+}
+
+function dhWizPrev() { dhWizSaveCurrent(); if (_dhWizIdx > 0) dhWizOpen(_dhWizIdx - 1); }
+function dhWizNext() { dhWizSaveCurrent(); if (_dhWizIdx < ocrParsedItems.length - 1) dhWizOpen(_dhWizIdx + 1); else dhWizOpenSummary(); }
+function dhWizOpenSummary() {
+  dhWizSaveCurrent();
+  document.getElementById("dhItemWizModal").classList.remove("open");
+  document.getElementById("dhSumWizModal").classList.add("open");
+  dhWizUpdateSummary();
+}
+function dhWizBackToLast() { dhWizOpen(Math.max(0, ocrParsedItems.length - 1)); }
+function dhWizUpdateSummary() {
+  const validItems = ocrParsedItems.filter(x => (x.name && x.name.trim()) || (Number(x.total) || 0) > 0);
+  document.getElementById("dhSumItemsBadge").textContent = validItems.length + " items";
+  const sub = ocrParsedItems.reduce((s, x) => s + (Number(x.total) || 0), 0);
+  const gstOn = !!document.getElementById("dhSumGstSwitch").checked;
+  const gstAmt = gstOn ? +(sub * 0.18).toFixed(2) : 0;
+  const disc = parseFloat(document.getElementById("dhSumDiscount").value) || 0;
+  const grand = Math.max(0, sub + gstAmt - disc);
+  document.getElementById("dhSumSub").textContent = "₹" + sub.toFixed(2);
+  document.getElementById("dhSumGst").textContent = "₹" + gstAmt.toFixed(2);
+  document.getElementById("dhSumGrand").textContent = "₹" + grand.toFixed(2);
+}
+function dhWizConfirmSubmit() {
+  const gstOn = !!document.getElementById("dhSumGstSwitch").checked;
+  const disc = parseFloat(document.getElementById("dhSumDiscount").value) || 0;
+  let added = 0;
+  currentBillItems = [];
+  ocrParsedItems.forEach(it => {
+    const nm = (it.name || "").trim();
+    if (!nm || (Number(it.qty) || 0) <= 0) return;
+    const base = Number(it.total) || ((Number(it.qty) || 0) * (Number(it.buy) || 0));
+    const unitBuy = (it.buyPriceMode === "TOTAL" && Number(it.qty) > 0) ? +(Number(it.buy) / Number(it.qty)).toFixed(2) : Number(it.buy);
+    const lineGst = gstOn ? +(base * 0.18).toFixed(2) : 0;
+    currentBillItems.push({
+      name: nm, barcode: (it.barcode || "").trim(), qty: Number(it.qty) || 1,
+      mrp: Number(it.mrp) || 0, buy: unitBuy, sell: Number(it.sell || it.mrp || unitBuy) || 0,
+      unit: it.unit || "Piece", qtyPerUnit: Number(it.qtyPerUnit) || 1,
+      buyPriceMode: it.buyPriceMode || "UNIT", gstEnabled: gstOn, gstRate: gstOn ? 18 : 0,
+      photoUrl: it.photoUrl || "", total: +(base + lineGst).toFixed(2)
+    });
+    added++;
+  });
+  if (typeof renderCurrentBillItems === "function") renderCurrentBillItems();
+  if (typeof autoSaveStockDraft === "function") autoSaveStockDraft();
+  dhWizClose();
+  if (typeof closeModal === "function") closeModal("supplierInvoiceModal");
+  alert("✅ " + added + " ഇനങ്ങൾ ബില്ലിലേക്ക് ചേർത്തു!" + (disc > 0 ? " (Discount: ₹" + disc.toFixed(2) + ")" : ""));
+}
+function dhWizClose() {
+  document.getElementById("dhItemWizModal").classList.remove("open");
+  document.getElementById("dhSumWizModal").classList.remove("open");
+}
+function dhWizOnPhoto(inputEl) {
+  const file = inputEl && inputEl.files && inputEl.files[0];
+  if (!file) return;
+  const pBtn = document.getElementById("dhWizPhotoBtn");
+  const pSt = document.getElementById("dhWizPhotoStatus");
+  pSt.textContent = "⏳ ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുന്നു...";
+  if (typeof compressImageFile === "function") {
+    compressImageFile(file, 720, 0.78, async (dataUrl) => {
+      let finalUrl = dataUrl;
+      if (typeof uploadStockPhotoToDrive === "function") {
+        const nm = document.getElementById("dhWizName").value.trim() || file.name;
+        finalUrl = await uploadStockPhotoToDrive(nm, dataUrl);
+      }
+      if (ocrParsedItems[_dhWizIdx]) ocrParsedItems[_dhWizIdx].photoUrl = finalUrl;
+      pBtn.classList.add("has-photo");
+      pSt.textContent = "✅ ഫോട്ടോ സേവ് ആയി";
+    });
+  }
+}
+
+// Hook barcode scan completion for dhWizBarcode as well
+const _dhPrevOpenCam = window.openCameraScanner;
+if (typeof _dhPrevOpenCam === "function") {
+  window.openCameraScanner = async function(targetId) {
+    const camMod = document.getElementById("cameraScannerModal");
+    if (camMod && targetId === "dhWizBarcode") camMod.style.zIndex = "4500";
+    await _dhPrevOpenCam(targetId);
+  };
+}
+document.getElementById("dhWizBarcode")?.addEventListener("input", function() {
+  dhWizAutoFillByBarcode(this.value);
+});
+
+window.openOcrBatchModal = function() { dhWizOpen(0); };
 </script>
 
 </body>
