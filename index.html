@@ -750,8 +750,10 @@
     <div class="glass">
       <div class="panel-title">
         <span>📑 Account History</span>
-        <div style="display:flex; gap:8px;">
-          <input type="text" id="accSearch" placeholder="🔍 Filter..." oninput="renderAccounts()" style="max-width: 170px; padding: 8px 12px; font-size: 0.9rem;" />
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <input type="date" id="accDateFilter" onchange="renderAccounts()" title="ഒരു ദിവസത്തെ കണക്ക് മാത്രം കാണാൻ തീയതി തിരഞ്ഞെടുക്കുക" style="width:auto; padding:7px 10px; font-size:0.86rem;" />
+          <button type="button" class="btn-secondary" onclick="document.getElementById('accDateFilter').value=''; renderAccounts();" style="padding:7px 10px; font-size:0.84rem;">All Dates</button>
+          <input type="text" id="accSearch" placeholder="🔍 Filter..." oninput="renderAccounts()" style="max-width: 150px; padding: 8px 12px; font-size: 0.9rem;" />
           <button class="btn-secondary" onclick="exportPDF()">📄 PDF</button>
         </div>
       </div>
@@ -1649,9 +1651,50 @@
 
   function formatINR(num) { return "₹" + Number(num || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 }); }
   
+  function getISTNowParts() {
+    const fmt = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Kolkata",
+      day: "2-digit", month: "2-digit", year: "numeric",
+      hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
+    });
+    const parts = {};
+    fmt.formatToParts(new Date()).forEach(p => { parts[p.type] = p.value; });
+    return parts;
+  }
+
+  function normalizeDateKey(val) {
+    if (!val) return getTodayKey();
+    const s = String(val).trim();
+    if (/^\d{2}\/\d{2}\/\d{4}$/.test(s)) return s;
+    if (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(s)) {
+      const [d, m, y] = s.split("/");
+      return `${d.padStart(2,"0")}/${m.padStart(2,"0")}/${y}`;
+    }
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) {
+      const [y, m, d] = s.split("-");
+      return `${d}/${m}/${y}`;
+    }
+    // ISO timestamp (e.g. from Google Sheets UTC serialization) -> convert to Asia/Kolkata
+    const dt = new Date(s);
+    if (!isNaN(dt.getTime())) {
+      const fmt = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Kolkata",
+        day: "2-digit", month: "2-digit", year: "numeric"
+      });
+      const parts = {};
+      fmt.formatToParts(dt).forEach(p => { parts[p.type] = p.value; });
+      return `${parts.day}/${parts.month}/${parts.year}`;
+    }
+    return s;
+  }
+
   function ddmmyyyyToIso(str) {
-    const p = String(str || "").split("/");
-    if (p.length !== 3) return new Date().toISOString().slice(0, 10);
+    const key = normalizeDateKey(str);
+    const p = key.split("/");
+    if (p.length !== 3) {
+      const ist = getISTNowParts();
+      return `${ist.year}-${ist.month}-${ist.day}`;
+    }
     return `${p[2]}-${p[1].padStart(2,"0")}-${p[0].padStart(2,"0")}`;
   }
   function isoToDdmmyyyy(str) {
@@ -1661,8 +1704,8 @@
   }
 
   function getTodayKey() {
-    const n = new Date();
-    return `${String(n.getDate()).padStart(2, "0")}/${String(n.getMonth() + 1).padStart(2, "0")}/${n.getFullYear()}`;
+    const ist = getISTNowParts();
+    return `${ist.day}/${ist.month}/${ist.year}`;
   }
 
   function getNextBillNo() {
@@ -2434,6 +2477,7 @@
     const map = new Map();
     const put = (item) => {
       if (!item || typeof item !== "object") return;
+      if (item.date) item = { ...item, date: normalizeDateKey(item.date) };
       const key = (item.id !== undefined && item.id !== null && item.id !== "")
         ? String(item.id)
         : (item.name ? String(item.name).toLowerCase() : JSON.stringify(item));
@@ -3168,6 +3212,7 @@
     let walletBal = 0, bankBal = 0;
 
     accounts.forEach(a => {
+      a.date = normalizeDateKey(a.date);
       const m = String(a.mode || "Cash");
       const isQRorBank = m.startsWith("QR") || m === "Bank" || m.toLowerCase().includes("bank transfer");
       const splitObj = parseSplitAmounts(m, Number(a.amount) || 0);
@@ -3233,7 +3278,13 @@
     document.getElementById("totalProfit").textContent = formatINR(totProf);
 
     const q = (document.getElementById("accSearch")?.value || "").toLowerCase();
-    const list = accounts.filter(a => a.cat.toLowerCase().includes(q) || (a.note && a.note.toLowerCase().includes(q)) || a.date.includes(q));
+    const dateFilterIso = (document.getElementById("accDateFilter")?.value || "").trim();
+    const dateFilterKey = dateFilterIso ? isoToDdmmyyyy(dateFilterIso) : "";
+    const list = accounts.filter(a => {
+      const dMatch = !dateFilterKey || a.date === dateFilterKey;
+      const qMatch = !q || a.cat.toLowerCase().includes(q) || (a.note && a.note.toLowerCase().includes(q)) || a.date.includes(q);
+      return dMatch && qMatch;
+    });
     document.getElementById("accTableBody").innerHTML = list.map(a => {
       let badgeCls = "badge-out";
       let prefix = "-";

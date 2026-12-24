@@ -61,7 +61,10 @@ function readSheetAsJson(ss, sheetName) {
     let hasVal = false;
     for (let j = 0; j < headers.length; j++) {
       const k = headers[j];
-      const v = data[i][j];
+      let v = data[i][j];
+      if (v instanceof Date) {
+        v = Utilities.formatDate(v, "Asia/Kolkata", "dd/MM/yyyy");
+      }
       if (v !== "" && v !== null && v !== undefined) hasVal = true;
       obj[k] = v;
     }
