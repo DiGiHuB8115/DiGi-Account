@@ -1,6 +1,7 @@
 // =========================================================
 // DiGi HuB - Accounts, Stock, Partners & Contacts (Code.gs)
-// Google Drive Auto Photo Upload + Full Multi-Device Sync
+// SAFE TWO-WAY MERGE SYNC (Never overwrites other devices' data)
+// Google Drive Auto Photo Upload + Multi-Device Sync
 // =========================================================
 
 const ADMIN_PASSWORD = "Aby@1225";
@@ -81,6 +82,41 @@ function writeJsonToSheet(ss, sheetName, headers, arr) {
     return val === undefined || val === null ? "" : val;
   }));
   sh.getRange(2, 1, rows.length, headers.length).setValues(rows);
+}
+
+// Safe merge: keeps existing sheet rows + adds/updates incoming rows by id (never wipes)
+function mergeArraysById(existingArr, incomingArr) {
+  const map = {};
+  const order = [];
+  const put = (item) => {
+    if (!item || typeof item !== "object") return;
+    const key = (item.id !== undefined && item.id !== null && item.id !== "")
+      ? String(item.id)
+      : (item.name ? String(item.name).toLowerCase() : JSON.stringify(item));
+    if (!map.hasOwnProperty(key)) {
+      order.push(key);
+      map[key] = item;
+    } else {
+      map[key] = Object.assign({}, map[key], item);
+    }
+  };
+  if (Array.isArray(existingArr)) existingArr.forEach(put);
+  if (Array.isArray(incomingArr)) incomingArr.forEach(put);
+  return order.map(k => map[k]);
+}
+
+function mergeCardsByName(existingArr, incomingArr) {
+  const map = {};
+  const order = [];
+  const put = (c) => {
+    if (!c || !c.name) return;
+    const k = String(c.name).trim().toLowerCase();
+    if (!map.hasOwnProperty(k)) order.push(k);
+    map[k] = c;
+  };
+  if (Array.isArray(existingArr)) existingArr.forEach(put);
+  if (Array.isArray(incomingArr)) incomingArr.forEach(put);
+  return order.map(k => map[k]);
 }
 
 function saveConfigValue(ss, key, value) {
@@ -181,68 +217,92 @@ function doPost(e) {
       return jsonResp({ status: "success", photoUrl: url });
     }
 
+    // Two-way SAFE MERGE for every sheet (deletions only happen inside Google Sheet)
+    const mergedAccounts = mergeArraysById(readSheetAsJson(ss, "Accounts"), body.accounts);
     if (Array.isArray(body.accounts)) {
       writeJsonToSheet(ss, "Accounts",
         ["id", "date", "type", "cat", "note", "mode", "amount", "profit"],
-        body.accounts
+        mergedAccounts
       );
     }
 
+    let mergedStocks = readSheetAsJson(ss, "Stocks");
     if (Array.isArray(body.stocks)) {
-      const cleanStocks = body.stocks.map(s => ({
+      const cleanIncomingStocks = body.stocks.map(s => ({
         ...s,
         photoUrl: (s.photoUrl && String(s.photoUrl).startsWith("data:image"))
           ? saveBase64ImageToDrive(s.name || "Stock", s.photoUrl)
           : (s.photoUrl || "")
       }));
+      mergedStocks = mergeArraysById(mergedStocks, cleanIncomingStocks);
       writeJsonToSheet(ss, "Stocks",
         ["id", "name", "barcode", "qty", "unit", "qtyPerUnit", "buyPriceMode", "mrp", "buy", "sell", "photoUrl", "gstEnabled", "gstRate", "partyName", "partyPhone", "invoiceNo", "stockDate"],
-        cleanStocks
+        mergedStocks
       );
     }
 
+    let mergedContacts = readSheetAsJson(ss, "Contacts");
     if (Array.isArray(body.contacts)) {
-      const cleanContacts = body.contacts.map(c => ({
+      const cleanIncomingContacts = body.contacts.map(c => ({
         ...c,
         photoUrl: (c.photoUrl && String(c.photoUrl).startsWith("data:image"))
           ? saveBase64ImageToDrive("Contact_" + (c.name || "Party"), c.photoUrl)
           : (c.photoUrl || "")
       }));
+      mergedContacts = mergeArraysById(mergedContacts, cleanIncomingContacts);
       writeJsonToSheet(ss, "Contacts",
         ["id", "type", "name", "phone", "email", "gstin", "address", "photoUrl"],
-        cleanContacts
+        mergedContacts
       );
     }
 
+    const mergedUsers = mergeArraysById(readSheetAsJson(ss, "Users"), body.users);
     if (Array.isArray(body.users)) {
-      writeJsonToSheet(ss, "Users", ["id", "name", "role"], body.users);
+      writeJsonToSheet(ss, "Users", ["id", "name", "role"], mergedUsers);
     }
 
+    const mergedPartners = mergeArraysById(readSheetAsJson(ss, "Partners"), body.partners);
     if (Array.isArray(body.partners)) {
-      writeJsonToSheet(ss, "Partners", ["id", "name"], body.partners);
+      writeJsonToSheet(ss, "Partners", ["id", "name"], mergedPartners);
     }
 
+    const mergedPartnerTxns = mergeArraysById(readSheetAsJson(ss, "PartnerTxns"), body.partnerTxns);
     if (Array.isArray(body.partnerTxns)) {
       writeJsonToSheet(ss, "PartnerTxns",
         ["id", "date", "partnerId", "type", "custName", "custPhone", "workName", "desc", "amt", "charge", "partnerTotal", "profit", "mode", "status"],
-        body.partnerTxns
+        mergedPartnerTxns
       );
     }
 
-    if (Array.isArray(body.serviceCards)) {
-      saveConfigValue(ss, "serviceCards", JSON.stringify(body.serviceCards));
-    }
-    if (Array.isArray(body.expenseCards)) {
-      saveConfigValue(ss, "expenseCards", JSON.stringify(body.expenseCards));
-    }
-    if (body.partnerServices && typeof body.partnerServices === "object") {
-      saveConfigValue(ss, "partnerServices", JSON.stringify(body.partnerServices));
-    }
-    if (typeof body.customLogoData === "string" && body.customLogoData) {
-      saveConfigValue(ss, "customLogoData", body.customLogoData);
-    }
+    const cfg = readConfigMap(ss);
+    let existingSvc = [], existingExp = [], existingPS = {};
+    try { existingSvc = JSON.parse(cfg.serviceCards || "[]"); } catch (_) {}
+    try { existingExp = JSON.parse(cfg.expenseCards || "[]"); } catch (_) {}
+    try { existingPS = JSON.parse(cfg.partnerServices || "{}"); } catch (_) {}
 
-    return jsonResp({ status: "success", message: "Synced to Google Sheet & Drive" });
+    const mergedSvc = Array.isArray(body.serviceCards) ? mergeCardsByName(existingSvc, body.serviceCards) : existingSvc;
+    const mergedExp = Array.isArray(body.expenseCards) ? mergeCardsByName(existingExp, body.expenseCards) : existingExp;
+    const mergedPS = (body.partnerServices && typeof body.partnerServices === "object")
+      ? Object.assign({}, existingPS, body.partnerServices)
+      : existingPS;
+
+    if (Array.isArray(body.serviceCards)) saveConfigValue(ss, "serviceCards", JSON.stringify(mergedSvc));
+    if (Array.isArray(body.expenseCards)) saveConfigValue(ss, "expenseCards", JSON.stringify(mergedExp));
+    if (body.partnerServices && typeof body.partnerServices === "object") saveConfigValue(ss, "partnerServices", JSON.stringify(mergedPS));
+    if (typeof body.customLogoData === "string" && body.customLogoData) saveConfigValue(ss, "customLogoData", body.customLogoData);
+
+    return jsonResp({
+      status: "success",
+      message: "Merged & Synced",
+      accounts: mergedAccounts,
+      stocks: mergedStocks,
+      users: mergedUsers,
+      contacts: mergedContacts,
+      partners: mergedPartners,
+      partnerTxns: mergedPartnerTxns,
+      serviceCards: mergedSvc,
+      expenseCards: mergedExp
+    });
   } catch (err) {
     return jsonResp({ status: "error", message: err.toString() });
   }

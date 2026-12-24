@@ -487,7 +487,7 @@
       <button class="user-pill" id="activeUserBtn" onclick="openUserSelectModal()" title="യൂസർ മാറ്റാൻ ക്ലിക്ക് ചെയ്യുക">
         👤 <span id="activeUserDisplay">Select User</span>
       </button>
-      <button class="earth-orb-btn offline" id="syncBtn" onclick="openSyncModal()" title="Cloud Sync Status"></button>
+      <button class="earth-orb-btn offline" id="syncBtn" onclick="instantSyncFromGlobe()" title="ക്ലിക്ക് ചെയ്താൽ ഉടൻ സിങ്ക് ആകും (Two-Way Auto Merge)"></button>
       <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()" title="Day / Night Theme">☀️</button>
     </div>
   </header>
@@ -850,9 +850,11 @@
 
   <!-- Bottom Quick Bar for Apps Script URL & Logo Upload -->
   <footer class="bottom-settings-bar">
-    <span>⚡ <strong>DiGi HuB Sync</strong> • ഓരോ 30 സെക്കൻഡിലും ഓട്ടോ-സിങ്ക് & തൽക്ഷണ സേവ്</span>
+    <span>⚡ <strong>DiGi HuB Sync</strong> • ഓരോ 30 സെക്കൻഡിലും ഓട്ടോ-സിങ്ക് (Two-Way Merge — ഡാറ്റ ഡിലീറ്റ് ആകില്ല)</span>
     <div class="bottom-btn-group">
-      <button type="button" class="btn-secondary" onclick="openSyncModal()">🔗 Apps Script URL & Sync</button>
+      <button type="button" class="btn-secondary" onclick="downloadBackup()">⬇️ Backup</button>
+      <button type="button" class="btn-secondary" onclick="document.getElementById('restoreFile').click()">⬆️ Restore</button>
+      <button type="button" class="btn-secondary" onclick="openSyncModal()">🔗 Apps Script URL</button>
       <button type="button" class="btn-secondary" onclick="openLogoUploadModal()">🖼️ Upload Logo</button>
     </div>
   </footer>
@@ -2427,6 +2429,105 @@
     }
   };
 
+  // --- TWO-WAY SAFE MERGE HELPERS (Never deletes other devices' data) ---
+  function mergeById(localArr, serverArr) {
+    const map = new Map();
+    const put = (item) => {
+      if (!item || typeof item !== "object") return;
+      const key = (item.id !== undefined && item.id !== null && item.id !== "")
+        ? String(item.id)
+        : (item.name ? String(item.name).toLowerCase() : JSON.stringify(item));
+      if (!map.has(key)) map.set(key, item);
+      else map.set(key, { ...map.get(key), ...item });
+    };
+    if (Array.isArray(serverArr)) serverArr.forEach(put);
+    if (Array.isArray(localArr)) localArr.forEach(put);
+    return Array.from(map.values());
+  }
+
+  function mergeCardsByName(localArr, serverArr) {
+    const map = new Map();
+    const put = (c) => {
+      if (!c || !c.name) return;
+      const k = String(c.name).trim().toLowerCase();
+      map.set(k, c);
+    };
+    if (Array.isArray(serverArr)) serverArr.forEach(put);
+    if (Array.isArray(localArr)) localArr.forEach(put);
+    return Array.from(map.values());
+  }
+
+  async function instantSyncFromGlobe() {
+    if (!GOOGLE_SHEET_URL) {
+      openSyncModal();
+      return;
+    }
+    if (isSyncingNow) return;
+    isSyncingNow = true;
+    setSyncStatus("syncing", "⏳ Syncing both ways...");
+    try {
+      // Step 1: First pull latest from Google Sheet so nothing from other devices is lost
+      const sep = GOOGLE_SHEET_URL.includes("?") ? "&" : "?";
+      const getRes = await fetch(`${GOOGLE_SHEET_URL}${sep}t=${Date.now()}`, { redirect: "follow" });
+      const getData = await getRes.json();
+      if (getData && (getData.status === "ok" || Array.isArray(getData.accounts))) {
+        accounts = mergeById(accounts, getData.accounts);
+        stocks = mergeById(stocks, getData.stocks);
+        users = mergeById(users, getData.users);
+        contacts = mergeById(contacts, getData.contacts);
+        partners = mergeById(partners, getData.partners);
+        partnerTxns = mergeById(partnerTxns, getData.partnerTxns);
+        if (Array.isArray(getData.serviceCards) && getData.serviceCards.length) {
+          serviceCards = mergeCardsByName(serviceCards, getData.serviceCards);
+        }
+        if (Array.isArray(getData.expenseCards) && getData.expenseCards.length) {
+          expenseCards = mergeCardsByName(expenseCards, getData.expenseCards);
+        }
+        if (getData.partnerServices && typeof getData.partnerServices === "object") {
+          partnerServices = { ...getData.partnerServices, ...partnerServices };
+        }
+        if (typeof getData.customLogoData === "string" && getData.customLogoData && !customLogoData) {
+          customLogoData = getData.customLogoData;
+          localStorage.setItem("digi_custom_logo_v1", customLogoData);
+          applyLogoUI();
+        }
+      }
+
+      // Step 2: Push merged dataset to Google Sheet (server also merges by ID so nothing is deleted)
+      const payload = {
+        action: "mergeSync",
+        accounts, stocks, users, serviceCards, expenseCards,
+        partners, partnerTxns, partnerServices, contacts, customLogoData
+      };
+      const postRes = await fetch(GOOGLE_SHEET_URL, {
+        method: "POST",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      const postData = await postRes.json();
+      if (postData && (postData.status === "success" || postData.status === "ok")) {
+        if (Array.isArray(postData.accounts)) accounts = postData.accounts;
+        if (Array.isArray(postData.stocks)) stocks = postData.stocks;
+        if (Array.isArray(postData.users)) users = postData.users;
+        if (Array.isArray(postData.contacts)) contacts = postData.contacts;
+        if (Array.isArray(postData.partners) && postData.partners.length) partners = postData.partners;
+        if (Array.isArray(postData.partnerTxns)) partnerTxns = postData.partnerTxns;
+        if (Array.isArray(postData.serviceCards) && postData.serviceCards.length) serviceCards = postData.serviceCards;
+        if (Array.isArray(postData.expenseCards) && postData.expenseCards.length) expenseCards = postData.expenseCards;
+        saveLocalOnly();
+        renderAll();
+        setSyncStatus("synced", "☁️ Live & Synced");
+      } else {
+        throw new Error((postData && postData.message) || "Sync failed");
+      }
+    } catch (err) {
+      setSyncStatus("error", "⚠️ Offline");
+    } finally {
+      isSyncingNow = false;
+    }
+  }
+
   async function syncToGoogle(showAlert = false) {
     if (!GOOGLE_SHEET_URL) {
       setSyncStatus("", "☁️ Setup Sync");
@@ -2437,7 +2538,11 @@
     isSyncingNow = true;
     setSyncStatus("syncing", "⏳ Syncing...");
     try {
-      const payload = { accounts, stocks, users, serviceCards, expenseCards, partners, partnerTxns, partnerServices, contacts, customLogoData };
+      const payload = {
+        action: "mergeSync",
+        accounts, stocks, users, serviceCards, expenseCards,
+        partners, partnerTxns, partnerServices, contacts, customLogoData
+      };
       const res = await fetch(GOOGLE_SHEET_URL, {
         method: "POST",
         redirect: "follow",
@@ -2446,6 +2551,16 @@
       });
       const data = await res.json();
       if (data.status === "success" || data.status === "ok") {
+        if (Array.isArray(data.accounts)) accounts = data.accounts;
+        if (Array.isArray(data.stocks)) stocks = data.stocks;
+        if (Array.isArray(data.users)) users = data.users;
+        if (Array.isArray(data.contacts)) contacts = data.contacts;
+        if (Array.isArray(data.partners) && data.partners.length) partners = data.partners;
+        if (Array.isArray(data.partnerTxns)) partnerTxns = data.partnerTxns;
+        if (Array.isArray(data.serviceCards) && data.serviceCards.length) serviceCards = data.serviceCards;
+        if (Array.isArray(data.expenseCards) && data.expenseCards.length) expenseCards = data.expenseCards;
+        saveLocalOnly();
+        renderAll();
         setSyncStatus("synced", "☁️ Live");
         if (showAlert) alert("✅ Google Sheet-ലേക്ക് സേവ് ആയി!");
       } else {
@@ -2468,27 +2583,20 @@
       const res = await fetch(`${GOOGLE_SHEET_URL}${sep}t=${Date.now()}`, { redirect: "follow" });
       const data = await res.json();
       if (data.status === "ok" || Array.isArray(data.accounts)) {
-        if (Array.isArray(data.accounts)) {
-          if (data.accounts.length > 0) {
-            accounts = data.accounts;
-          } else if (accounts.length > 0) {
-            syncToGoogle(false);
-          }
-        }
-        if (Array.isArray(data.stocks)) stocks = data.stocks;
-        if (Array.isArray(data.users)) users = data.users;
-        if (Array.isArray(data.contacts)) contacts = data.contacts;
-        if (Array.isArray(data.serviceCards) && data.serviceCards.length) serviceCards = data.serviceCards;
-        if (Array.isArray(data.expenseCards) && data.expenseCards.length) expenseCards = data.expenseCards;
-        if (Array.isArray(data.partners) && data.partners.length) partners = data.partners;
-        if (Array.isArray(data.partnerTxns)) partnerTxns = data.partnerTxns;
-        if (data.partnerServices && typeof data.partnerServices === "object") partnerServices = data.partnerServices;
+        if (Array.isArray(data.accounts)) accounts = mergeById(accounts, data.accounts);
+        if (Array.isArray(data.stocks)) stocks = mergeById(stocks, data.stocks);
+        if (Array.isArray(data.users)) users = mergeById(users, data.users);
+        if (Array.isArray(data.contacts)) contacts = mergeById(contacts, data.contacts);
+        if (Array.isArray(data.serviceCards) && data.serviceCards.length) serviceCards = mergeCardsByName(serviceCards, data.serviceCards);
+        if (Array.isArray(data.expenseCards) && data.expenseCards.length) expenseCards = mergeCardsByName(expenseCards, data.expenseCards);
+        if (Array.isArray(data.partners) && data.partners.length) partners = mergeById(partners, data.partners);
+        if (Array.isArray(data.partnerTxns)) partnerTxns = mergeById(partnerTxns, data.partnerTxns);
+        if (data.partnerServices && typeof data.partnerServices === "object") partnerServices = { ...data.partnerServices, ...partnerServices };
         if (typeof data.customLogoData === "string" && data.customLogoData) {
           customLogoData = data.customLogoData;
           localStorage.setItem("digi_custom_logo_v1", customLogoData);
           applyLogoUI();
         }
-
         saveLocalOnly();
         renderAll();
         setSyncStatus("synced", "☁️ Live");
