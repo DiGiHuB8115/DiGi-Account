@@ -1,4 +1,4 @@
-const CACHE_NAME = "digihub-v23-cache";
+const CACHE_NAME = "digihub-v25-cache";
 const ASSETS = ["./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (e) => {

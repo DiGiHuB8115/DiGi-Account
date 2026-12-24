@@ -644,7 +644,7 @@
       <form id="stockForm">
         <div class="form-grid">
           <div><label>🔍 Barcode (Optional)</label><div class="scan-input-wrap"><input type="text" id="siBarcode" placeholder="സ്കാൻ ചെയ്യുക / ടൈപ്പ് ചെയ്യുക" oninput="handleSiBarcodeScan(this.value)" onchange="handleSiBarcodeScan(this.value)" /><button type="button" class="cam-scan-btn" onclick="openCameraScanner('siBarcode')"><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cb_u1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#475569"/><stop offset="50%" stop-color="#1e293b"/><stop offset="100%" stop-color="#0f172a"/></linearGradient><linearGradient id="ct_u1" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#82c341"/></linearGradient><radialGradient id="lg_u1" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="45%" stop-color="#0284c7"/><stop offset="100%" stop-color="#090d16"/></radialGradient></defs><rect x="20" y="10" width="14" height="8" rx="2" fill="url(#ct_u1)"/><rect x="6" y="17" width="52" height="37" rx="8" fill="url(#cb_u1)" stroke="#94a3b8" stroke-width="1.4"/><rect x="10" y="20" width="44" height="4" rx="2" fill="rgba(255,255,255,0.22)"/><circle cx="49" cy="24" r="3" fill="#facc15"/><circle cx="32" cy="36" r="13" fill="#0f172a" stroke="#cbd5e1" stroke-width="2"/><circle cx="32" cy="36" r="9.5" fill="url(#lg_u1)"/><circle cx="28.5" cy="32.5" r="3.2" fill="rgba(255,255,255,0.72)"/></svg></button></div></div>
-          <div><label>സാധനത്തിന്റെ പേര്</label><input type="text" id="siName" placeholder="ഉദാ: A4 Paper, Frame" required /><div style="margin-top:6px; display:flex; align-items:center; gap:8px;"><button type="button" class="cam-scan-btn" onclick="document.getElementById('siPhotoInput').click()" title="ഫോട്ടോ ചേർക്കുക" style="padding:4px 8px;"><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cb_u2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#475569"/><stop offset="50%" stop-color="#1e293b"/><stop offset="100%" stop-color="#0f172a"/></linearGradient><linearGradient id="ct_u2" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#82c341"/></linearGradient><radialGradient id="lg_u2" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="45%" stop-color="#0284c7"/><stop offset="100%" stop-color="#090d16"/></radialGradient></defs><rect x="20" y="10" width="14" height="8" rx="2" fill="url(#ct_u2)"/><rect x="6" y="17" width="52" height="37" rx="8" fill="url(#cb_u2)" stroke="#94a3b8" stroke-width="1.4"/><rect x="10" y="20" width="44" height="4" rx="2" fill="rgba(255,255,255,0.22)"/><circle cx="49" cy="24" r="3" fill="#facc15"/><circle cx="32" cy="36" r="13" fill="#0f172a" stroke="#cbd5e1" stroke-width="2"/><circle cx="32" cy="36" r="9.5" fill="url(#lg_u2)"/><circle cx="28.5" cy="32.5" r="3.2" fill="rgba(255,255,255,0.72)"/></svg></button><input type="file" id="siPhotoInput" accept="image/*" capture="environment" style="display:none;" onchange="onStockAddPhotoSelected(this)" /><span id="siPhotoStatus" style="font-size:0.82rem; color:var(--income-bright); display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap;"></span><button type="button" id="siViewPhotoBtn" class="btn-secondary" style="padding:5px 10px; font-size:0.8rem; display:none;" onclick="previewStockAddPhoto()">👁️ കാണുക</button></div></div>
+          <div><label>സാധനത്തിന്റെ പേര്</label><input type="text" id="siName" placeholder="ഉദാ: A4 Paper, Frame" required /><div style="margin-top:6px; display:flex; align-items:center; gap:8px;"><button type="button" class="cam-scan-btn" onclick="document.getElementById('siPhotoInput').click()" title="ഫോട്ടോ ചേർക്കുക" style="padding:4px 8px;"><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cb_u2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#475569"/><stop offset="50%" stop-color="#1e293b"/><stop offset="100%" stop-color="#0f172a"/></linearGradient><linearGradient id="ct_u2" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#82c341"/></linearGradient><radialGradient id="lg_u2" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="45%" stop-color="#0284c7"/><stop offset="100%" stop-color="#090d16"/></radialGradient></defs><rect x="20" y="10" width="14" height="8" rx="2" fill="url(#ct_u2)"/><rect x="6" y="17" width="52" height="37" rx="8" fill="url(#cb_u2)" stroke="#94a3b8" stroke-width="1.4"/><rect x="10" y="20" width="44" height="4" rx="2" fill="rgba(255,255,255,0.22)"/><circle cx="49" cy="24" r="3" fill="#facc15"/><circle cx="32" cy="36" r="13" fill="#0f172a" stroke="#cbd5e1" stroke-width="2"/><circle cx="32" cy="36" r="9.5" fill="url(#lg_u2)"/><circle cx="28.5" cy="32.5" r="3.2" fill="rgba(255,255,255,0.72)"/></svg></button><input type="file" id="siPhotoInput" accept="image/*" capture="environment" style="display:none;" onchange="onStockAddPhotoSelected(this)" /><div style="display:flex; flex-direction:column; align-items:flex-start; gap:4px;"><span id="siPhotoStatus" style="font-size:0.82rem; color:var(--income-bright); display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap;"></span><button type="button" id="siViewPhotoBtn" class="btn-secondary" style="padding:5px 12px; font-size:0.82rem; display:none;" onclick="previewStockAddPhoto()">👁️ കാണുക</button></div></div></div>
           <div><label>എണ്ണം (Qty)</label><input type="number" id="siQty" placeholder="0" min="0" required oninput="calcStockAddProfit()" /></div>
           <div><label>MRP (₹)</label><input type="number" id="siMrp" placeholder="₹0" step="0.01" /></div>
           <div><label>വാങ്ങുന്ന വില (₹)</label><input type="number" id="siPurchasePrice" placeholder="₹0" step="0.01" required oninput="calcStockAddProfit()" /></div>
@@ -1829,11 +1829,18 @@
     const st = document.getElementById("siPhotoStatus");
     const vBtn = document.getElementById("siViewPhotoBtn");
     if (!f) return;
-    if (st) st.textContent = "⏳ ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുന്നു...";
+    const fname = f.name || "Photo";
+    if (st) st.textContent = "⏳ " + fname;
     compressImageFile(f, 720, 0.78, async (compressedDataUrl) => {
-      const nm = (document.getElementById("siName")?.value || f.name || "Stock").trim();
-      stockAddPreviewUrl = await uploadStockPhotoToDrive(nm, compressedDataUrl);
-      if (st) st.innerHTML = '<img src="' + stockAddPreviewUrl + '" style="width:28px;height:28px;border-radius:6px;object-fit:cover;border:1px solid var(--glass-border);" /> <span>' + (f.name || "Photo") + '</span>';
+      stockAddPreviewUrl = compressedDataUrl;
+      try {
+        const nm = (document.getElementById("siName")?.value || fname).trim();
+        const uploaded = await uploadStockPhotoToDrive(nm, compressedDataUrl);
+        if (uploaded) stockAddPreviewUrl = uploaded;
+      } catch (_) {}
+      if (st) {
+        st.innerHTML = '<img src="' + stockAddPreviewUrl + '" style="width:28px;height:28px;border-radius:6px;object-fit:cover;border:1px solid var(--glass-border);" /> <span>' + fname + '</span>';
+      }
       if (vBtn) vBtn.style.display = "inline-flex";
     });
   }
@@ -2009,7 +2016,9 @@
       const eyeBtn = document.getElementById("cartPhotoBtn");
       if (eyeBtn) eyeBtn.classList.add("visible");
       const stEl = document.getElementById("cartPhotoStatus");
-      if (stEl) stEl.textContent = "✂️ " + cropState.fileName + " (കാണാൻ ക്ലിക്ക് ചെയ്യുക)";
+      if (stEl) stEl.textContent = "✂️ " + cropState.fileName;
+      const vpBtn = document.getElementById("cartViewSavedPhotoBtn");
+      if (vpBtn) vpBtn.style.display = "inline-flex";
       const item = stocks.find(s => s.name.toLowerCase() === nameVal.toLowerCase());
       if (item) { item.photoUrl = url; saveLocalOnly(); renderStocks(); }
     }
@@ -2907,22 +2916,37 @@
   
   
   let _dhAudioCtx = null;
+  const _dhBeepAudio = new Audio("data:audio/wav;base64,UklGRkIYAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0YR4YAAAAAMkwfFUXZcpb6ztaDZTb2bIrndmfL7qp5YsXjkPfXstiZk6+Jp/1Ice2plGceaqnzSv9TC00UtJiF1v1PN8P9d5AtsKf/aCZuX7jVRQXQAFcO2GGToUonPiYysypRJ7PqkvMc/rkKfROhmBPWuI9RhI+4py5XaIzoh+5c+E5EbA8JVmeX4xOLSp9+/zN3axBoDurDMvY95MmvUszXnRZsz6PFG7l6rz6pHqjv7iF3zgOWTlKVvNde064K0P+TdHor0eivavqyVv1VyOPSNxbhVhnP7oWhugswJin0KR6uLbdUQsSNnJTPVxRTiUt6wCK1O2yVaRTrOXI+/IyIGtFgFmFVwFAxxiF62DDNqo0pk24A9yFCNwynVB8WhFOdi55A7PX6rVrpv6s+8e38CMdU0IgV3RWgUC4GmzuhcbUrKanOLht2tIFty/NTbFYvE2rL+sFydrguIeou60sx4/uKxpFP75UU1XpQI0cO/GdyXGvJKk6uPPYOQOkLAFL3FZSTcUwQwjK3c67qKqKrnbGguxJF0Q8WlIkVDhBRh7y86XMDLKuqlK4lNe6AKMpO0gAVdVMxDGACrfgsr7NrGmv2sWQ6n0UTjn2T+dSb0HlH5D2ns+ltEKsf7hP1lX+syZ7RR1TRUyqMqMMkOONwfauWbBVxbnoxxFlNpFNnFGRQWkhF/mI0jq34K3AuCTVCfzWI8JCM1GjS3gzrA5U5l7EI7FYsejE/OYoD4kzLUtGUJxB0yKF+2LVy7mHrxW5E9TV+QshEEBET/BKLTScEATpJMdRs2SyksRY5Z8MuzDKSOVOlEEkJN39K9hXvDWxfLkZ07n3Uh5mPVBNLUrLNHMSoOvgyYC1frNRxM3jLAr6LWlGek13QVwlHADl2t6+67L0uTjStvWsG8Q6WUtcSVI1MRQn7pDMsLektCbEW+LPB0grC0QFTEdBfSZFAo7dX8GmtH66btHK8xkZKzheSXxIwzXXFZrwNc/guda1DsQB4YcFoyiwQYhKBUGGJ1cEJuDaw2i2F7u60PbxmBacNWFHj0cgNmYX+PLN0Q+8ErcKxL7fVgMNJlk/A0myQHgoUgau4k/GLrjAuxzQOfAqFBYzY0WVRmc23RhC9VrUPb5YuBnEkt45AYYjBz14R05AVCk4CCXlu8j4uXe8k8+T7s4RmjBjQ49FnDY+Gnj32dZowKe5OcR83TP/DiG5OuZF2j8aKgcKiucgy8W7O70fzwLthQ8pLmNBf0S9NokbmvlM2ZHC/7prxHzcQf2lHnE4TkRXP8wqwQvf6X3Nlb0Mvr7OiOtPDcIrZD9kQ8w2vhyo+7Hbt8RevK3Ekdtk+0scLzayQsY+aStlDSPs0c9nv+m+cM4j6isLZyllPUBCyjbeHaP9Ct7ZxsO9/sS72pv5ARrzMxJBJz7zK/UOVu4c0jrB0b81ztPoGgkXJ2g7E0G3Nukeiv9U4PfIL79fxfnZ5/fFF74xbj98PWkscBB38F7UDcPEwAvOmOcbB9IkbTneP5Q23x9cAZHiEMugwM3FS9lG9poVkC/HPcQ8zSzWEYjyltbhxMDB8s1x5i4FmiJ1N6E+YTbCIB0DwOQkzRbCScav2Lr0fhNqLR88ATwgLSkTh/TE2LTGxsLqzV3lVANtIH81Xj0gNpIhygTi5jPPkMPTxiXYQPNyEUwrdTo0O2EtaRR29ujah8jUw/LNXeSLAU0ejjMVPNA1UCJlBvXoO9EOxWjHrtfZ8XUPNynKOFw6kS2VFVT4At1XyunECM5w49X/ORygMcc6dDX7Iu4H+uo904/GCMhH14bwiA0qJx43ezmyLa8WIfoQ3ybMBsYtzpTiMP4yGrYvdDkKNZQjZAnw7DjVEci0yPLWRO+qCyYlczWSOMMtthfd+xTh8s0px2HOy+Gc/DcY0i0dOJQ0HSTJCtnuLNeWyWnJrNYV7twJKyPIM6A3xi2sGIn9DeO7z1PIoc4T4Rr7ShbzK8I2EzSUJBwMs/AZ2RzLKcp21vfsHQg6IR4ypja6LZAZJf/65IHRgcnuzmzgqPlpFBkqZDWHM/wkXQ1/8v7aoszxyk/W6utuBlIfdjCmNaAtYxqvANzmQ9O0ykfP1d9H+JUSRigENPEyVCWODj3029wpzsHLNtbv6s4EdB3QLqA0ei0mGysCs+gA1evLq89O3/f2zhB4JqIyUTKeJa4P7fWw3rDPmcwr1gTqPQOgGy0tlDNHLdgblgN+6rrWJs0a0Nfet/UUD7IkPjGoMdglvhCO93zgNdF5zS3WKem7AdYZjCuCMggtexzyBD3sbthkzpTQb96G9GcN8iLaL/YwBSa9ESH5QOK60l/OPdZe6EgAFxjuKW0xviwOHT8G8O0d2qXPF9EV3mbzxws5IXUuPDAkJq0Sp/r64z3US89Y1qLn5f5iFlQoUjBpLJMdfAeY78bb59Ck0cndVfI0CogfEC17LzYmjhMe/KzlvtU90H/W9uaP/bgUvyY1LwksCR6qCDPxat0r0jnSi91T8a4I3h2rK7MuPCZfFIj9VOc81zTRstZY5kj8GBMtJRQuoCtxHsoJw/IH33HT19Ja3WDwNQc8HEcq5S02JiIV4/7z6LjYL9Lv1sjlD/uDEaAj8SwuK8we2wpH9J7gt9R70zXde+/JBaIa5SgRLSQm1xUxAInqMdou0zbXRuXk+fkPGCLLK7MqGR/dC7/1LuL91SjUHd2l7moEERmDJzcsByZ9FnIBFeym2zHUh9fS5Mf4eg6VIKQqMCpaH9IMK/e440PX2tQR3d3tFwOHFyQmWCvfJRYXpQKX7RjdN9Xi12rkt/cGDRcfeymlKY8fuQ2L+DvlidiT1Q/dIu3RAQYWyCR1Kq4lohfMAw/vht5A1kXYD+S19pwLoB1RKBIpuB+SDt/5tubO2VLWGd107JgAjhRtI44pciUhGOUEfvDv30vXsNjB48D1PQouHCcneSjVH18PKPsq6BLbFtct3dTra/8fExYipCguJZQY8gXj8VThWNgj2X7j2PTqCMIa/SXaJ+cfHhBl/JbpVNze10vdQOtK/rgRwiC2J+Ek+hjyBj3ztOJn2Z7ZR+P986EHXBnTJDQn7x/REJb9++qU3avYct246jb9WhBxH8UmjCRUGeYHjvQO5HbaH9oa4y/zYwb9F6kjiibtH3cRvP5Y7NLefNmj3T3qLfwFDyUe0yUuJKQZzgjV9WTlhtun2vnibPIvBaUWgSLaJeEfEhLX/63tDeBQ2tzdzekv+7kN3BzeJMoj6BmpCRL3tOaX3DXb4eK18QcEUxVZISUlyx+gEuUA+u5G4SjbHd5o6T76dgyXG+gjXiMhGnkKRfj/56jdydvU4gvx6QIJFDQgbCStHyQT6gE/8HziAtxm3g7pWPk9C1ca8CLsIlAaPQtu+UPpuN5i3NDia/DVAcUSEB+wI4YfnBPjAnzxruPe3Lfev+h9+AwKHBn4IXQidRr2C476gurH3//c1uLX78wAiRHuHfAiVx8JFNEDsfLd5L3dDt976K335AjlF/8g9SGQGqQMo/u769bgot3k4k7vzv9UEM4cLSIgH2wUtQTd8wjmnd5s30Do6PbGB7QWBiByIaIaRw2v/O3s5OFI3vriz+7a/iYPsRtnIeIexBSOBQH1MOd/39HfD+gu9rAGiBUMH+kgqxrgDbH9Ge7w4vLeGeNb7vD9/w2XGp8gnR4TFV0GHfZT6GHgO+Dn5371pAVhFBQeXCCsGm4Oqf4+7/rjoN8/4/DtD/3gDIAZ1R9RHlcVIQcx93HpROGr4Mjn2PShBEATHB3KH6Qa8g6Y/13wAuVQ4GzjkO05/MkLbRgJH/4dkxXcBzz4i+oo4iHhs+c99KYDJBIlHDQflRpsD30AdfEI5gPhoeM57Wz7uQpdFzseph3FFYwIP/mh6wzjmuGl56vztQIOES8bmx59Gt0PWQGH8gvnueHc4+vsqfqxCVAWbR1IHe8VMwk6+rHs7+MZ4p/nI/PMAf4POxr+HV8aRBAsApLzDOhx4h7kp+zv+bAISBWdHOUcERbRCSz7ve3S5Jzioeel8uwA9A5IGV8dOhqhEPUClvQK6SrjZeRr7D/5twdDFM4bfRwqFmUKFvzE7rXlIuOr5y/yFQDwDVcYvRwOGvcQtgOT9QXq5eOy5DfsmPjFBkMT/RoRHDsW7wr4/MXvluas47znw/FH//IMaRcYHNwZQxFuBIn2/Oqh5AXlDOz699sFRxItGqAbRRZxC9L9wfB25znk0+df8YH++gt8FnEboxmHER4FePfx617lXOXp62T3+QRPEV4ZKxtIFusLpP648VXoyeTx5wTxw/0IC5MVyRpmGcMRxAVg+OHsHOa45c3r1/YeBFwQjhiyGkMWWwxu/6nyMulc5RbosfAN/R0KqxQfGiMZ9xFiBkH5zu3a5hnmuOtT9koDbg/AFzYaOBbEDC8AlfMO6vHlQOhm8GD8OAnHE3QZ2hgjEvgGHPq37pjnfear69f1fgKEDvIWtxknFiQN6QB79OfqiOZw6CPwuvtZCOYSyBiNGEgShgfv+pzvVujm5qTrY/W6AZ8NJhY1GQ8WfQ2cAVz1vush56Xo5+8d+4EHCBIbGDwYZhIMCLz7ffAU6VLnpOv39PwAvwxaFbAY8hXNDUcCN/aT7Lvn3+iz74f6rwYtEW0X5hd9EooIgfxZ8dHpweeq65P0RgDlC5EUKhjPFRcO6gIM92XtV+ge6Ybv+fnjBVYQvxaNF44SAAlA/TLyjuo06LbrNvSY/w8LyROhF6YVWQ6GA9v3Ne706GHpYO9z+R4Fgw8SFi8XmBJvCfj9BvNJ66noyOvg8/H+PgoDExYXeRWTDhsEpPgC75LpqelA7/T4XwSzDmQVzxacEtYJqv7V8wTsIeng65LzUP5zCT8SihZHFccOqARo+czvMOr16SfvfPimA+YNtxRrFpoSNwpU/6D0veya6f3rS/O2/a0IfRH8FRAV9Q4uBSb6kvDP6kXqFO8M+PQCHg0KFAQWkhKQCvj/ZvV07RbqHuwK8yT97Ae+EG0V1RQcD60F3vpW8W3rmOoH76L3RwJaDF4TmxWFEuIKlQAo9ivulOpF7NDyl/wxBwEQ3hSWFD0PJgaR+xbyDOzu6gDvP/ehAZoLsxIvFXMSLgssAeX23+4T63DsnPIS/HoGRw9NFFMUVw+YBj380/Kr7Ejr/u7j9gEB3QoJEsEUXBJ0C70BnfeR75Trn+xv8pP7yQWPDr0TDBRsDwMH5PyM80ntpOsC7432aAAlCmARURRAErMLRwJQ+ELwFuzT7EjyG/sdBdsNLBPCE3wPaAeF/UL05+0D7ArvPvbV/3IJuBDfEyAS7AvLAv/48PCZ7ArtJvKo+ncEKQ2aEnUThg/GByH+9PSE7mTsGO/09Uf/wggTEGsT+xEfDEkDqfmb8RztRe0K8jz61gN6DAkSJROLDx4Itv6j9SDvx+wq77H1v/4XCG4P9hLSEUwMwQNO+kXyoO2D7fPx1/k6A88LeBHTEooPcAhH/032u+8s7UHvdPU9/nAHzA6AEqYRcwwzBO767PIl7sXt4vF3+aMCJwvoEH4Shg+9CNH/9PZV8JPtXO889cD9zgYsDgoSdRGVDJ8EifuQ86nuCe7W8R35EgKCClgQJhJ8DwMJVQCX9+3w/O177wr1Sv0wBo0NkhFCEbIMBQUg/DH0Lu9R7s7xyPiGAeAJyQ/NEW4PRAnVADb4hPFm7p7v3vTZ/JYF8QwZEQsRygxmBbH80PSz75vuy/F6+P4AQgk7D3ERXA+ACVAB0fga8tHuxO+29G38AQVXDKEQ0RDdDMEFPv1r9Tfw5+7N8TH4fACnCK0OFBFGD7YJxQFo+a7yPe/u75T0B/xwBL8LJxCUEOsMFwbG/QT2u/A279Px7fcAABAIIQ61ECwP5wk1Avv5QPOq7xzwdvSm++QDKguuD1QQ9QxnBkn+mvY+8Ybv3fGu94n/fAeWDVUQDg8TCp8CivrQ8xjwTPBd9Er7XAOYCjUPEhD6DLIGyP4s98Hx2e/r8XT3Ff/sBg0N9A/tDjoKBQMV+170hvB/8En09PrYAggKvA7OD/sM+AZC/7z3QvIt8P3xQPen/mAGhAySD8kOXQplA5z76vT18LXwOfSi+lkCeglDDocP+Qw6B7f/SPjD8oLwE/IQ9z7+1wX+Cy8PoQ57CsEDH/xz9WPx7vAu9FX63gHwCMsNPw/yDHYHJgDR+EPz2fAs8uX22f1SBXkLyw53DpQKGASe/Pv10vEp8Sb0DvpoAWgIUw31DucMrgeSAFf5wfMy8UjyvvZ6/dEE9gpmDkoOqQpqBBn9gPZB8mbxI/TK+fYA4wfcDKkO2QzhB/oA2vk/9IvxZ/Kc9h79UwR1CgIOGg66CrgEj/0D97DypfEj9Iz5iABhB2YMWw7IDA8IXQFZ+rv05fGJ8n72yPzZA/YJnA3oDccKAQUC/oP3HvPm8Sf0UvkeAOEG8AsNDrMMOgi8AdX6NfVA8q7yZPZ1/GMDeQk3DbQN0QpFBXH+AfiM8ynyL/Qc+br/ZQZ8C70NmwxgCBYCTfuu9Zvy1vJO9if88AL9CNIMfQ3WCoUF3P58+PnzbfI59Ov4Wf/sBQkLbA2ADIEIbALC+yX29/IA8zz23vuBAoQIbQxFDdgKwQVD//X4ZfSz8kf0vvj7/nYFlgoaDWMMnwi+AjT8mvZT8yzzLvaY+xYCDggIDAoN1wr5Bab/a/nR9PryWPSU+KL+AwUmCscMQwy6CAwDovwO97DzW/Mj9lf7rgGZB6MLzgzSCi0GBADe+Tz1Q/Ns9G/4Tf6TBLYJdAwgDNAIVgMN/YD3DPSM8xz2GvtKAScHPwuRDMoKXAZgAE/6pvWM84P0Tvj8/SYESAkgDPsL4wicA3X98Pdp9L7zGPbh+uoAtwbbClIMvwqIBrcAvfoP9tbznPQw+K79vAPcCMwL1AvyCN4D2f1d+MX08vMX9qv6jQBKBngKEQyxCrAGCwEo+3f2IfS49Bb4Zf1VA3EIeAuqC/4IHAQ6/sn4IvUo9Bn2evozAN8FFgrQC6EK1AZbAZD73vZt9Nb0//cf/fECCAgjC38LBglWBJf+M/l99WD0H/ZM+t//dgW1CY0Ljgr1BqgB9ftD97n09/Ts9938kAKhB88KUgsMCY0E8v6b+dn1mPQn9iL6jP8QBVQJSgt4ChMH8QFY/Kf3BvUZ9dz3nvwzAjsHegojCw4JwARJ/wD6NPbS9DL2+/k9/60E9AgGC2AKLQc2Arj8CfhT9T71z/dj/NgB2AYmCvMKDgnvBJz/Y/qO9g71P/bX+fL+TASWCMEKRgpDB3gCFf1r+KD1ZPXF9yz8gQF2BtEJwQoLCRwF7f/E+uj2SvVP9rf5qv7uAzkIfAopClcHtwJv/cr47fWN9b73+PssARYGfgmOCgUJRAU5ACP7QPeH9WL2mvll/pID3Ac2CgsKZwfyAsb9KPk79rb1uvfH+9sAuAUqCVoK/QhqBYMAf/uY98T1dvaB+SP+OAOBB/AJ6wl1ByoDG/6E+Yj24fW595n7jABcBdcIJAryCIwFygDZ++/3A/aN9mr55f3iAigHqQnJCYAHXwNt/t/51fYO9rr3b/tBAAIFhQjuCeUIrAUOATH8RfhC9qb2Vvmq/Y4C0AZjCaUJiAeRA7z+OPoi9zz2vvdI+/n/qgQzCLcJ1QjIBU8Bh/ya+IL2wPZF+XH9PAJ5BhwJgAmNB78DCP+P+m73a/bE9yP7tP9UBOMHfwnECOEFjQHa/O74wvbc9jf5PP3tASQG1QhZCZAH6wNR/+T6uveb9s33Avtx/wAEkwdGCbEI+AXIASv9QfkC9/r2LPkK/aEB0AWPCDEJkAcUBJj/N/sG+Mz21/fk+jH/rwNDBw0JmwgMBgACef2S+UL3Gvcj+dv8VwF+BUgICAmPBzkE3P+J+1H4/vbk98j69P5fA/UG0wiECB0GNQLF/eL5g/c79xz5r/wQAS0FAgjeCIoHXAQdANn7m/gx9/P3r/q6/hIDqAaZCGsIKwZnAg/+MfrD9173GPmF/MsA3gS9B7IIhAd8BFsAJvzl+GX3A/iZ+oL+xwJbBl4IUQg3BpcCVv5/+gT4gfcW+V78iQCRBHcHhgh8B5oElwBy/C75mfcW+IX6Tf5+AhAGIwg1CEEGxAKb/sv6RPim9xf5OvxJAEUEMgdZCHEHtQTRALz8dvnN9yr4dPob/jcCxgXoBxcISAbuAt7+FfuF+Mz3GfkY/AsA+wPuBisIZQc=");
   function playBarcodeBeep() {
+    try {
+      if (navigator.vibrate) navigator.vibrate(70);
+    } catch (_) {}
+    try {
+      _dhBeepAudio.currentTime = 0;
+      const p = _dhBeepAudio.play();
+      if (p && p.catch) p.catch(() => {});
+    } catch (_) {}
     try {
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return;
       if (!_dhAudioCtx) _dhAudioCtx = new Ctx();
-      if (_dhAudioCtx.state === "suspended") _dhAudioCtx.resume();
-      const osc = _dhAudioCtx.createOscillator();
-      const gain = _dhAudioCtx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(1760, _dhAudioCtx.currentTime);
-      gain.gain.setValueAtTime(0.18, _dhAudioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, _dhAudioCtx.currentTime + 0.14);
-      osc.connect(gain);
-      gain.connect(_dhAudioCtx.destination);
-      osc.start();
-      osc.stop(_dhAudioCtx.currentTime + 0.15);
+      const runOsc = () => {
+        const osc = _dhAudioCtx.createOscillator();
+        const gain = _dhAudioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(1760, _dhAudioCtx.currentTime);
+        gain.gain.setValueAtTime(0.25, _dhAudioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, _dhAudioCtx.currentTime + 0.14);
+        osc.connect(gain);
+        gain.connect(_dhAudioCtx.destination);
+        osc.start();
+        osc.stop(_dhAudioCtx.currentTime + 0.15);
+      };
+      if (_dhAudioCtx.state === "suspended") {
+        _dhAudioCtx.resume().then(runOsc).catch(() => {});
+      } else {
+        runOsc();
+      }
     } catch (_) {}
   }
 
