@@ -1462,7 +1462,7 @@
 </div>
 
 <script>
-  const FALLBACK_ADMIN_PASS = "Aby@1225";
+  const FALLBACK_ADMIN_PASS = "0597865959";
   const SHOP_UPI_ID = "918289828115@federal";
   const SHOP_UPI_NAME = "DiGi HuB";
 
@@ -1941,7 +1941,8 @@
     syncToGoogle();
   };
 
-  function renameActivePartner() {
+  async function renameActivePartner() {
+    if (!(await verifyAdminPassword())) return;
     const p = partners.find(x => x.id === activePartnerId);
     if (!p) return;
     const newName = prompt("New Partner Name:", p.name);
@@ -1952,7 +1953,8 @@
     syncToGoogle();
   }
 
-  function deleteActivePartner() {
+  async function deleteActivePartner() {
+    if (!(await verifyAdminPassword())) return;
     if (partners.length <= 1) { alert("At least one partner is required."); return; }
     const p = partners.find(x => x.id === activePartnerId);
     if (!p || !confirm(`Delete "${p.name}" and its entries?`)) return;
@@ -2078,9 +2080,35 @@
     syncToGoogle();
   }
 
-  function deletePartnerTxn(id) {
+  async function deletePartnerTxn(id) {
+    if (!(await verifyAdminPassword())) return;
     if (!confirm("Delete this entry?")) return;
     partnerTxns = partnerTxns.filter(x => x.id !== id);
+    savePartnerStorage();
+    renderAll();
+    syncToGoogle();
+  }
+
+  async function editPartnerTxn(id) {
+    if (!(await verifyAdminPassword())) return;
+    const t = partnerTxns.find(x => x.id === id);
+    if (!t) return;
+    const newCust = prompt("Customer Name:", t.custName);
+    if (newCust === null || !newCust.trim()) return;
+    const newWork = prompt("Work / Service:", t.workName);
+    if (newWork === null || !newWork.trim()) return;
+    const newAmt = parseFloat(prompt("Customer Paid (₹):", t.amt));
+    if (isNaN(newAmt) || newAmt < 0) return;
+    const newChg = parseFloat(prompt("Partner Charge (₹):", getPartnerChargeVal(t)));
+    if (isNaN(newChg) || newChg < 0) return;
+    const newDesc = prompt("Description / Note:", t.desc || "");
+    t.custName = newCust.trim();
+    t.workName = newWork.trim();
+    t.amt = newAmt;
+    t.charge = newChg;
+    t.partnerTotal = newChg;
+    t.profit = newAmt - newChg;
+    if (newDesc !== null) t.desc = newDesc.trim();
     savePartnerStorage();
     renderAll();
     syncToGoogle();
@@ -2190,7 +2218,10 @@
             ${t.status === 'PAID' ? 'Paid' : 'Pending'}
           </span>
         </td>
-        <td><button class="del-btn" onclick="deletePartnerTxn(${t.id})">✕</button></td>
+        <td style="white-space:nowrap;">
+          <button class="btn-secondary" style="padding:5px 8px; margin-right:4px;" onclick="editPartnerTxn(${t.id})" title="Edit Entry">✏️</button>
+          <button class="del-btn" onclick="deletePartnerTxn(${t.id})" title="Delete Entry">✕</button>
+        </td>
       </tr>`;
     }).join("") || `<tr><td colspan="13" style="text-align:center; color:var(--text-muted);">No entries</td></tr>`;
   }
@@ -2627,15 +2658,16 @@
       const res = await fetch(`${GOOGLE_SHEET_URL}${sep}t=${Date.now()}`, { redirect: "follow" });
       const data = await res.json();
       if (data.status === "ok" || Array.isArray(data.accounts)) {
-        if (Array.isArray(data.accounts)) accounts = mergeById(accounts, data.accounts);
-        if (Array.isArray(data.stocks)) stocks = mergeById(stocks, data.stocks);
-        if (Array.isArray(data.users)) users = mergeById(users, data.users);
-        if (Array.isArray(data.contacts)) contacts = mergeById(contacts, data.contacts);
-        if (Array.isArray(data.serviceCards) && data.serviceCards.length) serviceCards = mergeCardsByName(serviceCards, data.serviceCards);
-        if (Array.isArray(data.expenseCards) && data.expenseCards.length) expenseCards = mergeCardsByName(expenseCards, data.expenseCards);
-        if (Array.isArray(data.partners) && data.partners.length) partners = mergeById(partners, data.partners);
-        if (Array.isArray(data.partnerTxns)) partnerTxns = mergeById(partnerTxns, data.partnerTxns);
-        if (data.partnerServices && typeof data.partnerServices === "object") partnerServices = { ...data.partnerServices, ...partnerServices };
+        // Sheet is MASTER: deletions made directly in Google Sheet automatically reflect on all devices
+        if (Array.isArray(data.accounts)) accounts = data.accounts.map(a => ({ ...a, date: normalizeDateKey(a.date) }));
+        if (Array.isArray(data.stocks)) stocks = data.stocks;
+        if (Array.isArray(data.users)) users = data.users;
+        if (Array.isArray(data.contacts)) contacts = data.contacts;
+        if (Array.isArray(data.serviceCards) && data.serviceCards.length) serviceCards = data.serviceCards;
+        if (Array.isArray(data.expenseCards) && data.expenseCards.length) expenseCards = data.expenseCards;
+        if (Array.isArray(data.partners) && data.partners.length) partners = data.partners;
+        if (Array.isArray(data.partnerTxns)) partnerTxns = data.partnerTxns.map(t => ({ ...t, date: normalizeDateKey(t.date) }));
+        if (data.partnerServices && typeof data.partnerServices === "object") partnerServices = { ...partnerServices, ...data.partnerServices };
         if (typeof data.customLogoData === "string" && data.customLogoData) {
           customLogoData = data.customLogoData;
           localStorage.setItem("digi_custom_logo_v1", customLogoData);
@@ -2837,8 +2869,10 @@
     saveLocalOnly(); renderCards(); closeModal("cardModal"); syncToGoogle();
   };
 
-  function deleteActiveCard() {
-    if (editingCardIndex < 0 || !confirm("ഈ കാർഡ് ഡിലീറ്റ് ചെയ്യണോ?")) return;
+  async function deleteActiveCard() {
+    if (editingCardIndex < 0) return;
+    if (!(await verifyAdminPassword())) return;
+    if (!confirm("ഈ കാർഡ് ഡിലീറ്റ് ചെയ്യണോ?")) return;
     if (cardModalType === "Income") serviceCards.splice(editingCardIndex, 1);
     else expenseCards.splice(editingCardIndex, 1);
     saveLocalOnly(); renderCards(); closeModal("cardModal"); syncToGoogle();
@@ -3187,9 +3221,32 @@
     if (shouldSync) syncToGoogle();
   }
 
-  function deleteAccount(id) {
+  async function deleteAccount(id) {
+    if (!(await verifyAdminPassword())) return;
     if (!confirm("ഈ എൻട്രി ഡിലീറ്റ് ചെയ്യണോ?")) return;
     accounts = accounts.filter(a => a.id !== id);
+    saveLocalOnly();
+    renderAll();
+    syncToGoogle();
+  }
+
+  async function editAccount(id) {
+    if (!(await verifyAdminPassword())) return;
+    const a = accounts.find(x => x.id === id);
+    if (!a) return;
+    const newCat = prompt("Details / വിവരണം:", a.cat);
+    if (newCat === null || !newCat.trim()) return;
+    const newNote = prompt("Note / കസ്റ്റമർ പേര്:", a.note || "");
+    if (newNote === null) return;
+    const newAmt = parseFloat(prompt("Amount (₹):", a.amount));
+    if (isNaN(newAmt) || newAmt <= 0) return;
+    const newProf = a.type === "Income" ? parseFloat(prompt("Profit (₹):", a.profit !== undefined ? a.profit : newAmt)) : 0;
+    const newMode = prompt("Payment Mode (Cash / QR / Bank):", a.mode || "Cash");
+    a.cat = newCat.trim();
+    a.note = newNote.trim();
+    a.amount = newAmt;
+    a.profit = isNaN(newProf) ? newAmt : newProf;
+    if (newMode && newMode.trim()) a.mode = newMode.trim();
     saveLocalOnly();
     renderAll();
     syncToGoogle();
@@ -3304,7 +3361,8 @@
         <td style="color:${a.type === 'Expense' ? 'var(--expense-bright)' : 'var(--primary)'}; font-weight:700;">${showProf}</td>
         <td style="white-space:nowrap;">
           ${a.type === 'Income' ? `<button class="btn-secondary" style="padding:5px 8px; margin-right:4px;" onclick="reprintSingleAccountBill(${a.id})" title="Bill PDF">🧾</button>` : ''}
-          <button class="del-btn" onclick="deleteAccount(${a.id})">✕</button>
+          <button class="btn-secondary" style="padding:5px 8px; margin-right:4px;" onclick="editAccount(${a.id})" title="Edit Entry">✏️</button>
+          <button class="del-btn" onclick="deleteAccount(${a.id})" title="Delete Entry">✕</button>
         </td>
       </tr>`;
     }).join("") || `<tr><td colspan="8" style="text-align:center;color:var(--text-muted)">വിവരങ്ങൾ ഇല്ല</td></tr>`;
@@ -3504,7 +3562,8 @@
   };
 
   
-  function openEditStockModal(id) {
+  async function openEditStockModal(id) {
+    if (!(await verifyAdminPassword())) return;
     const s = stocks.find(x => x.id === id);
     if (!s) return;
     document.getElementById("esId").value = s.id;
@@ -3576,7 +3635,8 @@
     if (item && item.qty + d >= 0) { item.qty += d; saveLocalOnly(); renderStocks(); syncToGoogle(); }
   }
 
-  function deleteStock(id) {
+  async function deleteStock(id) {
+    if (!(await verifyAdminPassword())) return;
     if (!confirm("ഡിലീറ്റ് ചെയ്യണോ?")) return;
     stocks = stocks.filter(s => s.id !== id);
     saveLocalOnly(); renderStocks(); syncToGoogle();
@@ -4289,11 +4349,32 @@
     syncToGoogle();
   });
 
-  function deleteContact(id) {
+  async function deleteContact(id) {
+    if (!(await verifyAdminPassword())) return;
     if (!confirm("ഈ Contact ഡിലീറ്റ് ചെയ്യണോ?")) return;
     contacts = contacts.filter(c => c.id !== id);
     localStorage.setItem("digi_contacts_v1", JSON.stringify(contacts));
     renderContacts();
+  }
+
+  async function editContact(id) {
+    if (!(await verifyAdminPassword())) return;
+    const c = contacts.find(x => x.id === id);
+    if (!c) return;
+    const newName = prompt("Name:", c.name);
+    if (newName === null || !newName.trim()) return;
+    const newPhone = prompt("Phone:", c.phone || "");
+    const newEmail = prompt("Email:", c.email || "");
+    const newGstin = prompt("GSTIN:", c.gstin || "");
+    const newAddr = prompt("Address:", c.address || "");
+    c.name = newName.trim();
+    if (newPhone !== null) c.phone = newPhone.trim();
+    if (newEmail !== null) c.email = newEmail.trim();
+    if (newGstin !== null) c.gstin = newGstin.trim();
+    if (newAddr !== null) c.address = newAddr.trim();
+    localStorage.setItem("digi_contacts_v1", JSON.stringify(contacts));
+    renderContacts();
+    syncToGoogle();
   }
 
   function renderContacts() {
@@ -4320,7 +4401,10 @@
         <td>${c.email || "-"}</td>
         <td>${c.gstin || "-"}</td>
         <td>${c.address || "-"}</td>
-        <td><button class="del-btn" onclick="deleteContact(${c.id})">✕</button></td>
+        <td style="white-space:nowrap;">
+          <button class="btn-secondary" style="padding:5px 8px; margin-right:4px;" onclick="editContact(${c.id})" title="Edit Contact">✏️</button>
+          <button class="del-btn" onclick="deleteContact(${c.id})" title="Delete Contact">✕</button>
+        </td>
       </tr>`).join("") || `<tr><td colspan="8" style="text-align:center;color:var(--text-muted)">Contacts ഇല്ല</td></tr>`;
   }
 
@@ -4392,8 +4476,32 @@
     renderBatchItems();
   }
 
-  function removeBatchItem(idx) {
+  async function removeBatchItem(idx) {
+    if (!(await verifyAdminPassword())) return;
+    if (!confirm("ഈ പർച്ചേസ് ഐറ്റം ഡിലീറ്റ് ചെയ്യണോ?")) return;
     batchStockItems.splice(idx, 1);
+    renderBatchItems();
+  }
+
+  async function editBatchItem(idx) {
+    if (!(await verifyAdminPassword())) return;
+    const it = batchStockItems[idx];
+    if (!it) return;
+    const newName = prompt("Item Name:", it.name);
+    if (newName === null || !newName.trim()) return;
+    const newQty = parseInt(prompt("Qty:", it.qty), 10);
+    if (isNaN(newQty) || newQty <= 0) return;
+    const newBuy = parseFloat(prompt("Buy Price (₹):", it.buy));
+    if (isNaN(newBuy) || newBuy < 0) return;
+    const newSell = parseFloat(prompt("Sell Price (₹):", it.sell));
+    if (isNaN(newSell) || newSell < 0) return;
+    const newMrp = parseFloat(prompt("MRP (₹):", it.mrp || newSell));
+    it.name = newName.trim();
+    it.qty = newQty;
+    it.buy = newBuy;
+    it.sell = newSell;
+    it.mrp = isNaN(newMrp) ? it.mrp : newMrp;
+    it.total = +(it.qty * it.buy * (1 + (it.gst || 0) / 100)).toFixed(2);
     renderBatchItems();
   }
 
@@ -4405,7 +4513,10 @@
         <td>${it.photoUrl ? `<button type="button" class="btn-secondary" style="padding:3px 6px; font-size:0.75rem; margin-right:4px;" onclick="showPhotoPopup('${it.name.replace(/'/g, "\\x27")}','${it.photoUrl}')">🖼️</button>` : ""}${it.name}</td><td>${it.barcode || "-"}</td><td>${formatINR(it.mrp)}</td>
         <td>${it.qty}</td><td>${formatINR(it.buy)}</td><td>${formatINR(it.sell)}</td>
         <td>${it.gst}%</td><td>${it.rateMatch}</td><td>${formatINR(it.total)}</td>
-        <td><button class="del-btn" onclick="removeBatchItem(${i})">✕</button></td>
+        <td style="white-space:nowrap;">
+          <button class="btn-secondary" style="padding:5px 8px; margin-right:4px;" onclick="editBatchItem(${i})" title="Edit Purchase Item">✏️</button>
+          <button class="del-btn" onclick="removeBatchItem(${i})" title="Delete Purchase Item">✕</button>
+        </td>
       </tr>`).join("") || `<tr><td colspan="10" style="text-align:center;color:var(--text-muted)">Items ചേർത്തിട്ടില്ല</td></tr>`;
     const sum = batchStockItems.reduce((s, x) => s + x.total, 0);
     document.getElementById("bsGrandTotal").textContent = formatINR(sum);

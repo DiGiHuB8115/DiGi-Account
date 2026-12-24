@@ -1,4 +1,4 @@
-const CACHE_NAME = "digihub-v31-cache";
+const CACHE_NAME = "digihub-v33-edit-delete-pass-cache";
 const ASSETS = ["./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (e) => {
