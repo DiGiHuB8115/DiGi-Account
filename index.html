@@ -644,13 +644,13 @@
       <div class="panel-title"><span>➕ പുതിയ സ്റ്റോക്ക് ചേർക്കുക</span><button type="button" class="btn-secondary" onclick="openBatchStockModal()">🧾 Batch Bill (Next Step)</button></div>
       <form id="stockForm">
         <div class="form-grid">
-          <div><label>സാധനത്തിന്റെ പേര്</label><input type="text" id="siName" placeholder="ഉദാ: A4 Paper, Frame" required /></div>
           <div><label>🔍 Barcode (Optional)</label><div class="scan-input-wrap"><input type="text" id="siBarcode" placeholder="സ്കാൻ ചെയ്യുക / ടൈപ്പ് ചെയ്യുക" /><button type="button" class="cam-scan-btn" onclick="openCameraScanner('siBarcode')"><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="camBody3d" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#475569"/><stop offset="50%" stop-color="#1e293b"/><stop offset="100%" stop-color="#0f172a"/></linearGradient><linearGradient id="camTop3d" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#82c341"/></linearGradient><radialGradient id="lensGlass3d" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="45%" stop-color="#0284c7"/><stop offset="100%" stop-color="#090d16"/></radialGradient></defs><rect x="20" y="10" width="14" height="8" rx="2" fill="url(#camTop3d)"/><rect x="6" y="17" width="52" height="37" rx="8" fill="url(#camBody3d)" stroke="#94a3b8" stroke-width="1.4"/><rect x="10" y="20" width="44" height="4" rx="2" fill="rgba(255,255,255,0.22)"/><circle cx="49" cy="24" r="3" fill="#facc15"/><circle cx="32" cy="36" r="13" fill="#0f172a" stroke="#cbd5e1" stroke-width="2"/><circle cx="32" cy="36" r="9.5" fill="url(#lensGlass3d)"/><circle cx="28.5" cy="32.5" r="3.2" fill="rgba(255,255,255,0.72)"/></svg></button></div></div>
+          <div><label>സാധനത്തിന്റെ പേര്</label><input type="text" id="siName" placeholder="ഉദാ: A4 Paper, Frame" required /><div style="margin-top:6px; display:flex; align-items:center; gap:8px;"><button type="button" class="cam-scan-btn" onclick="document.getElementById('siPhotoInput').click()" title="ഫോട്ടോ ചേർക്കുക" style="padding:4px 8px;"><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="camBody3d" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#475569"/><stop offset="50%" stop-color="#1e293b"/><stop offset="100%" stop-color="#0f172a"/></linearGradient><linearGradient id="camTop3d" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#82c341"/></linearGradient><radialGradient id="lensGlass3d" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="45%" stop-color="#0284c7"/><stop offset="100%" stop-color="#090d16"/></radialGradient></defs><rect x="20" y="10" width="14" height="8" rx="2" fill="url(#camTop3d)"/><rect x="6" y="17" width="52" height="37" rx="8" fill="url(#camBody3d)" stroke="#94a3b8" stroke-width="1.4"/><rect x="10" y="20" width="44" height="4" rx="2" fill="rgba(255,255,255,0.22)"/><circle cx="49" cy="24" r="3" fill="#facc15"/><circle cx="32" cy="36" r="13" fill="#0f172a" stroke="#cbd5e1" stroke-width="2"/><circle cx="32" cy="36" r="9.5" fill="url(#lensGlass3d)"/><circle cx="28.5" cy="32.5" r="3.2" fill="rgba(255,255,255,0.72)"/></svg></button><input type="file" id="siPhotoInput" accept="image/*" style="display:none;" /></div></div>
           <div><label>എണ്ണം (Qty)</label><input type="number" id="siQty" placeholder="0" min="0" required oninput="calcStockAddProfit()" /></div>
           <div><label>MRP (₹)</label><input type="number" id="siMrp" placeholder="₹0" step="0.01" /></div>
           <div><label>വാങ്ങുന്ന വില (₹)</label><input type="number" id="siPurchasePrice" placeholder="₹0" step="0.01" required oninput="calcStockAddProfit()" /></div>
           <div><label>വിൽക്കുന്ന വില (₹)</label><input type="number" id="siSellingPrice" placeholder="₹0" step="0.01" required oninput="calcStockAddProfit()" /></div>
-          <div><label>📷 ഫോട്ടോ (Google Drive)</label><input type="file" id="siPhotoInput" accept="image/*" style="padding:9px 12px; font-size:0.9rem;" /></div>
+          
           <div><label>📅 Stock Date (Auto / Manual)</label><input type="date" id="siDate" /></div>
           <div><label>🧾 Bill / Invoice No</label><input type="text" id="siInvoiceNo" placeholder="ഉദാ: INV-1024" /></div>
           <div><label>🏭 Supplier (Search / Select)</label><input type="text" id="siPartyName" list="supplierDatalist" placeholder="സപ്ലയർ തിരഞ്ഞെടുക്കുക / സെർച്ച്" /><datalist id="supplierDatalist"></datalist></div>
@@ -1033,7 +1033,7 @@
     <form id="quickSaleForm">
       <div class="form-group">
         <label>🔍 Barcode Scan (സ്കാൻ ചെയ്താൽ സാധനം തനിയെ വരും)</label>
-        <div class="scan-input-wrap"><input type="text" id="qsBarcode" placeholder="ബാർകോഡ് സ്കാൻ ചെയ്യുക..." onchange="handleQsBarcodeScan(this.value)" oninput="handleQsBarcodeScan(this.value)" /><button type="button" class="cam-scan-btn" onclick="openCameraScanner('qsBarcode')"><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="camBody3d" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#475569"/><stop offset="50%" stop-color="#1e293b"/><stop offset="100%" stop-color="#0f172a"/></linearGradient><linearGradient id="camTop3d" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#82c341"/></linearGradient><radialGradient id="lensGlass3d" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="45%" stop-color="#0284c7"/><stop offset="100%" stop-color="#090d16"/></radialGradient></defs><rect x="20" y="10" width="14" height="8" rx="2" fill="url(#camTop3d)"/><rect x="6" y="17" width="52" height="37" rx="8" fill="url(#camBody3d)" stroke="#94a3b8" stroke-width="1.4"/><rect x="10" y="20" width="44" height="4" rx="2" fill="rgba(255,255,255,0.22)"/><circle cx="49" cy="24" r="3" fill="#facc15"/><circle cx="32" cy="36" r="13" fill="#0f172a" stroke="#cbd5e1" stroke-width="2"/><circle cx="32" cy="36" r="9.5" fill="url(#lensGlass3d)"/><circle cx="28.5" cy="32.5" r="3.2" fill="rgba(255,255,255,0.72)"/></svg></button></div>
+        <div class="scan-input-wrap"><input type="text" id="qsBarcode" placeholder="ബാർകോഡ് സ്കാൻ ചെയ്യുക..." onchange="handleQsBarcodeScan(this.value)" oninput="handleQsBarcodeScan(this.value)" /><button type="button" class="cam-scan-btn" onclick="openCameraScanner('qsBarcode')"><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="camBody3d" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#475569"/><stop offset="50%" stop-color="#1e293b"/><stop offset="100%" stop-color="#0f172a"/></linearGradient><linearGradient id="camTop3d" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#82c341"/></linearGradient><radialGradient id="lensGlass3d" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="45%" stop-color="#0284c7"/><stop offset="100%" stop-color="#090d16"/></radialGradient></defs><rect x="20" y="10" width="14" height="8" rx="2" fill="url(#camTop3d)"/><rect x="6" y="17" width="52" height="37" rx="8" fill="url(#camBody3d)" stroke="#94a3b8" stroke-width="1.4"/><rect x="10" y="20" width="44" height="4" rx="2" fill="rgba(255,255,255,0.22)"/><circle cx="49" cy="24" r="3" fill="#facc15"/><circle cx="32" cy="36" r="13" fill="#0f172a" stroke="#cbd5e1" stroke-width="2"/><circle cx="32" cy="36" r="9.5" fill="url(#lensGlass3d)"/><circle cx="28.5" cy="32.5" r="3.2" fill="rgba(255,255,255,0.72)"/></svg></button><button type="button" id="qsUploadPhotoBtn" class="btn-secondary" style="padding:8px 10px; font-size:0.85rem; flex-shrink:0;" onclick="document.getElementById('qsPhotoInput').click()" title="ഫോട്ടോ ചേർക്കുക">📷+</button><input type="file" id="qsPhotoInput" accept="image/*" style="display:none;" onchange="handleModalPhotoUpload('qs', this)" /></div>
       </div>
       <div class="form-group">
         <label>സാധനം / നമ്പർ ടൈപ്പ് ചെയ്യുക</label>
@@ -1152,6 +1152,7 @@
           </div>
           <button type="button" id="cartPhotoBtn" class="eye-photo-btn" onclick="previewStockPhotoByInput('cartItemName')" title="ഫോട്ടോ കാണുക">🖼️ Photo</button>
         </div>
+        <div style="margin-top:6px; display:flex; align-items:center; gap:8px;"><button type="button" id="cartUploadPhotoBtn" class="cam-scan-btn" onclick="document.getElementById('cartPhotoInput').click()" title="ഫോട്ടോ ചേർക്കുക" style="padding:4px 8px;"><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="camBody3d" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#475569"/><stop offset="50%" stop-color="#1e293b"/><stop offset="100%" stop-color="#0f172a"/></linearGradient><linearGradient id="camTop3d" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#82c341"/></linearGradient><radialGradient id="lensGlass3d" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="45%" stop-color="#0284c7"/><stop offset="100%" stop-color="#090d16"/></radialGradient></defs><rect x="20" y="10" width="14" height="8" rx="2" fill="url(#camTop3d)"/><rect x="6" y="17" width="52" height="37" rx="8" fill="url(#camBody3d)" stroke="#94a3b8" stroke-width="1.4"/><rect x="10" y="20" width="44" height="4" rx="2" fill="rgba(255,255,255,0.22)"/><circle cx="49" cy="24" r="3" fill="#facc15"/><circle cx="32" cy="36" r="13" fill="#0f172a" stroke="#cbd5e1" stroke-width="2"/><circle cx="32" cy="36" r="9.5" fill="url(#lensGlass3d)"/><circle cx="28.5" cy="32.5" r="3.2" fill="rgba(255,255,255,0.72)"/></svg></button><input type="file" id="cartPhotoInput" accept="image/*" style="display:none;" onchange="handleModalPhotoUpload('cart', this)" /></div>
       </div>
       <div><label>എണ്ണം (Qty)</label><input type="number" id="cartItemQty" value="1" min="1" /></div>
       <div><label>വില / Rate (₹)</label><input type="number" id="cartItemRate" placeholder="₹0" step="0.01" /></div>
@@ -1168,8 +1169,17 @@
     </div>
 
     <div class="form-grid">
-      <div><label>👤 കസ്റ്റമർ (Search / Select)</label><input type="text" id="cartCustomer" list="customerDatalist" placeholder="കസ്റ്റമർ പേര് സെർച്ച് / ടൈപ്പ്..." /></div>
-      <div><label>🏭 സപ്ലയർ (Search / Select)</label><input type="text" id="cartSupplier" list="supplierDatalist" placeholder="സപ്ലയർ സെർച്ച് / തിരഞ്ഞെടുക്കുക" /></div>
+      <div class="form-group">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; gap:8px; flex-wrap:wrap;">
+        <label id="cartPartyLabel" style="margin:0;">👤 കസ്റ്റമർ (Search / Select)</label>
+        <div style="display:inline-flex; gap:4px; background:rgba(15,23,42,0.7); padding:3px; border-radius:8px; border:1px solid rgba(148,163,184,0.25);">
+          <button type="button" id="cartPartyBtnCustomer" class="btn-primary" style="padding:4px 10px; font-size:0.78rem; border-radius:6px;" onclick="setCartPartyMode('Customer')">Customer</button>
+          <button type="button" id="cartPartyBtnSupplier" class="btn-secondary" style="padding:4px 10px; font-size:0.78rem; border-radius:6px;" onclick="setCartPartyMode('Supplier')">Supplier (Return)</button>
+        </div>
+      </div>
+      <input type="text" id="cartCustomer" list="customerDatalist" placeholder="കസ്റ്റമർ പേര് സെർച്ച് / ടൈപ്പ്..." autocomplete="off" />
+      <input type="text" id="cartSupplier" list="supplierDatalist" placeholder="സപ്ലയർ പേര് സെർച്ച് / ടൈപ്പ്..." autocomplete="off" style="display:none;" />
+    </div>
       <div><label>🧾 Invoice No</label><input type="text" id="cartInvoiceNo" placeholder="INV-001" /></div>
       <div><label>📅 Date (Auto / Manual)</label><input type="date" id="cartDate" /></div>
       <div>
@@ -1458,7 +1468,8 @@
       </div>
     </div>
     <div id="bsStep1" class="form-grid">
-      <div><label>Item Name</label><input type="text" id="bsName" placeholder="സാധനത്തിന്റെ പേര്" /></div>
+      <div><label>Item Name</label><div class="input-with-eye"><div class="autocomplete-wrapper" style="flex:1;"><input type="text" id="bsName" placeholder="സാധനത്തിന്റെ പേര് / നമ്പർ" autocomplete="off" oninput="onBsNameInput()" /></div><button type="button" id="bsPhotoPreviewBtn" class="eye-photo-btn" onclick="previewBsPhoto()" title="ഫോട്ടോ കാണുക">🖼️ Photo</button></div></div>
+      <div><label>📷 Product Photo (Purchase)</label><input type="file" id="bsPhotoInput" accept="image/*" style="padding:9px 12px; font-size:0.9rem;" /></div>
       <div><label>Barcode</label><div class="scan-input-wrap"><input type="text" id="bsBarcode" placeholder="കോഡ്" /><button type="button" class="cam-scan-btn" onclick="openCameraScanner('bsBarcode')"><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="camBody3d" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#475569"/><stop offset="50%" stop-color="#1e293b"/><stop offset="100%" stop-color="#0f172a"/></linearGradient><linearGradient id="camTop3d" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#82c341"/></linearGradient><radialGradient id="lensGlass3d" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="45%" stop-color="#0284c7"/><stop offset="100%" stop-color="#090d16"/></radialGradient></defs><rect x="20" y="10" width="14" height="8" rx="2" fill="url(#camTop3d)"/><rect x="6" y="17" width="52" height="37" rx="8" fill="url(#camBody3d)" stroke="#94a3b8" stroke-width="1.4"/><rect x="10" y="20" width="44" height="4" rx="2" fill="rgba(255,255,255,0.22)"/><circle cx="49" cy="24" r="3" fill="#facc15"/><circle cx="32" cy="36" r="13" fill="#0f172a" stroke="#cbd5e1" stroke-width="2"/><circle cx="32" cy="36" r="9.5" fill="url(#lensGlass3d)"/><circle cx="28.5" cy="32.5" r="3.2" fill="rgba(255,255,255,0.72)"/></svg></button></div></div>
     </div>
     <div id="bsStep2" class="form-grid" style="display:none;">
@@ -2486,7 +2497,7 @@
     isSyncingNow = true;
     setSyncStatus("syncing", "⏳ Syncing...");
     try {
-      const payload = { accounts, stocks, users, serviceCards, expenseCards, partners, partnerTxns, partnerServices, customLogoData };
+      const payload = { accounts, stocks, users, serviceCards, expenseCards, partners, partnerTxns, partnerServices, contacts, customLogoData };
       const res = await fetch(GOOGLE_SHEET_URL, {
         method: "POST",
         redirect: "follow",
@@ -2526,6 +2537,7 @@
         }
         if (Array.isArray(data.stocks)) stocks = data.stocks;
         if (Array.isArray(data.users)) users = data.users;
+        if (Array.isArray(data.contacts)) contacts = data.contacts;
         if (Array.isArray(data.serviceCards) && data.serviceCards.length) serviceCards = data.serviceCards;
         if (Array.isArray(data.expenseCards) && data.expenseCards.length) expenseCards = data.expenseCards;
         if (Array.isArray(data.partners) && data.partners.length) partners = data.partners;
@@ -2592,6 +2604,7 @@
     localStorage.setItem("digi_accounts_v2", JSON.stringify(accounts));
     localStorage.setItem("digi_stocks_v2", JSON.stringify(stocks));
     localStorage.setItem("digi_users_v2", JSON.stringify(users));
+    localStorage.setItem("digi_contacts_v1", JSON.stringify(contacts));
     localStorage.setItem("digi_service_cards_v3", JSON.stringify(serviceCards));
     localStorage.setItem("digi_expense_cards_v3", JSON.stringify(expenseCards));
     savePartnerStorage();
@@ -3347,7 +3360,8 @@
       </style></head><body>
       <h2>DiGi HuB - Stock List (${getTodayKey()})</h2>
       <table><thead><tr><th>#</th><th>Item</th><th>Barcode</th><th>Qty</th><th>Buy Price</th><th>Sell Price</th><th>Profit/Unit</th></tr></thead>
-      <tbody>${list.map((s, i) => `<tr class="${s.qty <= threshold ? 'low' : ''}"><td>${i+1}</td><td>${s.name}</td><td>${s.barcode || '-'}</td><td>${s.qty}</td><td>Rs.${s.buy}</td><td>Rs.${s.sell}</td><td>Rs.${(s.sell-s.buy).toFixed(2)}</td></tr>`).join("")}</tbody></table></body></html>`;
+      <tbody>${list.map((s, i) => `<tr class="${s.qty <= threshold ? 'low' : ''}"><td>${i+1}</td><td>${s.name}</td><td>${s.barcode || '-'}</td><td>${s.qty}</td><td>Rs.${s.buy}</td><td>Rs.${s.sell}</td><td>Rs.${(s.sell-s.buy).toFixed(2)}</td></tr>`).join("")}</tbody></table>
+</body></html>`;
     const win = window.open("", "_blank", "width=850,height=650");
     if (win) {
       win.document.open();
@@ -3788,7 +3802,8 @@
       </style></head><body>
       <h2>DiGi HuB - ${title} (${getTodayKey()})</h2>
       <table><thead><tr><th>Date</th><th>Type</th><th>Details</th><th>Note</th><th>Mode</th><th>Amount</th><th>Profit</th></tr></thead>
-      <tbody>${list.map(a => `<tr><td>${a.date}</td><td>${a.type}</td><td>${a.cat}</td><td>${a.note||'-'}</td><td>${a.mode}</td><td>Rs.${a.amount}</td><td>${a.type === 'Income' ? 'Rs.' + (a.profit || a.amount) : (a.type === 'Expense' ? '-Rs.' + a.amount : '-')}</td></tr>`).join("")}</tbody></table></body></html>`;
+      <tbody>${list.map(a => `<tr><td>${a.date}</td><td>${a.type}</td><td>${a.cat}</td><td>${a.note||'-'}</td><td>${a.mode}</td><td>Rs.${a.amount}</td><td>${a.type === 'Income' ? 'Rs.' + (a.profit || a.amount) : (a.type === 'Expense' ? '-Rs.' + a.amount : '-')}</td></tr>`).join("")}</tbody></table>
+</body></html>`;
     const win = window.open("", "_blank", "width=850,height=650");
     if (win) {
       win.document.open();
@@ -4045,7 +4060,7 @@
     if (prev) prev.value = formatINR(tot);
   }
 
-  function addBatchStockItem() {
+  async function addBatchStockItem() {
     const name = (document.getElementById("bsName").value || "").trim();
     const barcode = (document.getElementById("bsBarcode").value || "").trim();
     const mrp = parseFloat(document.getElementById("bsMrp").value) || 0;
@@ -4057,9 +4072,23 @@
     const existingStock = stocks.find(s => s.name.toLowerCase() === name.toLowerCase());
     const prevBuy = existingStock ? Number(existingStock.buy || 0) : null;
     const rateMatch = prevBuy === null ? "New" : (Math.abs(prevBuy - buy) < 0.01 ? "✅ Same" : `⚠️ Diff (${formatINR(prevBuy)})`);
+    const photoFile = document.getElementById("bsPhotoInput")?.files?.[0];
+    let photoUrl = "";
+    if (photoFile) {
+      photoUrl = await new Promise((resolve) => {
+        compressImageFile(photoFile, 720, 0.78, async (compressedDataUrl) => {
+          const uploadedUrl = await uploadStockPhotoToDrive(name, compressedDataUrl);
+          resolve(uploadedUrl);
+        });
+      });
+    } else {
+      const matchSt = stocks.find(s => s.name.toLowerCase() === name.toLowerCase());
+      if (matchSt && matchSt.photoUrl) photoUrl = matchSt.photoUrl;
+    }
     const total = +(qty * buy * (1 + gst / 100)).toFixed(2);
-    batchStockItems.push({ name, barcode, mrp, qty, buy, sell, gst, rateMatch, total });
-    ["bsName","bsBarcode","bsMrp","bsBuy","bsSell"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
+    batchStockItems.push({ name, barcode, mrp, qty, buy, sell, gst, rateMatch, total, photoUrl });
+    ["bsName","bsBarcode","bsMrp","bsBuy","bsSell","bsPhotoInput"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
+    const pBtn = document.getElementById("bsPhotoPreviewBtn"); if (pBtn) pBtn.classList.remove("visible");
     document.getElementById("bsQty").value = 1;
     bsStep = 1;
     renderBatchStep();
@@ -4076,7 +4105,7 @@
     if (!tb) return;
     tb.innerHTML = batchStockItems.map((it, i) => `
       <tr>
-        <td>${it.name}</td><td>${it.barcode || "-"}</td><td>${formatINR(it.mrp)}</td>
+        <td>${it.photoUrl ? `<button type="button" class="btn-secondary" style="padding:3px 6px; font-size:0.75rem; margin-right:4px;" onclick="showPhotoPopup('${it.name.replace(/'/g, "\\x27")}','${it.photoUrl}')">🖼️</button>` : ""}${it.name}</td><td>${it.barcode || "-"}</td><td>${formatINR(it.mrp)}</td>
         <td>${it.qty}</td><td>${formatINR(it.buy)}</td><td>${formatINR(it.sell)}</td>
         <td>${it.gst}%</td><td>${it.rateMatch}</td><td>${formatINR(it.total)}</td>
         <td><button class="del-btn" onclick="removeBatchItem(${i})">✕</button></td>
@@ -4100,7 +4129,8 @@
     const htmlContent = `<html><head><title>DiGi HuB Bill</title><style>body{font-family:sans-serif;padding:20px}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border:1px solid #ccc;padding:7px;text-align:left}th{background:#0f172a;color:#fff}</style></head><body>
       <h2>DiGi HuB - ${customerOnly ? "Customer Bill" : "Supplier Purchase Bill"}</h2>
       <p><strong>${customerOnly ? "Customer" : "Supplier"}:</strong> ${sup} | <strong>Invoice:</strong> ${inv} | <strong>Date:</strong> ${dt}</p>
-      <table><thead><tr>${headers.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></body></html>`;
+      <table><thead><tr>${headers.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table>
+</body></html>`;
     const win = window.open("", "_blank", "width=850,height=650");
     if (win) { win.document.write(htmlContent); win.document.close(); win.focus(); setTimeout(()=>win.print(), 300); }
   }
@@ -4115,12 +4145,12 @@
       if (existing) {
         existing.qty += it.qty; existing.buy = it.buy; existing.sell = it.sell || existing.sell;
         existing.mrp = it.mrp || existing.mrp; existing.barcode = it.barcode || existing.barcode;
-        existing.partyName = sup || existing.partyName; existing.invoiceNo = inv || existing.invoiceNo; existing.stockDate = dt;
+        if (it.photoUrl) existing.photoUrl = it.photoUrl; existing.partyName = sup || existing.partyName; existing.invoiceNo = inv || existing.invoiceNo; existing.stockDate = dt;
         existing.gstEnabled = it.gst > 0; existing.gstRate = it.gst;
       } else {
         stocks.push({
           id: Date.now() + Math.random(), name: it.name, barcode: it.barcode, mrp: it.mrp,
-          qty: it.qty, buy: it.buy, sell: it.sell || it.buy, photoUrl: "",
+          qty: it.qty, buy: it.buy, sell: it.sell || it.buy, photoUrl: it.photoUrl || "",
           partyName: sup, invoiceNo: inv, stockDate: dt, gstEnabled: it.gst > 0, gstRate: it.gst
         });
       }
@@ -4132,6 +4162,37 @@
     syncToGoogle();
     closeModal("batchStockModal");
     alert("✅ Batch Stock & Bill സേവ് ചെയ്തു!");
+  }
+
+
+  let modalTempPhoto = { qs: "", cart: "" };
+  function onBsNameInput() {
+    const val = (document.getElementById("bsName")?.value || "").trim().toLowerCase();
+    const btn = document.getElementById("bsPhotoPreviewBtn");
+    if (!btn) return;
+    const item = stocks.find(s => s.name.toLowerCase() === val || (s.barcode && String(s.barcode).toLowerCase() === val));
+    if (item && item.photoUrl) btn.classList.add("visible");
+    else btn.classList.remove("visible");
+  }
+  function previewBsPhoto() {
+    const val = (document.getElementById("bsName")?.value || "").trim().toLowerCase();
+    const item = stocks.find(s => s.name.toLowerCase() === val || (s.barcode && String(s.barcode).toLowerCase() === val));
+    if (item && item.photoUrl) showPhotoPopup(item.name, item.photoUrl);
+    else alert("ഈ സാധനത്തിന് ഫോട്ടോ ചേർത്തിട്ടില്ല.");
+  }
+  function handleModalPhotoUpload(prefix, inputEl) {
+    const file = inputEl?.files?.[0];
+    if (!file) return;
+    const nameVal = (document.getElementById(prefix === "qs" ? "qsItemName" : "cartItemName")?.value || "Stock Item").trim();
+    compressImageFile(file, 720, 0.78, async (compressedDataUrl) => {
+      const url = await uploadStockPhotoToDrive(nameVal, compressedDataUrl);
+      modalTempPhoto[prefix] = url;
+      const eyeBtn = document.getElementById(prefix === "qs" ? "qsPhotoBtn" : "cartPhotoBtn");
+      if (eyeBtn) eyeBtn.classList.add("visible");
+      const item = stocks.find(s => s.name.toLowerCase() === nameVal.toLowerCase());
+      if (item) { item.photoUrl = url; saveLocalOnly(); renderStocks(); }
+      alert("📷 ഫോട്ടോ ചേർത്തു!");
+    });
   }
 
   function renderAll() {
@@ -4157,5 +4218,33 @@
     setSyncStatus("", "☁️ Setup Sync");
   }
 </script>
+
+
+<script>
+window.cartPartyMode = 'Customer';
+function setCartPartyMode(mode) {
+  window.cartPartyMode = mode;
+  var lbl = document.getElementById('cartPartyLabel');
+  var cInp = document.getElementById('cartCustomer');
+  var sInp = document.getElementById('cartSupplier');
+  var cBtn = document.getElementById('cartPartyBtnCustomer');
+  var sBtn = document.getElementById('cartPartyBtnSupplier');
+  if (!lbl || !cInp || !sInp) return;
+  if (mode === 'Supplier') {
+    lbl.textContent = '🏢 സപ്ലയർ (Return / Search)';
+    cInp.style.display = 'none';
+    sInp.style.display = '';
+    if (cBtn) cBtn.className = 'btn-secondary';
+    if (sBtn) sBtn.className = 'btn-primary';
+  } else {
+    lbl.textContent = '👤 കസ്റ്റമർ (Search / Select)';
+    sInp.style.display = 'none';
+    cInp.style.display = '';
+    if (sBtn) sBtn.className = 'btn-secondary';
+    if (cBtn) cBtn.className = 'btn-primary';
+  }
+}
+</script>
+
 </body>
 </html>
