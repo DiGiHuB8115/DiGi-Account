@@ -650,7 +650,35 @@
           <div><label>സാധനത്തിന്റെ പേര്</label><input type="text" id="siName" placeholder="ഉദാ: A4 Paper, Frame" required /><div class="si-photo-inline" style="margin-top:8px; display:flex; flex-direction:column; align-items:flex-start; gap:6px; width:100%;"><div style="display:flex; align-items:center; justify-content:space-between; width:100%; gap:12px;"><button type="button" id="siViewPhotoBtn" onclick="previewStockAddPhoto()" title="ഫോട്ടോ കാണുക" style="display:none; width:46px; height:46px; padding:2px; border:none; background:transparent; cursor:pointer; flex-shrink:0; filter:drop-shadow(0 4px 10px rgba(2,132,199,0.55)); transition:transform 0.18s ease;"><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="eyeIris3d" cx="42%" cy="38%" r="60%"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="45%" stop-color="#0284c7"/><stop offset="85%" stop-color="#0f172a"/><stop offset="100%" stop-color="#020617"/></radialGradient><linearGradient id="eyeRim3d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e2e8f0"/><stop offset="50%" stop-color="#64748b"/><stop offset="100%" stop-color="#1e293b"/></linearGradient></defs><path d="M4 32 C14 14, 50 14, 60 32 C50 50, 14 50, 4 32 Z" fill="#f8fafc" stroke="url(#eyeRim3d)" stroke-width="3.2"/><circle cx="32" cy="32" r="12.5" fill="url(#eyeIris3d)"/><circle cx="32" cy="32" r="5.5" fill="#020617"/><circle cx="27.5" cy="27.5" r="3.4" fill="rgba(255,255,255,0.88)"/><circle cx="36.5" cy="36" r="1.5" fill="rgba(186,230,253,0.75)"/></svg></button><button type="button" class="cam-scan-btn" onclick="document.getElementById('siPhotoInput').click()" title="ഫോട്ടോ ചേർക്കുക" style="width:46px; height:46px; padding:2px; margin-left:auto;"><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cb_u2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#475569"/><stop offset="50%" stop-color="#1e293b"/><stop offset="100%" stop-color="#0f172a"/></linearGradient><linearGradient id="ct_u2" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#82c341"/></linearGradient><radialGradient id="lg_u2" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="45%" stop-color="#0284c7"/><stop offset="100%" stop-color="#090d16"/></radialGradient></defs><rect x="20" y="10" width="14" height="8" rx="2" fill="url(#ct_u2)"/><rect x="6" y="17" width="52" height="37" rx="8" fill="url(#cb_u2)" stroke="#94a3b8" stroke-width="1.4"/><rect x="10" y="20" width="44" height="4" rx="2" fill="rgba(255,255,255,0.22)"/><circle cx="49" cy="24" r="3" fill="#facc15"/><circle cx="32" cy="36" r="13" fill="#0f172a" stroke="#cbd5e1" stroke-width="2"/><circle cx="32" cy="36" r="9.5" fill="url(#lg_u2)"/><circle cx="28.5" cy="32.5" r="3.2" fill="rgba(255,255,255,0.72)"/></svg></button></div><input type="file" id="siPhotoInput" accept="image/*" capture="environment" style="display:none;" onchange="onStockAddPhotoSelected(this)" /><span id="siPhotoStatus" style="font-size:0.82rem; color:var(--income-bright); display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap; max-width:100%; word-break:break-word;"></span></div></div>
           <div><label>എണ്ണം (Qty)</label><input type="number" id="siQty" placeholder="0" min="0" required oninput="calcStockAddProfit()" /></div>
           <div><label>MRP (₹)</label><input type="number" id="siMrp" placeholder="₹0" step="0.01" /></div>
-          <div><label>വാങ്ങുന്ന വില (₹)</label><input type="number" id="siPurchasePrice" placeholder="₹0" step="0.01" required oninput="calcStockAddProfit()" /></div>
+          <div>
+            <label>വാങ്ങുന്ന വില (₹) <small id="siBuyModeBadge" style="color:var(--primary); font-weight:800;">(Per Unit / ഒരെണ്ണത്തിന്)</small></label>
+            <div class="scan-input-wrap">
+              <input type="number" id="siPurchasePrice" placeholder="₹0" step="0.01" required oninput="calcStockAddProfit()" />
+              <button type="button" class="cam-scan-btn" onclick="openBuyPriceUnitModal()" title="വിലയുടെ രീതി & Unit മാറ്റുക (3D)">
+                <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <linearGradient id="boxTop3d" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#38bdf8"/>
+                      <stop offset="100%" stop-color="#0284c7"/>
+                    </linearGradient>
+                    <linearGradient id="boxLeft3d" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#82c341"/>
+                      <stop offset="100%" stop-color="#15803d"/>
+                    </linearGradient>
+                    <linearGradient id="boxRight3d" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#1e293b"/>
+                      <stop offset="100%" stop-color="#0f172a"/>
+                    </linearGradient>
+                  </defs>
+                  <polygon points="32,8 56,20 32,32 8,20" fill="url(#boxTop3d)" stroke="#e0f2fe" stroke-width="1.5"/>
+                  <polygon points="8,20 32,32 32,56 8,44" fill="url(#boxLeft3d)" stroke="#dcfce7" stroke-width="1.5"/>
+                  <polygon points="56,20 32,32 32,56 56,44" fill="url(#boxRight3d)" stroke="#94a3b8" stroke-width="1.5"/>
+                  <circle cx="32" cy="20" r="3.5" fill="#facc15"/>
+                </svg>
+              </button>
+            </div>
+            <small id="siBuyCalcHint" style="display:block; margin-top:4px; font-size:0.78rem; color:var(--income-bright);"></small>
+          </div>
           <div><label>വിൽക്കുന്ന വില (₹)</label><input type="number" id="siSellingPrice" placeholder="₹0" step="0.01" required oninput="calcStockAddProfit()" /></div>
           
           <div><label>📅 Stock Date (Auto / Manual)</label><input type="date" id="siDate" /></div>
@@ -1361,6 +1389,55 @@
       <button type="button" class="btn-secondary" onclick="closeCropModal()">✕ Cancel</button>
       <button type="button" class="btn-action btn-income" style="padding:10px;" onclick="applyCropAndSave()">✂️ Crop &amp; Add</button>
     </div>
+  </div>
+</div>
+
+<!-- MODAL 15: Purchase Price Mode & Unit Settings -->
+<div class="modal-overlay" id="buyPriceUnitModal">
+  <div class="modal-box" style="max-width: 440px;">
+    <div class="modal-header">
+      <h3>📦 വാങ്ങുന്ന വില &amp; Unit സെറ്റിംഗ്സ്</h3>
+      <button type="button" class="close-btn" onclick="closeModal('buyPriceUnitModal')">✕</button>
+    </div>
+
+    <div class="form-group">
+      <label>നിങ്ങൾ അടിക്കുന്ന "വാങ്ങുന്ന വില" ഏതിനാണ്?</label>
+      <div class="toggle-row">
+        <button type="button" class="mode-btn active" id="bpModeUnitBtn" onclick="setBuyPriceMode('UNIT')">
+          1️⃣ ഒരെണ്ണത്തിന് (Per Unit)
+        </button>
+        <button type="button" class="mode-btn" id="bpModeTotalBtn" onclick="setBuyPriceMode('TOTAL')">
+          📦 മൊത്തം / ബോക്സിന് (Total)
+        </button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Unit തിരഞ്ഞെടുക്കുക (Piece / Box / Kg / Pkt...)</label>
+      <select id="bpUnitSelect">
+        <option value="Piece">Piece (എണ്ണം)</option>
+        <option value="Box">Box (ബോക്സ്)</option>
+        <option value="Kg">Kg (കിലോഗ്രാം)</option>
+        <option value="Gram">Gram (ഗ്രാം)</option>
+        <option value="Litre">Litre (ലിറ്റർ)</option>
+        <option value="Pack">Pack (പാക്കറ്റ്)</option>
+        <option value="Meter">Meter (മീറ്റർ)</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>1 Unit-ൽ എത്ര എണ്ണം/അളവ്? (Qty per Unit)</label>
+      <input type="number" id="bpQtyPerUnit" value="1" min="0.01" step="0.01" />
+    </div>
+
+    <div class="profit-bar" id="bpPreviewBar" style="margin-bottom:14px;">
+      <span>ഒരു Unit വില: <strong id="bpUnitPricePreview" style="color:var(--income-bright);">₹0</strong></span>
+      <span>ആകെ: <strong id="bpTotalPricePreview" style="color:var(--primary);">₹0</strong></span>
+    </div>
+
+    <button type="button" class="btn-action btn-income" onclick="applyBuyPriceUnitModal()">
+      ✅ ശരി, Apply ചെയ്യുക
+    </button>
   </div>
 </div>
 
@@ -3075,16 +3152,94 @@
   }
 
   // --- STOCK ---
+  let stockBuyPriceMode = "UNIT"; // "UNIT" | "TOTAL"
+  let stockSelectedUnit = "Piece";
+  let stockQtyPerUnit = 1;
+
+  function openBuyPriceUnitModal() {
+    setBuyPriceMode(stockBuyPriceMode);
+    const unitSel = document.getElementById("bpUnitSelect");
+    const qpuInp = document.getElementById("bpQtyPerUnit");
+    if (unitSel) unitSel.value = stockSelectedUnit;
+    if (qpuInp) qpuInp.value = stockQtyPerUnit;
+    updateBuyPriceModalPreview();
+    document.getElementById("buyPriceUnitModal").classList.add("open");
+  }
+
+  function setBuyPriceMode(mode) {
+    stockBuyPriceMode = mode === "TOTAL" ? "TOTAL" : "UNIT";
+    const uBtn = document.getElementById("bpModeUnitBtn");
+    const tBtn = document.getElementById("bpModeTotalBtn");
+    if (uBtn) uBtn.className = "mode-btn" + (stockBuyPriceMode === "UNIT" ? " active" : "");
+    if (tBtn) tBtn.className = "mode-btn" + (stockBuyPriceMode === "TOTAL" ? " active-green" : "");
+    updateBuyPriceModalPreview();
+  }
+
+  function updateBuyPriceModalPreview() {
+    const qty = parseFloat(document.getElementById("siQty")?.value) || 0;
+    const rawBuy = parseFloat(document.getElementById("siPurchasePrice")?.value) || 0;
+    const uEl = document.getElementById("bpUnitPricePreview");
+    const tEl = document.getElementById("bpTotalPricePreview");
+    if (!uEl || !tEl) return;
+    if (stockBuyPriceMode === "TOTAL") {
+      uEl.textContent = formatINR(qty > 0 ? rawBuy / qty : 0);
+      tEl.textContent = formatINR(rawBuy);
+    } else {
+      uEl.textContent = formatINR(rawBuy);
+      tEl.textContent = formatINR(rawBuy * qty);
+    }
+  }
+
+  function applyBuyPriceUnitModal() {
+    const unitSel = document.getElementById("bpUnitSelect");
+    const qpuInp = document.getElementById("bpQtyPerUnit");
+    if (unitSel) stockSelectedUnit = unitSel.value;
+    if (qpuInp) stockQtyPerUnit = parseFloat(qpuInp.value) || 1;
+
+    const badge = document.getElementById("siBuyModeBadge");
+    if (badge) {
+      badge.textContent = stockBuyPriceMode === "TOTAL"
+        ? `(Total / ആകെ വില - ${stockSelectedUnit})`
+        : `(Per Unit / ഒരെണ്ണത്തിന് - ${stockSelectedUnit})`;
+    }
+
+    closeModal("buyPriceUnitModal");
+    calcStockAddProfit();
+  }
+
+  function getEffectiveUnitBuyPrice() {
+    const qty = parseFloat(document.getElementById("siQty").value) || 0;
+    const rawBuy = parseFloat(document.getElementById("siPurchasePrice").value) || 0;
+    if (stockBuyPriceMode === "TOTAL") {
+      return qty > 0 ? (rawBuy / qty) : 0;
+    }
+    return rawBuy;
+  }
+
   function calcStockAddProfit() {
     const qty = parseFloat(document.getElementById("siQty").value) || 0;
-    const buy = parseFloat(document.getElementById("siPurchasePrice").value) || 0;
+    const rawBuy = parseFloat(document.getElementById("siPurchasePrice").value) || 0;
     const sell = parseFloat(document.getElementById("siSellingPrice").value) || 0;
+    const unitBuy = getEffectiveUnitBuyPrice();
+
+    const hint = document.getElementById("siBuyCalcHint");
+    if (hint) {
+      if (stockBuyPriceMode === "TOTAL" && qty > 0 && rawBuy > 0) {
+        hint.textContent = `1 എണ്ണത്തിന് വാങ്ങിയ വില: ${formatINR(unitBuy)} (ആകെ: ${formatINR(rawBuy)})`;
+      } else if (stockBuyPriceMode === "UNIT" && qty > 0 && rawBuy > 0) {
+        hint.textContent = `ആകെ വാങ്ങിയ വില (${qty} ${stockSelectedUnit}): ${formatINR(rawBuy * qty)}`;
+      } else {
+        hint.textContent = "";
+      }
+    }
+
     const gstOn = !!document.getElementById("siGstToggle")?.checked;
     const gstPct = gstOn ? (parseFloat(document.getElementById("siGstRateSelect")?.value) || 0) : 0;
     const lbl = document.getElementById("siGstStatusLabel");
     if (lbl) lbl.textContent = gstOn ? `ON (${gstPct}%)` : "OFF";
-    document.getElementById("addUnitProfit").textContent = formatINR(sell - buy) + (gstOn && gstPct > 0 ? ` (+${gstPct}% GST)` : "");
-    document.getElementById("addTotalProfit").textContent = formatINR((sell - buy) * qty);
+    const unitProfit = sell - unitBuy;
+    document.getElementById("addUnitProfit").textContent = formatINR(unitProfit) + (gstOn && gstPct > 0 ? ` (+${gstPct}% GST)` : "");
+    document.getElementById("addTotalProfit").textContent = formatINR(unitProfit * qty);
   }
 
   function compressImageFile(file, maxDim, quality, callback) {
@@ -3142,7 +3297,12 @@
     const name = document.getElementById("siName").value.trim();
     const barcode = (document.getElementById("siBarcode")?.value || "").trim();
     const qty = parseInt(document.getElementById("siQty").value, 10) || 0;
-    const buy = parseFloat(document.getElementById("siPurchasePrice").value) || 0;
+    const buy = +getEffectiveUnitBuyPrice().toFixed(2);
+    const mrp = parseFloat(document.getElementById("siMrp")?.value) || 0;
+    const partyName = (document.getElementById("siPartyName")?.value || "").trim();
+    const partyPhone = (document.getElementById("siPartyPhone")?.value || "").trim();
+    const invoiceNo = (document.getElementById("siInvoiceNo")?.value || "").trim();
+    const stockDate = isoToDdmmyyyy(document.getElementById("siDate")?.value || "");
     const sell = parseFloat(document.getElementById("siSellingPrice").value) || 0;
     const gstEnabled = !!document.getElementById("siGstToggle")?.checked;
     const gstRate = gstEnabled ? (parseFloat(document.getElementById("siGstRateSelect")?.value) || 0) : 0;
@@ -3161,11 +3321,23 @@
     const existing = stocks.find(s => s.name.toLowerCase() === name.toLowerCase());
     if (existing) {
       existing.qty += qty; existing.buy = buy; existing.sell = sell;
+      if (mrp) existing.mrp = mrp;
       if (photoUrl) existing.photoUrl = photoUrl;
       if (barcode) existing.barcode = barcode;
+      existing.unit = stockSelectedUnit;
+      existing.qtyPerUnit = stockQtyPerUnit;
+      existing.buyPriceMode = stockBuyPriceMode;
+      if (partyName) existing.partyName = partyName;
+      if (partyPhone) existing.partyPhone = partyPhone;
+      if (invoiceNo) existing.invoiceNo = invoiceNo;
+      if (stockDate) existing.stockDate = stockDate;
       existing.gstEnabled = gstEnabled; existing.gstRate = gstRate;
     } else {
-      stocks.push({ id: Date.now() + Math.random(), name, barcode, qty, buy, sell, photoUrl, gstEnabled, gstRate });
+      stocks.push({
+        id: Date.now() + Math.random(), name, barcode, qty, unit: stockSelectedUnit,
+        qtyPerUnit: stockQtyPerUnit, buyPriceMode: stockBuyPriceMode, mrp, buy, sell,
+        photoUrl, partyName, partyPhone, invoiceNo, stockDate, gstEnabled, gstRate
+      });
     }
     saveLocalOnly(); renderStocks();
     document.getElementById("stockForm").reset(); stockAddPreviewUrl = ""; const sSt = document.getElementById("siPhotoStatus"); if (sSt) sSt.innerHTML = ""; const sVb = document.getElementById("siViewPhotoBtn"); if (sVb) sVb.style.display = "none"; calcStockAddProfit();
@@ -3920,7 +4092,27 @@
     const file = document.getElementById("ctPhotoInput")?.files?.[0];
     let photoUrl = "";
     if (file) {
-      photoUrl = await new Promise((resolve) => compressImageFile(file, 360, 0.8, resolve));
+      photoUrl = await new Promise((resolve) => {
+        compressImageFile(file, 360, 0.8, async (dataUrl) => {
+          if (!GOOGLE_SHEET_URL) { resolve(dataUrl); return; }
+          try {
+            const res = await fetch(GOOGLE_SHEET_URL, {
+              method: "POST",
+              redirect: "follow",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({
+                action: "uploadContactPhoto",
+                fileName: document.getElementById("ctName").value.trim() || "Contact",
+                imageBase64: dataUrl
+              })
+            });
+            const data = await res.json();
+            resolve((data.status === "success" && data.photoUrl) ? data.photoUrl : dataUrl);
+          } catch (_) {
+            resolve(dataUrl);
+          }
+        });
+      });
     }
     contacts.unshift({
       id: Date.now() + Math.random(),

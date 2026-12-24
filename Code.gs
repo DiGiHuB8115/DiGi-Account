@@ -1,0 +1,249 @@
+// =========================================================
+// DiGi HuB - Accounts, Stock, Partners & Contacts (Code.gs)
+// Google Drive Auto Photo Upload + Full Multi-Device Sync
+// =========================================================
+
+const ADMIN_PASSWORD = "Aby@1225";
+const DRIVE_FOLDER_NAME = "DiGiHuB_Stock_Photos";
+
+function getOrCreatePhotoFolder() {
+  const folders = DriveApp.getFoldersByName(DRIVE_FOLDER_NAME);
+  if (folders.hasNext()) return folders.next();
+  const folder = DriveApp.createFolder(DRIVE_FOLDER_NAME);
+  folder.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  return folder;
+}
+
+function getOrCreateSheet(ss, name, headers) {
+  let sh = ss.getSheetByName(name);
+  if (!sh) {
+    sh = ss.insertSheet(name);
+    if (headers && headers.length) {
+      sh.appendRow(headers);
+      sh.getRange(1, 1, 1, headers.length).setFontWeight("bold");
+    }
+  }
+  return sh;
+}
+
+function saveBase64ImageToDrive(fileName, dataUrl) {
+  try {
+    if (!dataUrl || typeof dataUrl !== "string") return "";
+    if (dataUrl.startsWith("http")) return dataUrl;
+    const parts = dataUrl.split(",");
+    if (parts.length < 2) return "";
+    const meta = parts[0];
+    const base64 = parts[1];
+    const mimeMatch = meta.match(/data:(.*?);base64/);
+    const mimeType = mimeMatch ? mimeMatch[1] : "image/jpeg";
+    const ext = mimeType.includes("png") ? "png" : "jpg";
+    const safeName = String(fileName || "DiGiHuB_Photo").replace(/[^a-zA-Z0-9_-]/g, "_") + "_" + Date.now() + "." + ext;
+    const blob = Utilities.newBlob(Utilities.base64Decode(base64), mimeType, safeName);
+    const folder = getOrCreatePhotoFolder();
+    const file = folder.createFile(blob);
+    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    return "https://drive.google.com/uc?export=view&id=" + file.getId();
+  } catch (err) {
+    return dataUrl;
+  }
+}
+
+function readSheetAsJson(ss, sheetName) {
+  const sh = ss.getSheetByName(sheetName);
+  if (!sh) return [];
+  const data = sh.getDataRange().getValues();
+  if (data.length < 2) return [];
+  const headers = data[0];
+  const rows = [];
+  for (let i = 1; i < data.length; i++) {
+    const obj = {};
+    let hasVal = false;
+    for (let j = 0; j < headers.length; j++) {
+      const k = headers[j];
+      const v = data[i][j];
+      if (v !== "" && v !== null && v !== undefined) hasVal = true;
+      obj[k] = v;
+    }
+    if (hasVal) rows.push(obj);
+  }
+  return rows;
+}
+
+function writeJsonToSheet(ss, sheetName, headers, arr) {
+  const sh = getOrCreateSheet(ss, sheetName, headers);
+  sh.clearContents();
+  sh.appendRow(headers);
+  sh.getRange(1, 1, 1, headers.length).setFontWeight("bold");
+  if (!Array.isArray(arr) || !arr.length) return;
+  const rows = arr.map(item => headers.map(h => {
+    const val = item[h];
+    if (typeof val === "object" && val !== null) return JSON.stringify(val);
+    return val === undefined || val === null ? "" : val;
+  }));
+  sh.getRange(2, 1, rows.length, headers.length).setValues(rows);
+}
+
+function saveConfigValue(ss, key, value) {
+  const sh = getOrCreateSheet(ss, "Config", ["key", "value"]);
+  const data = sh.getDataRange().getValues();
+  for (let i = 1; i < data.length; i++) {
+    if (data[i][0] === key) {
+      sh.getRange(i + 1, 2).setValue(value);
+      return;
+    }
+  }
+  sh.appendRow([key, value]);
+}
+
+function readConfigMap(ss) {
+  const sh = ss.getSheetByName("Config");
+  const map = {};
+  if (!sh) return map;
+  const data = sh.getDataRange().getValues();
+  for (let i = 1; i < data.length; i++) {
+    if (data[i][0]) map[data[i][0]] = data[i][1];
+  }
+  return map;
+}
+
+function jsonResp(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet(e) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const accounts = readSheetAsJson(ss, "Accounts");
+    const stocks = readSheetAsJson(ss, "Stocks").map(s => ({
+      ...s,
+      id: Number(s.id) || Date.now(),
+      qty: Number(s.qty) || 0,
+      mrp: Number(s.mrp) || 0,
+      buy: Number(s.buy) || 0,
+      sell: Number(s.sell) || 0,
+      gstEnabled: s.gstEnabled === true || s.gstEnabled === "true",
+      gstRate: Number(s.gstRate) || 0,
+      qtyPerUnit: Number(s.qtyPerUnit) || 1,
+      unit: s.unit || "Piece",
+      buyPriceMode: s.buyPriceMode || "UNIT"
+    }));
+    const users = readSheetAsJson(ss, "Users");
+    const contacts = readSheetAsJson(ss, "Contacts");
+    const partners = readSheetAsJson(ss, "Partners");
+    const partnerTxns = readSheetAsJson(ss, "PartnerTxns");
+    const cfg = readConfigMap(ss);
+
+    let serviceCards = [];
+    let expenseCards = [];
+    let partnerServices = {};
+    try { serviceCards = JSON.parse(cfg.serviceCards || "[]"); } catch (_) {}
+    try { expenseCards = JSON.parse(cfg.expenseCards || "[]"); } catch (_) {}
+    try { partnerServices = JSON.parse(cfg.partnerServices || "{}"); } catch (_) {}
+
+    return jsonResp({
+      status: "ok",
+      accounts,
+      stocks,
+      users,
+      contacts,
+      partners,
+      partnerTxns,
+      serviceCards,
+      expenseCards,
+      partnerServices,
+      customLogoData: cfg.customLogoData || ""
+    });
+  } catch (err) {
+    return jsonResp({ status: "error", message: err.toString() });
+  }
+}
+
+function doPost(e) {
+  try {
+    const body = JSON.parse(e.postData.contents || "{}");
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+
+    if (body.action === "verifyPass") {
+      return jsonResp({
+        status: body.password === ADMIN_PASSWORD ? "success" : "error",
+        message: body.password === ADMIN_PASSWORD ? "OK" : "Invalid password"
+      });
+    }
+
+    if (body.action === "uploadStockPhoto") {
+      const url = saveBase64ImageToDrive(body.fileName || "Stock", body.imageBase64);
+      return jsonResp({ status: "success", photoUrl: url });
+    }
+
+    if (body.action === "uploadContactPhoto") {
+      const url = saveBase64ImageToDrive("Contact_" + (body.fileName || "Logo"), body.imageBase64);
+      return jsonResp({ status: "success", photoUrl: url });
+    }
+
+    if (Array.isArray(body.accounts)) {
+      writeJsonToSheet(ss, "Accounts",
+        ["id", "date", "type", "cat", "note", "mode", "amount", "profit"],
+        body.accounts
+      );
+    }
+
+    if (Array.isArray(body.stocks)) {
+      const cleanStocks = body.stocks.map(s => ({
+        ...s,
+        photoUrl: (s.photoUrl && String(s.photoUrl).startsWith("data:image"))
+          ? saveBase64ImageToDrive(s.name || "Stock", s.photoUrl)
+          : (s.photoUrl || "")
+      }));
+      writeJsonToSheet(ss, "Stocks",
+        ["id", "name", "barcode", "qty", "unit", "qtyPerUnit", "buyPriceMode", "mrp", "buy", "sell", "photoUrl", "gstEnabled", "gstRate", "partyName", "partyPhone", "invoiceNo", "stockDate"],
+        cleanStocks
+      );
+    }
+
+    if (Array.isArray(body.contacts)) {
+      const cleanContacts = body.contacts.map(c => ({
+        ...c,
+        photoUrl: (c.photoUrl && String(c.photoUrl).startsWith("data:image"))
+          ? saveBase64ImageToDrive("Contact_" + (c.name || "Party"), c.photoUrl)
+          : (c.photoUrl || "")
+      }));
+      writeJsonToSheet(ss, "Contacts",
+        ["id", "type", "name", "phone", "email", "gstin", "address", "photoUrl"],
+        cleanContacts
+      );
+    }
+
+    if (Array.isArray(body.users)) {
+      writeJsonToSheet(ss, "Users", ["id", "name", "role"], body.users);
+    }
+
+    if (Array.isArray(body.partners)) {
+      writeJsonToSheet(ss, "Partners", ["id", "name"], body.partners);
+    }
+
+    if (Array.isArray(body.partnerTxns)) {
+      writeJsonToSheet(ss, "PartnerTxns",
+        ["id", "date", "partnerId", "type", "custName", "custPhone", "workName", "desc", "amt", "charge", "partnerTotal", "profit", "mode", "status"],
+        body.partnerTxns
+      );
+    }
+
+    if (Array.isArray(body.serviceCards)) {
+      saveConfigValue(ss, "serviceCards", JSON.stringify(body.serviceCards));
+    }
+    if (Array.isArray(body.expenseCards)) {
+      saveConfigValue(ss, "expenseCards", JSON.stringify(body.expenseCards));
+    }
+    if (body.partnerServices && typeof body.partnerServices === "object") {
+      saveConfigValue(ss, "partnerServices", JSON.stringify(body.partnerServices));
+    }
+    if (typeof body.customLogoData === "string" && body.customLogoData) {
+      saveConfigValue(ss, "customLogoData", body.customLogoData);
+    }
+
+    return jsonResp({ status: "success", message: "Synced to Google Sheet & Drive" });
+  } catch (err) {
+    return jsonResp({ status: "error", message: err.toString() });
+  }
+}
