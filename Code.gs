@@ -310,3 +310,50 @@ function doPost(e) {
     return jsonResp({ status: "error", message: err.toString() });
   }
 }
+
+// --- EXPLICIT DELETE SYNC (v46) ---
+function dhDeleteRowById(ss, sheetName, targetId) {
+  const sh = ss.getSheetByName(sheetName);
+  if (!sh) return false;
+  const data = sh.getDataRange().getValues();
+  if (data.length < 2) return false;
+  const headers = data[0];
+  const idCol = headers.indexOf("id");
+  if (idCol === -1) return false;
+  const targetStr = String(targetId);
+  let removed = false;
+  for (let i = data.length - 1; i >= 1; i--) {
+    if (String(data[i][idCol]) === targetStr) {
+      sh.deleteRow(i + 1);
+      removed = true;
+    }
+  }
+  return removed;
+}
+
+const _dhOrigDoPostV46 = doPost;
+doPost = function(e) {
+  try {
+    const body = JSON.parse((e && e.postData && e.postData.contents) || "{}");
+    if (body.action === "deleteRecord") {
+      const ss = SpreadsheetApp.getActiveSpreadsheet();
+      if (body.password && body.password !== ADMIN_PASSWORD) {
+        return jsonResp({ status: "error", message: "Invalid password" });
+      }
+      const map = {
+        accounts: "Accounts",
+        stocks: "Stocks",
+        contacts: "Contacts",
+        users: "Users",
+        partners: "Partners",
+        partnerTxns: "PartnerTxns"
+      };
+      const sheetName = map[String(body.entity || "")];
+      const deleted = (sheetName && body.id !== undefined && body.id !== null && body.id !== "")
+        ? dhDeleteRowById(ss, sheetName, body.id)
+        : false;
+      return jsonResp({ status: "success", deleted: deleted, entity: body.entity, id: body.id });
+    }
+  } catch (_) {}
+  return _dhOrigDoPostV46(e);
+};
