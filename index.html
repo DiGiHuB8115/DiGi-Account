@@ -643,8 +643,128 @@
   <!-- 3. STOCK TAB -->
   <section id="stock" class="section">
     <div class="glass">
-      <div class="panel-title"><span>➕ പുതിയ സ്റ്റോക്ക് ചേർക്കുക</span></div>
-      <form id="stockForm">
+      <div class="stock-toolbar-row" style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:nowrap; width:100%; margin-bottom:14px; overflow-x:auto;">
+        <!-- 1. 3D Prev Bill Arrow (⬅️) -->
+        <button type="button" class="st-tb-btn" onclick="switchStockBillByOffset(-1)" title="മുമ്പത്തെ ബില്ലിലേക്ക് (Previous Bill)"
+                style="flex:1 1 0; max-width:46px; height:42px; border:none; background:transparent; cursor:pointer; padding:0; display:inline-flex; align-items:center; justify-content:center; filter:drop-shadow(0 3px 6px rgba(0,159,227,0.45));">
+          <svg viewBox="0 0 64 64" width="34" height="34" xmlns="http://www.w3.org/2000/svg">
+            <defs><radialGradient id="arrL3d" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0369a1"/></radialGradient></defs>
+            <circle cx="32" cy="32" r="26" fill="url(#arrL3d)" stroke="#bae6fd" stroke-width="2"/>
+            <path d="M36 18 L20 32 L36 46" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+
+        <!-- 2. Red 3D Plus Button (New Bill) -->
+        <button type="button" class="st-tb-btn" onclick="createNewStockBillTab()" title="പുതിയ ബിൽ തുറക്കുക"
+                style="flex:1 1 0; max-width:48px; height:42px; border:none; background:transparent; cursor:pointer; padding:0; display:inline-flex; align-items:center; justify-content:center; filter:drop-shadow(0 4px 8px rgba(220,38,38,0.5));">
+          <svg viewBox="0 0 64 64" width="38" height="38" xmlns="http://www.w3.org/2000/svg">
+            <defs><radialGradient id="redPlus3d" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#ff6b6b"/><stop offset="55%" stop-color="#dc2626"/><stop offset="100%" stop-color="#7f1d1d"/></radialGradient></defs>
+            <circle cx="32" cy="32" r="27" fill="url(#redPlus3d)" stroke="#fecaca" stroke-width="2"/>
+            <rect x="27" y="15" width="10" height="34" rx="4" fill="#ffffff"/>
+            <rect x="15" y="27" width="34" height="10" rx="4" fill="#ffffff"/>
+            <ellipse cx="24" cy="18" rx="9" ry="4" fill="rgba(255,255,255,0.32)" transform="rotate(-25 24 18)"/>
+          </svg>
+        </button>
+
+        <!-- 3. 3D Next Bill Arrow (➡️) -->
+        <button type="button" class="st-tb-btn" onclick="switchStockBillByOffset(1)" title="അടുത്ത ബില്ലിലേക്ക് (Next Bill)"
+                style="flex:1 1 0; max-width:46px; height:42px; border:none; background:transparent; cursor:pointer; padding:0; display:inline-flex; align-items:center; justify-content:center; filter:drop-shadow(0 3px 6px rgba(0,159,227,0.45));">
+          <svg viewBox="0 0 64 64" width="34" height="34" xmlns="http://www.w3.org/2000/svg">
+            <defs><radialGradient id="arrR3d" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0369a1"/></radialGradient></defs>
+            <circle cx="32" cy="32" r="26" fill="url(#arrR3d)" stroke="#bae6fd" stroke-width="2"/>
+            <path d="M28 18 L44 32 L28 46" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+
+        <!-- 4. 3D MSN Supplier/Invoice/Date Popup Button -->
+        <button type="button" class="st-tb-btn" onclick="openSupplierInvoicePopup()" title="സപ്ലയർ, ഇൻവോയ്‌സ്, ഡേറ്റ് തിരഞ്ഞെടുക്കുക"
+                style="flex:1 1 0; max-width:46px; height:42px; border:none; background:transparent; cursor:pointer; padding:0; display:inline-flex; align-items:center; justify-content:center; filter:drop-shadow(0 3px 7px rgba(0,159,227,0.45));">
+          <svg viewBox="0 0 64 64" width="34" height="34" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="msnHeadG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0284c7"/></linearGradient>
+              <linearGradient id="msnBodyG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#82c341"/><stop offset="100%" stop-color="#15803d"/></linearGradient>
+            </defs>
+            <circle cx="32" cy="20" r="11" fill="url(#msnHeadG)" stroke="#e0f2fe" stroke-width="1.5"/>
+            <path d="M12 52 C12 37, 52 37, 52 52 C52 56, 48 58, 44 58 L20 58 C16 58, 12 56, 12 52 Z" fill="url(#msnBodyG)" stroke="#dcfce7" stroke-width="1.5"/>
+            <circle cx="28" cy="17" r="2.8" fill="rgba(255,255,255,0.65)"/>
+          </svg>
+        </button>
+
+        <!-- 5. 3D Floppy Disk Save Draft Icon -->
+        <button type="button" class="st-tb-btn" onclick="saveCurrentStockAsDraft(true)" title="ഡ്രാഫ്റ്റായി സേവ് ചെയ്യുക"
+                style="flex:1 1 0; max-width:46px; height:42px; border:none; background:transparent; cursor:pointer; padding:0; display:inline-flex; align-items:center; justify-content:center; filter:drop-shadow(0 3px 7px rgba(0,0,0,0.45));">
+          <svg viewBox="0 0 64 64" width="34" height="34" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="flpBody3d" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0369a1"/></linearGradient>
+              <linearGradient id="flpMetal3d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f8fafc"/><stop offset="100%" stop-color="#94a3b8"/></linearGradient>
+            </defs>
+            <path d="M10 8 L46 8 L56 18 L56 54 C56 56, 54 58, 52 58 L10 58 C8 58, 6 56, 6 54 L6 12 C6 10, 8 8, 10 8 Z" fill="url(#flpBody3d)" stroke="#bae6fd" stroke-width="1.4"/>
+            <rect x="18" y="8" width="24" height="17" rx="2" fill="url(#flpMetal3d)"/>
+            <rect x="33" y="11" width="5" height="10" rx="1" fill="#0f172a"/>
+            <rect x="14" y="34" width="36" height="20" rx="3" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+            <line x1="20" y1="41" x2="44" y2="41" stroke="#0284c7" stroke-width="2" stroke-linecap="round"/>
+            <line x1="20" y1="47" x2="38" y2="47" stroke="#82c341" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+
+        <!-- 6. 3D Folder Drafts Icon -->
+        <button type="button" class="st-tb-btn" id="draftsFolderBtn" onclick="openDraftsModal()" title="സേവ് ചെയ്ത ഡ്രാഫ്റ്റുകൾ (3D Folder)"
+                style="position:relative; flex:1 1 0; max-width:46px; height:42px; border:none; background:transparent; cursor:pointer; padding:0; display:inline-flex; align-items:center; justify-content:center; filter:drop-shadow(0 3px 7px rgba(245,158,11,0.45));">
+          <svg viewBox="0 0 64 64" width="36" height="36" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="fldBack3d" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></linearGradient>
+              <linearGradient id="fldFront3d" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fde047"/><stop offset="55%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#d97706"/></linearGradient>
+            </defs>
+            <path d="M6 16 C6 12, 9 10, 13 10 L25 10 L30 16 L54 16 C57 16, 59 18, 59 21 L59 50 C59 53, 57 55, 54 55 L11 55 C8 55, 6 53, 6 50 Z" fill="url(#fldBack3d)"/>
+            <rect x="12" y="19" width="40" height="20" rx="3" fill="#f8fafc" opacity="0.94"/>
+            <path d="M4 26 C4 23, 6 21, 9 21 L55 21 C58 21, 60 23, 60 26 L57 51 C56.7 53.5, 54.5 55, 52 55 L12 55 C9.5 55, 7.3 53.5, 7 51 Z" fill="url(#fldFront3d)" stroke="#fef9c3" stroke-width="1.2"/>
+          </svg>
+          <span id="draftsCountBadge" style="display:none; position:absolute; top:0px; right:0px; background:#ef4444; color:#fff; border-radius:999px; min-width:18px; height:18px; padding:0 4px; font-size:0.7rem; align-items:center; justify-content:center; font-weight:900; box-shadow:0 2px 6px rgba(239,68,68,0.65);">0</span>
+        </button>
+
+        <!-- 7. 3D Eye Icon (Live Print / Letterhead Preview) -->
+        <button type="button" class="st-tb-btn" onclick="openBillPreviewModal()" title="ബിൽ പ്രിന്റ് പ്രിവ്യൂ കാണുക"
+                style="flex:1 1 0; max-width:46px; height:42px; border:none; background:transparent; cursor:pointer; padding:0; display:inline-flex; align-items:center; justify-content:center; filter:drop-shadow(0 3px 8px rgba(56,189,248,0.5));">
+          <svg viewBox="0 0 64 64" width="36" height="36" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="topEyeIris3d" cx="42%" cy="38%" r="60%">
+                <stop offset="0%" stop-color="#7dd3fc"/>
+                <stop offset="45%" stop-color="#0284c7"/>
+                <stop offset="85%" stop-color="#0f172a"/>
+                <stop offset="100%" stop-color="#020617"/>
+              </radialGradient>
+              <linearGradient id="topEyeRim3d" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#e2e8f0"/>
+                <stop offset="50%" stop-color="#64748b"/>
+                <stop offset="100%" stop-color="#1e293b"/>
+              </linearGradient>
+            </defs>
+            <path d="M4 32 C14 14, 50 14, 60 32 C50 50, 14 50, 4 32 Z" fill="#f8fafc" stroke="url(#topEyeRim3d)" stroke-width="3.2"/>
+            <circle cx="32" cy="32" r="12.5" fill="url(#topEyeIris3d)"/>
+            <circle cx="32" cy="32" r="5.5" fill="#020617"/>
+            <circle cx="27.5" cy="27.5" r="3.4" fill="rgba(255,255,255,0.88)"/>
+            <circle cx="36.5" cy="36" r="1.5" fill="rgba(186,230,253,0.75)"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Multi-Bill Tabs Strip (Shows open bills when user clicks Red 3D '+') -->
+      <div id="multiBillTabsBar" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; align-items:center;"></div>
+
+      <!-- Compact Selected Bill Info Strip (shows Date / Invoice / Supplier, click to edit) -->
+      <div id="selectedBillSummaryBar" onclick="openSupplierInvoicePopup()"
+           style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:10px 14px; margin-bottom:14px; border-radius:14px; background:rgba(0,159,227,0.1); border:1px dashed rgba(0,159,227,0.45); cursor:pointer; font-size:0.88rem;">
+        <span id="sumDateDisp">📅 Date: --/--/----</span>
+        <span id="sumInvDisp">🧾 Invoice: -</span>
+        <span id="sumSupDisp" style="color:var(--primary); font-weight:800;">🏭 Supplier: തിരഞ്ഞെടുക്കൂ</span>
+      </div>
+
+      <form id="stockForm" oninput="autoSaveStockDraft()" onchange="autoSaveStockDraft()">
+        <!-- Hidden synced fields for Supplier / Invoice / Date -->
+        <input type="hidden" id="siPartyName" />
+        <input type="hidden" id="siInvoiceNo" />
+        <input type="hidden" id="siDate" />
+        <input type="hidden" id="siPartyPhone" />
         <div class="form-grid">
           <div><label>🔍 Barcode (Optional)</label><div class="scan-input-wrap"><input type="text" id="siBarcode" placeholder="സ്കാൻ ചെയ്യുക / ടൈപ്പ് ചെയ്യുക" oninput="handleSiBarcodeScan(this.value)" onchange="handleSiBarcodeScan(this.value)" /><button type="button" class="cam-scan-btn" onclick="openCameraScanner('siBarcode')"><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cb_u1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#475569"/><stop offset="50%" stop-color="#1e293b"/><stop offset="100%" stop-color="#0f172a"/></linearGradient><linearGradient id="ct_u1" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#82c341"/></linearGradient><radialGradient id="lg_u1" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="45%" stop-color="#0284c7"/><stop offset="100%" stop-color="#090d16"/></radialGradient></defs><rect x="20" y="10" width="14" height="8" rx="2" fill="url(#ct_u1)"/><rect x="6" y="17" width="52" height="37" rx="8" fill="url(#cb_u1)" stroke="#94a3b8" stroke-width="1.4"/><rect x="10" y="20" width="44" height="4" rx="2" fill="rgba(255,255,255,0.22)"/><circle cx="49" cy="24" r="3" fill="#facc15"/><circle cx="32" cy="36" r="13" fill="#0f172a" stroke="#cbd5e1" stroke-width="2"/><circle cx="32" cy="36" r="9.5" fill="url(#lg_u1)"/><circle cx="28.5" cy="32.5" r="3.2" fill="rgba(255,255,255,0.72)"/></svg></button></div></div>
           <div><label>സാധനത്തിന്റെ പേര്</label><input type="text" id="siName" placeholder="ഉദാ: A4 Paper, Frame" required /><div class="si-photo-inline" style="margin-top:8px; display:flex; flex-direction:column; align-items:flex-start; gap:6px; width:100%;"><div style="display:flex; align-items:center; justify-content:space-between; width:100%; gap:12px;"><button type="button" id="siViewPhotoBtn" onclick="previewStockAddPhoto()" title="ഫോട്ടോ കാണുക" style="display:none; width:46px; height:46px; padding:2px; border:none; background:transparent; cursor:pointer; flex-shrink:0; filter:drop-shadow(0 4px 10px rgba(2,132,199,0.55)); transition:transform 0.18s ease;"><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="eyeIris3d" cx="42%" cy="38%" r="60%"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="45%" stop-color="#0284c7"/><stop offset="85%" stop-color="#0f172a"/><stop offset="100%" stop-color="#020617"/></radialGradient><linearGradient id="eyeRim3d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e2e8f0"/><stop offset="50%" stop-color="#64748b"/><stop offset="100%" stop-color="#1e293b"/></linearGradient></defs><path d="M4 32 C14 14, 50 14, 60 32 C50 50, 14 50, 4 32 Z" fill="#f8fafc" stroke="url(#eyeRim3d)" stroke-width="3.2"/><circle cx="32" cy="32" r="12.5" fill="url(#eyeIris3d)"/><circle cx="32" cy="32" r="5.5" fill="#020617"/><circle cx="27.5" cy="27.5" r="3.4" fill="rgba(255,255,255,0.88)"/><circle cx="36.5" cy="36" r="1.5" fill="rgba(186,230,253,0.75)"/></svg></button><button type="button" class="cam-scan-btn" onclick="document.getElementById('siPhotoInput').click()" title="ഫോട്ടോ ചേർക്കുക" style="width:46px; height:46px; padding:2px; margin-left:auto;"><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cb_u2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#475569"/><stop offset="50%" stop-color="#1e293b"/><stop offset="100%" stop-color="#0f172a"/></linearGradient><linearGradient id="ct_u2" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#82c341"/></linearGradient><radialGradient id="lg_u2" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="45%" stop-color="#0284c7"/><stop offset="100%" stop-color="#090d16"/></radialGradient></defs><rect x="20" y="10" width="14" height="8" rx="2" fill="url(#ct_u2)"/><rect x="6" y="17" width="52" height="37" rx="8" fill="url(#cb_u2)" stroke="#94a3b8" stroke-width="1.4"/><rect x="10" y="20" width="44" height="4" rx="2" fill="rgba(255,255,255,0.22)"/><circle cx="49" cy="24" r="3" fill="#facc15"/><circle cx="32" cy="36" r="13" fill="#0f172a" stroke="#cbd5e1" stroke-width="2"/><circle cx="32" cy="36" r="9.5" fill="url(#lg_u2)"/><circle cx="28.5" cy="32.5" r="3.2" fill="rgba(255,255,255,0.72)"/></svg></button></div><input type="file" id="siPhotoInput" accept="image/*" capture="environment" style="display:none;" onchange="onStockAddPhotoSelected(this)" /><span id="siPhotoStatus" style="font-size:0.82rem; color:var(--income-bright); display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap; max-width:100%; word-break:break-word;"></span></div></div>
@@ -681,10 +801,7 @@
           </div>
           <div><label>വിൽക്കുന്ന വില (₹)</label><input type="number" id="siSellingPrice" placeholder="₹0" step="0.01" required oninput="calcStockAddProfit()" /></div>
           
-          <div><label>📅 Stock Date (Auto / Manual)</label><input type="date" id="siDate" /></div>
-          <div><label>🧾 Bill / Invoice No</label><input type="text" id="siInvoiceNo" placeholder="ഉദാ: INV-1024" /></div>
-          <div><label>🏭 Supplier (Search / Select)</label><input type="text" id="siPartyName" list="supplierDatalist" placeholder="സപ്ലയർ തിരഞ്ഞെടുക്കുക / സെർച്ച്" /><datalist id="supplierDatalist"></datalist></div>
-          <div><label>📞 Phone / GSTIN</label><input type="text" id="siPartyPhone" placeholder="ഫോൺ / Ref" /></div>
+
         </div>
         <div class="gst-toggle-bar" style="margin-top:8px;">
           <div class="gst-toggle-left">
@@ -709,7 +826,62 @@
           <span>ഒന്നിന് ലാഭം: <strong id="addUnitProfit" style="color: var(--income-bright);">₹0</strong></span>
           <span>ആകെ ലാഭം: <strong id="addTotalProfit" style="color: var(--primary);">₹0</strong></span>
         </div>
-        <button type="submit" class="btn-action btn-income">📦 സ്റ്റോക്കിലേക്ക് ചേർക്കുക</button>
+        <button type="button" class="btn-action btn-primary" onclick="addCurrentItemToStockBill()" style="margin-bottom:14px;">➕ ബില്ലിലേക്ക് ഈ ഐറ്റം ചേർക്കുക (Add to Bill)</button>
+
+        <!-- Current Bill Items Preview List -->
+        <div id="currentBillItemsWrap" style="display:none; margin-bottom:14px; padding:12px; border-radius:14px; background:var(--input-bg); border:1px solid var(--glass-border);">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <strong style="font-size:0.9rem; color:var(--primary);">🧾 ഈ ബില്ലിലെ സാധനങ്ങൾ (<span id="curBillItemCount">0</span>)</strong>
+            <strong style="font-size:0.92rem; color:var(--income-bright);">ആകെ: <span id="curBillGrandTotal">₹0</span></strong>
+          </div>
+          <div class="table-wrap" style="margin-top:0;">
+            <table style="font-size:0.84rem;">
+              <thead><tr><th>Item</th><th>Qty</th><th>Buy</th><th>Sell</th><th>Total</th><th>Del</th></tr></thead>
+              <tbody id="curBillItemsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 3 Large 3D Action Buttons: Save (Floppy), Adobe PDF, Print -->
+        <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; margin-top:8px; padding-top:12px; border-top:1px solid var(--glass-border);">
+          <button type="button" onclick="saveCurrentStockAsDraft(true)" title="Save Bill as Draft"
+                  style="display:flex; flex-direction:column; align-items:center; gap:5px; padding:10px 6px; border-radius:16px; border:1.5px solid rgba(56,189,248,0.4); background:rgba(2,132,199,0.12); color:var(--text-main); font-weight:800; font-size:0.86rem; cursor:pointer;">
+            <svg viewBox="0 0 64 64" width="44" height="44" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 5px 8px rgba(0,0,0,0.45));">
+              <path d="M10 8 L46 8 L56 18 L56 54 C56 56, 54 58, 52 58 L10 58 C8 58, 6 56, 6 54 L6 12 C6 10, 8 8, 10 8 Z" fill="#0284c7" stroke="#bae6fd" stroke-width="1.5"/>
+              <rect x="18" y="8" width="24" height="17" rx="2" fill="#e2e8f0"/>
+              <rect x="33" y="11" width="5" height="10" rx="1" fill="#0f172a"/>
+              <rect x="14" y="34" width="36" height="20" rx="3" fill="#f8fafc"/>
+              <line x1="20" y1="41" x2="44" y2="41" stroke="#0284c7" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="20" y1="48" x2="38" y2="48" stroke="#82c341" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+            <span>Save Draft</span>
+          </button>
+
+          <button type="button" onclick="saveAndSubmitStockBill('pdf')" title="Save & Download Adobe PDF"
+                  style="display:flex; flex-direction:column; align-items:center; gap:5px; padding:10px 6px; border-radius:16px; border:1.5px solid rgba(239,68,68,0.45); background:rgba(220,38,38,0.12); color:var(--text-main); font-weight:800; font-size:0.86rem; cursor:pointer;">
+            <svg viewBox="0 0 64 64" width="44" height="44" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 5px 8px rgba(220,38,38,0.45));">
+              <path d="M12 6 L40 6 L52 18 L52 56 C52 58, 50 60, 48 60 L12 60 C10 60, 8 58, 8 56 L8 10 C8 8, 10 6, 12 6 Z" fill="#dc2626" stroke="#fecaca" stroke-width="1.5"/>
+              <path d="M40 6 L40 18 L52 18 Z" fill="#991b1b"/>
+              <rect x="13" y="28" width="34" height="18" rx="4" fill="#ffffff"/>
+              <text x="30" y="41" font-family="Arial,sans-serif" font-weight="900" font-size="13" fill="#dc2626" text-anchor="middle">PDF</text>
+            </svg>
+            <span>Save &amp; PDF</span>
+          </button>
+
+          <button type="button" onclick="saveAndSubmitStockBill('print')" title="Save & Print Supplier Bill"
+                  style="display:flex; flex-direction:column; align-items:center; gap:5px; padding:10px 6px; border-radius:16px; border:1.5px solid rgba(74,222,128,0.45); background:rgba(22,163,74,0.12); color:var(--text-main); font-weight:800; font-size:0.86rem; cursor:pointer;">
+            <svg viewBox="0 0 64 64" width="44" height="44" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 5px 8px rgba(22,163,74,0.45));">
+              <rect x="16" y="8" width="32" height="16" rx="2" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+              <rect x="6" y="22" width="52" height="24" rx="6" fill="#334155" stroke="#94a3b8" stroke-width="1.5"/>
+              <circle cx="49" cy="29" r="3" fill="#4ade80"/>
+              <rect x="16" y="36" width="32" height="20" rx="2" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+              <line x1="22" y1="43" x2="42" y2="43" stroke="#16a34a" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="22" y1="49" x2="36" y2="49" stroke="#0284c7" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+            <span>Save &amp; Print</span>
+          </button>
+        </div>
+        <button type="button" class="btn-action btn-income" onclick="saveAndSubmitStockBill('submit')" style="margin-top:12px;">✅ Save &amp; Submit to Stock (സ്റ്റോക്കിലേക്ക് മാറ്റുക)</button>
       </form>
     </div>
 
@@ -1060,10 +1232,39 @@
 <!-- MODAL 2B: Multi-Item Bill (Cart) -->
 <div class="modal-overlay" id="cartModal">
   <div class="modal-box wide">
-    <div class="modal-header">
-      <h3>🧾 Multi-Item Bill (കാർട്ട്)</h3>
+    <div class="modal-header" style="flex-wrap:wrap; gap:8px;">
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <h3 style="margin:0;">🧾 Multi-Item Bill</h3>
+        <!-- 3D Prev Cart Bill Arrow (⬅️) -->
+        <button type="button" onclick="switchCartBillByOffset(-1)" title="മുമ്പത്തെ കസ്റ്റമർ ബിൽ"
+                style="width:36px; height:36px; border:none; background:transparent; cursor:pointer; padding:0; display:inline-flex; align-items:center; justify-content:center; filter:drop-shadow(0 3px 6px rgba(0,159,227,0.5));">
+          <svg viewBox="0 0 64 64" width="34" height="34" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="32" cy="32" r="26" fill="#0284c7" stroke="#bae6fd" stroke-width="2"/>
+            <path d="M36 18 L20 32 L36 46" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <!-- Red 3D Plus Button (New Customer Bill without losing current) -->
+        <button type="button" onclick="createNewCartBillTab()" title="പുതിയ കസ്റ്റമർ ബിൽ തുറക്കുക (നിലവിലെ ബിൽ സേവ് ആയിരിക്കും)"
+                style="width:42px; height:42px; border:none; background:transparent; cursor:pointer; padding:0; display:inline-flex; align-items:center; justify-content:center; filter:drop-shadow(0 4px 10px rgba(220,38,38,0.55));">
+          <svg viewBox="0 0 64 64" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="32" cy="32" r="27" fill="#dc2626" stroke="#fecaca" stroke-width="2"/>
+            <rect x="27" y="15" width="10" height="34" rx="4" fill="#ffffff"/>
+            <rect x="15" y="27" width="34" height="10" rx="4" fill="#ffffff"/>
+          </svg>
+        </button>
+        <!-- 3D Next Cart Bill Arrow (➡️) -->
+        <button type="button" onclick="switchCartBillByOffset(1)" title="അടുത്ത കസ്റ്റമർ ബിൽ"
+                style="width:36px; height:36px; border:none; background:transparent; cursor:pointer; padding:0; display:inline-flex; align-items:center; justify-content:center; filter:drop-shadow(0 3px 6px rgba(0,159,227,0.5));">
+          <svg viewBox="0 0 64 64" width="34" height="34" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="32" cy="32" r="26" fill="#0284c7" stroke="#bae6fd" stroke-width="2"/>
+            <path d="M28 18 L44 32 L28 46" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
       <button class="close-btn" onclick="closeModal('cartModal')">✕</button>
     </div>
+    <!-- Multi-Cart Tabs Strip -->
+    <div id="multiCartTabsBar" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; align-items:center;"></div>
     <div class="form-group">
       <label>🔍 Barcode Scan (സ്കാൻ ചെയ്താൽ കാർട്ടിലേക്ക് തനിയെ ചേരും)</label>
       <div class="scan-input-wrap"><input type="text" id="cartBarcode" placeholder="ബാർകോഡ് സ്കാൻ ചെയ്ത് Enter അമർത്തുക..." onkeydown="if(event.key==='Enter'){event.preventDefault();handleCartBarcodeScan(this.value);}" /><button type="button" class="cam-scan-btn" onclick="openCameraScanner('cartBarcode')"><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cb_u5" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#475569"/><stop offset="50%" stop-color="#1e293b"/><stop offset="100%" stop-color="#0f172a"/></linearGradient><linearGradient id="ct_u5" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#82c341"/></linearGradient><radialGradient id="lg_u5" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="45%" stop-color="#0284c7"/><stop offset="100%" stop-color="#090d16"/></radialGradient></defs><rect x="20" y="10" width="14" height="8" rx="2" fill="url(#ct_u5)"/><rect x="6" y="17" width="52" height="37" rx="8" fill="url(#cb_u5)" stroke="#94a3b8" stroke-width="1.4"/><rect x="10" y="20" width="44" height="4" rx="2" fill="rgba(255,255,255,0.22)"/><circle cx="49" cy="24" r="3" fill="#facc15"/><circle cx="32" cy="36" r="13" fill="#0f172a" stroke="#cbd5e1" stroke-width="2"/><circle cx="32" cy="36" r="9.5" fill="url(#lg_u5)"/><circle cx="28.5" cy="32.5" r="3.2" fill="rgba(255,255,255,0.72)"/></svg></button></div>
@@ -1458,6 +1659,106 @@
     <div id="qrReaderBox"></div>
     <div id="cameraScanStatus" style="margin-top:10px; font-size:0.86rem; color:var(--primary); font-weight:700;"></div>
     <button type="button" class="btn-danger-outline" onclick="closeCameraScanner()">⏹️ Stop & Close</button>
+  </div>
+</div>
+
+
+
+<!-- MODAL 18: Supplier / Invoice / Date Popup (MSN 3D Icon) -->
+<div class="modal-overlay" id="supplierInvoiceModal">
+  <div class="modal-box" style="max-width: 440px;">
+    <div class="modal-header">
+      <h3>🏭 ബിൽ &amp; സപ്ലയർ വിവരങ്ങൾ</h3>
+      <button type="button" class="close-btn" onclick="closeModal('supplierInvoiceModal')">✕</button>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:14px;">
+      <!-- Line 1: Date (Auto IST, changeable) -->
+      <div>
+        <label>📅 Date (ഇന്നത്തെ തീയതി ഓട്ടോമാറ്റിക് — മാറ്റണമെങ്കിൽ മാറ്റാം)</label>
+        <input type="date" id="popDate" onchange="syncSupplierPopupToForm()" />
+      </div>
+      <!-- Line 2: Invoice No -->
+      <div>
+        <label>🧾 Bill / Invoice No</label>
+        <input type="text" id="popInvoiceNo" placeholder="ഉദാ: INV-1024" oninput="syncSupplierPopupToForm()" />
+      </div>
+      <!-- Line 3: Supplier Full-width + '+' Add Button -->
+      <div>
+        <label>🏭 Supplier (സപ്ലയർ തിരഞ്ഞെടുക്കുക)</label>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <input type="text" id="popSupplierName" list="supplierDatalist" placeholder="സപ്ലയർ പേര് സെർച്ച് / തിരഞ്ഞെടുക്കുക" oninput="syncSupplierPopupToForm()" onchange="syncSupplierPopupToForm()" style="flex:1;" />
+          <button type="button" onclick="openQuickAddSupplierModal()" title="പുതിയ സപ്ലയറെ ചേർക്കുക"
+                  style="width:46px; height:46px; flex-shrink:0; border-radius:14px; border:none; background:linear-gradient(135deg,#009fe3,#82c341); color:#07121c; font-size:1.5rem; font-weight:900; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; box-shadow:0 4px 12px rgba(0,159,227,0.35);">+</button>
+        </div>
+        <datalist id="supplierDatalist"></datalist>
+      </div>
+    </div>
+    <button type="button" class="btn-action btn-income" style="margin-top:18px;" onclick="confirmSupplierInvoicePopup()">✅ OK / Apply</button>
+  </div>
+</div>
+
+<!-- MODAL 16: Quick Add Supplier (On-the-fly without losing Stock Draft) -->
+<div class="modal-overlay" id="quickAddSupplierModal">
+  <div class="modal-box" style="max-width: 440px;">
+    <div class="modal-header">
+      <h3>🏭 പുതിയ സപ്ലയറെ ചേർക്കുക</h3>
+      <button type="button" class="close-btn" onclick="closeModal('quickAddSupplierModal')">✕</button>
+    </div>
+    <form id="quickAddSupplierForm">
+      <div class="form-group">
+        <label>സപ്ലയർ പേര് / സ്ഥാപനത്തിന്റെ പേര് *</label>
+        <input type="text" id="qasName" placeholder="പേര്" required />
+      </div>
+      <div class="form-group">
+        <label>ഫോൺ നമ്പർ</label>
+        <input type="text" id="qasPhone" placeholder="ഫോൺ നമ്പർ" />
+      </div>
+      <div class="form-group">
+        <label>GSTIN (Optional)</label>
+        <input type="text" id="qasGstin" placeholder="GSTIN" />
+      </div>
+      <div class="form-group">
+        <label>വിലാസം (Optional)</label>
+        <input type="text" id="qasAddress" placeholder="സ്ഥലം / വിലാസം" />
+      </div>
+      <button type="submit" class="btn-action btn-income">➕ Save & Select Supplier</button>
+    </form>
+  </div>
+</div>
+
+
+<!-- MODAL 19: Live Bill Print / Letterhead Preview (Eye Icon & Save+View) -->
+<div class="modal-overlay" id="billPreviewModal">
+  <div class="modal-box wide" style="max-width: 780px; background:#0f172a; padding:18px;">
+    <div class="modal-header" style="margin-bottom:12px;">
+      <h3>👁️ ബിൽ പ്രിന്റ് പ്രിവ്യൂ (Letterhead Preview)</h3>
+      <button type="button" class="close-btn" onclick="closeModal('billPreviewModal')">✕</button>
+    </div>
+    <!-- White A4-like Paper Sheet -->
+    <div id="billPreviewPaper" style="background:#ffffff; color:#0f172a; border-radius:10px; padding:24px 28px; box-shadow:0 12px 32px rgba(0,0,0,0.5); max-height:66vh; overflow-y:auto;"></div>
+    <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:14px;">
+      <button type="button" class="btn-action btn-primary" onclick="saveAndSubmitStockBill('pdf'); closeModal('billPreviewModal');">📄 Save &amp; PDF</button>
+      <button type="button" class="btn-action btn-income" onclick="saveAndSubmitStockBill('print'); closeModal('billPreviewModal');">🖨️ Save &amp; Print</button>
+      <button type="button" class="btn-secondary" style="font-size:0.95rem;" onclick="closeModal('billPreviewModal')">✕ Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 17: Stock Drafts (3D Folder List) -->
+<div class="modal-overlay" id="draftsModal">
+  <div class="modal-box wide">
+    <div class="modal-header">
+      <h3>📁 Saved Drafts (പകുതിയിൽ നിർത്തിയ ഇൻവോയ്‌സുകൾ)</h3>
+      <button type="button" class="close-btn" onclick="closeModal('draftsModal')">✕</button>
+    </div>
+    <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:12px;">
+      ഏതെങ്കിലും ഡ്രാഫ്റ്റിൽ ക്ലിക്ക് ചെയ്താൽ അവിടെ നിർത്തിയ ഭാഗത്തുനിന്ന് വീണ്ടും എഡിറ്റിംഗ് തുടരാം.
+    </p>
+    <div id="draftsListContainer" style="display:flex; flex-direction:column; gap:10px; max-height:60vh; overflow-y:auto;"></div>
+    <div style="margin-top:14px; display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+      <button type="button" class="btn-secondary" onclick="startNewStockFormFromDrafts()">➕ പുതിയ ബിൽ തുടങ്ങുക</button>
+      <button type="button" class="btn-action btn-primary" style="width:auto; padding:10px 20px;" onclick="closeModal('draftsModal')">✅ Close</button>
+    </div>
   </div>
 </div>
 
@@ -3696,6 +3997,7 @@
       <h2>DiGi HuB - Stock List (${getTodayKey()})</h2>
       <table><thead><tr><th>#</th><th>Item</th><th>Barcode</th><th>Qty</th><th>Buy Price</th><th>Sell Price</th><th>Profit/Unit</th></tr></thead>
       <tbody>${list.map((s, i) => `<tr class="${s.qty <= threshold ? 'low' : ''}"><td>${i+1}</td><td>${s.name}</td><td>${s.barcode || '-'}</td><td>${s.qty}</td><td>Rs.${s.buy}</td><td>Rs.${s.sell}</td><td>Rs.${(s.sell-s.buy).toFixed(2)}</td></tr>`).join("")}</tbody></table>
+
 </body></html>`;
     const win = window.open("", "_blank", "width=850,height=650");
     if (win) {
@@ -4864,6 +5166,754 @@ function setCartPartyMode(mode) {
     if (cBtn) cBtn.className = 'btn-primary';
   }
 }
+</script>
+
+
+<script>
+// =========================================================
+// DiGi HuB v36 - STOCK BILL DRAFTS (3D FOLDER), MSN SUPPLIER POPUP,
+// MULTI-ITEM BILLING & 3D SAVE / PDF / PRINT
+// =========================================================
+const STOCK_DRAFTS_KEY = "digi_stock_drafts_v2";
+let stockDrafts = JSON.parse(localStorage.getItem(STOCK_DRAFTS_KEY) || "[]");
+let activeDraftId = null;
+let currentBillItems = [];
+let _draftAutoSaveTimer = null;
+
+function initStockDateIST() {
+  const dtEl = document.getElementById("siDate");
+  if (dtEl && !dtEl.value && typeof ddmmyyyyToIso === "function" && typeof getTodayKey === "function") {
+    dtEl.value = ddmmyyyyToIso(getTodayKey());
+  }
+  updateBillSummaryStrip();
+}
+
+function updateBillSummaryStrip() {
+  const dVal = document.getElementById("siDate")?.value || "";
+  const inv = (document.getElementById("siInvoiceNo")?.value || "").trim();
+  const sup = (document.getElementById("siPartyName")?.value || "").trim();
+  const dDisp = dVal ? (typeof isoToDdmmyyyy === "function" ? isoToDdmmyyyy(dVal) : dVal) : (typeof getTodayKey === "function" ? getTodayKey() : "--/--/----");
+  const sDate = document.getElementById("sumDateDisp");
+  const sInv = document.getElementById("sumInvDisp");
+  const sSup = document.getElementById("sumSupDisp");
+  if (sDate) sDate.textContent = "📅 " + dDisp;
+  if (sInv) sInv.textContent = "🧾 " + (inv || "No Inv#");
+  if (sSup) sSup.textContent = "🏭 " + (sup || "Supplier തിരഞ്ഞെടുക്കൂ");
+}
+
+function openSupplierInvoicePopup() {
+  const dEl = document.getElementById("popDate");
+  const iEl = document.getElementById("popInvoiceNo");
+  const sEl = document.getElementById("popSupplierName");
+  const curDate = document.getElementById("siDate")?.value || (typeof ddmmyyyyToIso === "function" ? ddmmyyyyToIso(getTodayKey()) : "");
+  if (dEl) dEl.value = curDate;
+  if (iEl) iEl.value = document.getElementById("siInvoiceNo")?.value || "";
+  if (sEl) sEl.value = document.getElementById("siPartyName")?.value || "";
+  document.getElementById("supplierInvoiceModal").classList.add("open");
+}
+
+function syncSupplierPopupToForm() {
+  const dVal = document.getElementById("popDate")?.value || "";
+  const inv = (document.getElementById("popInvoiceNo")?.value || "").trim();
+  const sup = (document.getElementById("popSupplierName")?.value || "").trim();
+  if (document.getElementById("siDate")) document.getElementById("siDate").value = dVal;
+  if (document.getElementById("siInvoiceNo")) document.getElementById("siInvoiceNo").value = inv;
+  if (document.getElementById("siPartyName")) document.getElementById("siPartyName").value = sup;
+  if (sup && typeof contacts !== "undefined") {
+    const found = contacts.find(c => c.type === "Supplier" && (c.name || "").toLowerCase() === sup.toLowerCase());
+    if (found && document.getElementById("siPartyPhone")) {
+      document.getElementById("siPartyPhone").value = [found.phone, found.gstin].filter(Boolean).join(" | ");
+    }
+  }
+  updateBillSummaryStrip();
+  autoSaveStockDraft();
+}
+
+function confirmSupplierInvoicePopup() {
+  syncSupplierPopupToForm();
+  closeModal("supplierInvoiceModal");
+}
+
+// Add single item to the current invoice bill (NOT directly to stock)
+function addCurrentItemToStockBill() {
+  const name = (document.getElementById("siName")?.value || "").trim();
+  const qty = parseFloat(document.getElementById("siQty")?.value) || 0;
+  if (!name || qty <= 0) {
+    alert("സാധനത്തിന്റെ പേരും എണ്ണവും (Qty) നൽകുക!");
+    return;
+  }
+  const barcode = (document.getElementById("siBarcode")?.value || "").trim();
+  const mrp = parseFloat(document.getElementById("siMrp")?.value) || 0;
+  const buy = typeof getEffectiveUnitBuyPrice === "function" ? +getEffectiveUnitBuyPrice().toFixed(2) : (parseFloat(document.getElementById("siPurchasePrice")?.value) || 0);
+  const sell = parseFloat(document.getElementById("siSellingPrice")?.value) || 0;
+  const gstEnabled = !!document.getElementById("siGstToggle")?.checked;
+  const gstRate = gstEnabled ? (parseFloat(document.getElementById("siGstRateSelect")?.value) || 0) : 0;
+  const photoUrl = (typeof stockAddPreviewUrl !== "undefined" ? stockAddPreviewUrl : "") || "";
+
+  currentBillItems.push({
+    name, barcode, qty, mrp, buy, sell,
+    unit: (typeof stockSelectedUnit !== "undefined" ? stockSelectedUnit : "Piece"),
+    qtyPerUnit: (typeof stockQtyPerUnit !== "undefined" ? stockQtyPerUnit : 1),
+    buyPriceMode: (typeof stockBuyPriceMode !== "undefined" ? stockBuyPriceMode : "UNIT"),
+    gstEnabled, gstRate, photoUrl,
+    total: +(qty * buy * (1 + gstRate / 100)).toFixed(2)
+  });
+
+  // Clear only item entry fields, keep Supplier / Invoice / Date!
+  ["siBarcode", "siName", "siQty", "siMrp", "siPurchasePrice", "siSellingPrice"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = "";
+  });
+  if (typeof stockAddPreviewUrl !== "undefined") stockAddPreviewUrl = "";
+  const st = document.getElementById("siPhotoStatus"); if (st) st.innerHTML = "";
+  const vb = document.getElementById("siViewPhotoBtn"); if (vb) vb.style.display = "none";
+  if (typeof calcStockAddProfit === "function") calcStockAddProfit();
+
+  renderCurrentBillItems();
+  autoSaveStockDraft();
+}
+
+function removeCurrentBillItem(idx) {
+  currentBillItems.splice(idx, 1);
+  renderCurrentBillItems();
+  autoSaveStockDraft();
+}
+
+function renderCurrentBillItems() {
+  const wrap = document.getElementById("currentBillItemsWrap");
+  const tbody = document.getElementById("curBillItemsBody");
+  const cnt = document.getElementById("curBillItemCount");
+  const totEl = document.getElementById("curBillGrandTotal");
+  if (!wrap || !tbody) return;
+  if (!currentBillItems.length) {
+    wrap.style.display = "none";
+    if (cnt) cnt.textContent = "0";
+    if (totEl) totEl.textContent = "₹0";
+    return;
+  }
+  wrap.style.display = "block";
+  tbody.innerHTML = currentBillItems.map((it, i) => `
+    <tr>
+      <td><strong>${it.name}</strong>${it.gstEnabled && it.gstRate > 0 ? ` <small>(GST ${it.gstRate}%)</small>` : ""}</td>
+      <td>${it.qty}</td>
+      <td>₹${it.buy}</td>
+      <td>₹${it.sell}</td>
+      <td style="font-weight:700; color:var(--income-bright);">₹${it.total.toFixed(2)}</td>
+      <td><button type="button" class="del-btn" style="padding:3px 7px;" onclick="removeCurrentBillItem(${i})">✕</button></td>
+    </tr>`).join("");
+  if (cnt) cnt.textContent = String(currentBillItems.length);
+  const gSum = currentBillItems.reduce((s, x) => s + (Number(x.total) || 0), 0);
+  if (totEl) totEl.textContent = "₹" + gSum.toLocaleString("en-IN", { maximumFractionDigits: 2 });
+}
+
+function saveStockDraftsStorage() {
+  localStorage.setItem(STOCK_DRAFTS_KEY, JSON.stringify(stockDrafts));
+  updateDraftsBadge();
+}
+
+function updateDraftsBadge() {
+  const badge = document.getElementById("draftsCountBadge");
+  if (!badge) return;
+  if (stockDrafts.length > 0) {
+    badge.textContent = String(stockDrafts.length);
+    badge.style.display = "inline-flex";
+  } else {
+    badge.textContent = "0";
+    badge.style.display = "none";
+  }
+}
+
+function collectCurrentStockBillData() {
+  return {
+    partyName: (document.getElementById("siPartyName")?.value || "").trim(),
+    invoiceNo: (document.getElementById("siInvoiceNo")?.value || "").trim(),
+    stockDate: document.getElementById("siDate")?.value || "",
+    partyPhone: (document.getElementById("siPartyPhone")?.value || "").trim(),
+    items: currentBillItems.slice()
+  };
+}
+
+function hasDraftMeaningfulData(d) {
+  return !!(d.partyName || d.invoiceNo || (d.items && d.items.length > 0));
+}
+
+function autoSaveStockDraft() {
+  clearTimeout(_draftAutoSaveTimer);
+  _draftAutoSaveTimer = setTimeout(() => {
+    const d = collectCurrentStockBillData();
+    if (!hasDraftMeaningfulData(d)) return;
+    if (!activeDraftId) activeDraftId = "dr_" + Date.now();
+    const idx = stockDrafts.findIndex(x => x.id === activeDraftId);
+    const entry = {
+      id: activeDraftId,
+      updatedAt: new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true }),
+      displayDate: d.stockDate ? (typeof isoToDdmmyyyy === "function" ? isoToDdmmyyyy(d.stockDate) : d.stockDate) : (typeof getTodayKey === "function" ? getTodayKey() : ""),
+      ...d
+    };
+    if (idx >= 0) stockDrafts[idx] = entry;
+    else stockDrafts.unshift(entry);
+    saveStockDraftsStorage();
+  }, 300);
+}
+
+function saveCurrentStockAsDraft(showMsg) {
+  // If user typed an item but forgot to tap Add, auto-include it
+  const pendingName = (document.getElementById("siName")?.value || "").trim();
+  const pendingQty = parseFloat(document.getElementById("siQty")?.value) || 0;
+  if (pendingName && pendingQty > 0) addCurrentItemToStockBill();
+
+  const d = collectCurrentStockBillData();
+  if (!hasDraftMeaningfulData(d)) {
+    if (showMsg) alert("സേവ് ചെയ്യാൻ വിവരങ്ങളൊന്നും നൽകിയിട്ടില്ല.");
+    return;
+  }
+  const id = activeDraftId || ("dr_" + Date.now());
+  const idx = stockDrafts.findIndex(x => x.id === id);
+  const entry = {
+    id,
+    updatedAt: new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true }),
+    displayDate: d.stockDate ? (typeof isoToDdmmyyyy === "function" ? isoToDdmmyyyy(d.stockDate) : d.stockDate) : (typeof getTodayKey === "function" ? getTodayKey() : ""),
+    ...d
+  };
+  if (idx >= 0) stockDrafts[idx] = entry;
+  else stockDrafts.unshift(entry);
+  saveStockDraftsStorage();
+  activeDraftId = null;
+  currentBillItems = [];
+  renderCurrentBillItems();
+  const f = document.getElementById("stockForm");
+  if (f) f.reset();
+  if (document.getElementById("siPartyName")) document.getElementById("siPartyName").value = "";
+  if (document.getElementById("siInvoiceNo")) document.getElementById("siInvoiceNo").value = "";
+  if (document.getElementById("siPartyPhone")) document.getElementById("siPartyPhone").value = "";
+  if (typeof ddmmyyyyToIso === "function" && typeof getTodayKey === "function") {
+    const dt = document.getElementById("siDate");
+    if (dt) dt.value = ddmmyyyyToIso(getTodayKey());
+  }
+  updateBillSummaryStrip();
+  if (showMsg) alert("📁 ഡ്രാഫ്റ്റിലേക്ക് സേവ് ചെയ്തു!");
+}
+
+function openDraftsModal() {
+  renderDraftsList();
+  document.getElementById("draftsModal").classList.add("open");
+}
+
+function renderDraftsList() {
+  const box = document.getElementById("draftsListContainer");
+  if (!box) return;
+  if (!stockDrafts.length) {
+    box.innerHTML = '<div style="text-align:center; padding:24px; color:var(--text-muted); border:1px dashed var(--glass-border); border-radius:14px;">സേവ് ചെയ്ത ഡ്രാഫ്റ്റുകൾ ഒന്നുമില്ല.</div>';
+    return;
+  }
+  box.innerHTML = stockDrafts.map(d => {
+    const inv = d.invoiceNo || "No Inv#";
+    const sup = d.partyName || "Supplier തിരഞ്ഞെടുത്തിട്ടില്ല";
+    const count = (d.items && d.items.length) ? d.items.length : 0;
+    const sum = (d.items || []).reduce((s, x) => s + (Number(x.total) || 0), 0);
+    return `
+      <div onclick="loadDraftIntoStockForm('${d.id}')" style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding:12px 14px; border-radius:14px; background:var(--input-bg); border:1.5px solid var(--glass-border); cursor:pointer;">
+        <div style="flex:1; min-width:0;">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+            <span style="font-weight:800; color:var(--primary);">🧾 ${inv}</span>
+            <span style="font-size:0.8rem; color:var(--text-muted);">📅 ${d.displayDate || "-"} • ${d.updatedAt || ""}</span>
+          </div>
+          <div style="font-size:0.9rem; font-weight:700; color:var(--text-main);">🏭 ${sup}</div>
+          <div style="font-size:0.82rem; color:var(--income-bright); margin-top:2px;">📦 ${count} items • ആകെ ₹${sum.toFixed(2)}</div>
+        </div>
+        <button type="button" class="del-btn" onclick="event.stopPropagation(); deleteStockDraft('${d.id}')" title="ഡ്രാഫ്റ്റ് ഡിലീറ്റ് ചെയ്യുക">✕</button>
+      </div>`;
+  }).join("");
+}
+
+function loadDraftIntoStockForm(id) {
+  const d = stockDrafts.find(x => x.id === id);
+  if (!d) return;
+  activeDraftId = d.id;
+  if (document.getElementById("siPartyName")) document.getElementById("siPartyName").value = d.partyName || "";
+  if (document.getElementById("siInvoiceNo")) document.getElementById("siInvoiceNo").value = d.invoiceNo || "";
+  if (document.getElementById("siDate")) document.getElementById("siDate").value = d.stockDate || "";
+  if (document.getElementById("siPartyPhone")) document.getElementById("siPartyPhone").value = d.partyPhone || "";
+  currentBillItems = Array.isArray(d.items) ? d.items.slice() : [];
+  renderCurrentBillItems();
+  updateBillSummaryStrip();
+  closeModal("draftsModal");
+}
+
+function deleteStockDraft(id) {
+  if (!confirm("ഈ ഡ്രാഫ്റ്റ് ഡിലീറ്റ് ചെയ്യണോ?")) return;
+  stockDrafts = stockDrafts.filter(x => x.id !== id);
+  if (activeDraftId === id) activeDraftId = null;
+  saveStockDraftsStorage();
+  renderDraftsList();
+}
+
+function startNewStockFormFromDrafts() {
+  activeDraftId = null;
+  currentBillItems = [];
+  renderCurrentBillItems();
+  const f = document.getElementById("stockForm");
+  if (f) f.reset();
+  if (document.getElementById("siPartyName")) document.getElementById("siPartyName").value = "";
+  if (document.getElementById("siInvoiceNo")) document.getElementById("siInvoiceNo").value = "";
+  if (document.getElementById("siPartyPhone")) document.getElementById("siPartyPhone").value = "";
+  initStockDateIST();
+  closeModal("draftsModal");
+}
+
+// Save & Submit / PDF / Print (ONLY commits to main Stock when this is clicked)
+function saveAndSubmitStockBill(actionType) {
+  // Include any un-added item currently typed in the form
+  const pendingName = (document.getElementById("siName")?.value || "").trim();
+  const pendingQty = parseFloat(document.getElementById("siQty")?.value) || 0;
+  if (pendingName && pendingQty > 0) addCurrentItemToStockBill();
+
+  if (!currentBillItems.length) {
+    alert("ആദ്യം ബില്ലിലേക്ക് ഒന്നോ അതിലധികമോ സാധനങ്ങൾ ചേർക്കുക!");
+    return;
+  }
+
+  const partyName = (document.getElementById("siPartyName")?.value || "").trim();
+  const partyPhone = (document.getElementById("siPartyPhone")?.value || "").trim();
+  const invoiceNo = (document.getElementById("siInvoiceNo")?.value || "").trim() || ("INV-" + Date.now().toString().slice(-4));
+  const stockDate = document.getElementById("siDate")?.value ? (typeof isoToDdmmyyyy === "function" ? isoToDdmmyyyy(document.getElementById("siDate").value) : document.getElementById("siDate").value) : (typeof getTodayKey === "function" ? getTodayKey() : "");
+
+  // Generate PDF / Print BEFORE clearing items
+  if (actionType === "pdf") {
+    generateSupplierBillPDF(partyName, invoiceNo, stockDate, currentBillItems);
+  } else if (actionType === "print") {
+    printSupplierLetterheadBill(partyName, invoiceNo, stockDate, currentBillItems);
+  }
+
+  // Commit all items into main stocks array
+  if (typeof stocks !== "undefined") {
+    currentBillItems.forEach(it => {
+      const existing = stocks.find(s => s.name.toLowerCase() === it.name.toLowerCase());
+      if (existing) {
+        existing.qty += it.qty;
+        existing.buy = it.buy;
+        existing.sell = it.sell || existing.sell;
+        if (it.mrp) existing.mrp = it.mrp;
+        if (it.barcode) existing.barcode = it.barcode;
+        if (it.photoUrl) existing.photoUrl = it.photoUrl;
+        existing.partyName = partyName || existing.partyName;
+        existing.partyPhone = partyPhone || existing.partyPhone;
+        existing.invoiceNo = invoiceNo;
+        existing.stockDate = stockDate;
+        existing.gstEnabled = it.gstEnabled;
+        existing.gstRate = it.gstRate;
+      } else {
+        stocks.push({
+          id: Date.now() + Math.random(),
+          name: it.name, barcode: it.barcode, qty: it.qty,
+          unit: it.unit, qtyPerUnit: it.qtyPerUnit, buyPriceMode: it.buyPriceMode,
+          mrp: it.mrp, buy: it.buy, sell: it.sell || it.buy,
+          photoUrl: it.photoUrl, partyName, partyPhone, invoiceNo, stockDate,
+          gstEnabled: it.gstEnabled, gstRate: it.gstRate
+        });
+      }
+    });
+    if (typeof saveLocalOnly === "function") saveLocalOnly();
+    if (typeof renderStocks === "function") renderStocks();
+    if (typeof syncToGoogle === "function") syncToGoogle();
+  }
+
+  // Remove draft & reset
+  if (activeDraftId) {
+    stockDrafts = stockDrafts.filter(x => x.id !== activeDraftId);
+    activeDraftId = null;
+    saveStockDraftsStorage();
+  }
+  currentBillItems = [];
+  renderCurrentBillItems();
+  const f = document.getElementById("stockForm");
+  if (f) f.reset();
+  if (document.getElementById("siPartyName")) document.getElementById("siPartyName").value = "";
+  if (document.getElementById("siInvoiceNo")) document.getElementById("siInvoiceNo").value = "";
+  if (document.getElementById("siPartyPhone")) document.getElementById("siPartyPhone").value = "";
+  initStockDateIST();
+  alert("✅ ബിൽ സ്റ്റോക്കിലേക്ക് വിജയകരമായി ചേർത്തു!");
+}
+
+function generateSupplierBillPDF(supplier, invoiceNo, dateStr, items) {
+  if (!window.jspdf) return;
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+  const pageW = doc.internal.pageSize.getWidth();
+  doc.setFillColor(15, 23, 38);
+  doc.rect(0, 0, pageW, 28, "F");
+  doc.setTextColor(255, 255, 255);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(16);
+  doc.text("DiGi HuB - Purchase Bill", 14, 13);
+  doc.setFontSize(9);
+  doc.setFont("helvetica", "normal");
+  doc.setTextColor(130, 195, 65);
+  doc.text(`Supplier: ${supplier || "N/A"}`, 14, 20);
+  doc.setTextColor(255, 255, 255);
+  doc.text(`Invoice: ${invoiceNo}`, pageW - 14, 13, { align: "right" });
+  doc.text(`Date: ${dateStr}`, pageW - 14, 20, { align: "right" });
+
+  let y = 36;
+  const rows = items.map((it, i) => [i + 1, it.name, String(it.qty), `Rs.${it.buy}`, `Rs.${it.sell}`, `Rs.${it.total.toFixed(2)}`]);
+  if (typeof drawSimplePdfTable === "function") {
+    y = drawSimplePdfTable(doc, ["#", "Item", "Qty", "Buy Rate", "Sell Rate", "Total"], rows, y, [0, 159, 227]);
+  }
+  const grand = items.reduce((s, x) => s + (Number(x.total) || 0), 0);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(12);
+  doc.setTextColor(15, 23, 42);
+  doc.text(`Grand Total: Rs. ${grand.toFixed(2)}`, pageW - 14, y + 10, { align: "right" });
+  doc.save(`DiGiHuB_Bill_${invoiceNo.replace(/[^a-zA-Z0-9_-]/g, "_")}.pdf`);
+}
+
+function printSupplierLetterheadBill(supplier, invoiceNo, dateStr, items) {
+  const grand = items.reduce((s, x) => s + (Number(x.total) || 0), 0);
+  const htmlDoc = `<!DOCTYPE html><html><head><title>Bill ${invoiceNo}</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 24px; color: #0f172a; }
+    .hdr { display:flex; justify-content:space-between; align-items:center; border-bottom:3px solid #0284c7; padding-bottom:12px; margin-bottom:18px; }
+    .hdr h1 { margin:0; font-size:22px; color:#0284c7; }
+    .meta { display:flex; justify-content:space-between; background:#f1f5f9; padding:12px; border-radius:8px; margin-bottom:16px; font-size:14px; }
+    table { width:100%; border-collapse:collapse; margin-top:8px; }
+    th, td { border:1px solid #cbd5e1; padding:8px; text-align:left; font-size:13px; }
+    th { background:#0f172a; color:#fff; }
+    .tot { text-align:right; font-size:18px; font-weight:bold; margin-top:16px; color:#15803d; }
+  </style></head><body>
+  <div class="hdr">
+    <div><h1>DiGi HuB</h1><small>Purchase / Stock Inward Bill (Letterhead)</small></div>
+    <div style="text-align:right;"><strong>Invoice: ${invoiceNo}</strong><br>Date: ${dateStr}</div>
+  </div>
+  <div class="meta">
+    <div><strong>Supplier:</strong> ${supplier || "-"}</div>
+    <div><strong>Total Items:</strong> ${items.length}</div>
+  </div>
+  <table>
+    <thead><tr><th>#</th><th>Item Name</th><th>Qty</th><th>Buy Price</th><th>Sell Price</th><th>Total</th></tr></thead>
+    <tbody>${items.map((it, i) => `<tr><td>${i+1}</td><td>${it.name}</td><td>${it.qty}</td><td>Rs.${it.buy}</td><td>Rs.${it.sell}</td><td>Rs.${it.total.toFixed(2)}</td></tr>`).join("")}</tbody>
+  </table>
+  <div class="tot">Grand Total: Rs. ${grand.toFixed(2)}</div>
+  </body></html>`;
+  const w = window.open("", "_blank", "width=850,height=650");
+  if (w) { w.document.write(htmlDoc); w.document.close(); w.focus(); setTimeout(() => w.print(), 300); }
+}
+
+// Quick Add Supplier Modal (On-the-fly)
+function openQuickAddSupplierModal() {
+  autoSaveStockDraft();
+  const f = document.getElementById("quickAddSupplierForm");
+  if (f) f.reset();
+  document.getElementById("quickAddSupplierModal").classList.add("open");
+  setTimeout(() => document.getElementById("qasName")?.focus(), 100);
+}
+
+document.getElementById("quickAddSupplierForm")?.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const name = (document.getElementById("qasName")?.value || "").trim();
+  const phone = (document.getElementById("qasPhone")?.value || "").trim();
+  const gstin = (document.getElementById("qasGstin")?.value || "").trim();
+  const address = (document.getElementById("qasAddress")?.value || "").trim();
+  if (!name) return;
+  if (typeof contacts !== "undefined") {
+    contacts.unshift({ id: Date.now() + Math.random(), type: "Supplier", name, phone, email: "", gstin, address, photoUrl: "" });
+    localStorage.setItem("digi_contacts_v1", JSON.stringify(contacts));
+    if (typeof renderContacts === "function") renderContacts();
+    if (typeof syncToGoogle === "function") syncToGoogle();
+  }
+  if (document.getElementById("popSupplierName")) document.getElementById("popSupplierName").value = name;
+  if (document.getElementById("siPartyName")) document.getElementById("siPartyName").value = name;
+  if (document.getElementById("siPartyPhone")) document.getElementById("siPartyPhone").value = [phone, gstin].filter(Boolean).join(" | ");
+  updateBillSummaryStrip();
+  autoSaveStockDraft();
+  closeModal("quickAddSupplierModal");
+});
+
+initStockDateIST();
+updateDraftsBadge();
+</script>
+
+
+<script>
+// =========================================================
+// DiGi HuB v37 - RED 3D '+' MULTI-BILL TABS & EYE LIVE PREVIEW
+// =========================================================
+function createNewStockBillTab() {
+  const cur = collectCurrentStockBillData();
+  if (hasDraftMeaningfulData(cur)) {
+    const id = activeDraftId || ("dr_" + Date.now());
+    const idx = stockDrafts.findIndex(x => x.id === id);
+    const entry = {
+      id,
+      updatedAt: new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true }),
+      displayDate: cur.stockDate ? (typeof isoToDdmmyyyy === "function" ? isoToDdmmyyyy(cur.stockDate) : cur.stockDate) : (typeof getTodayKey === "function" ? getTodayKey() : ""),
+      ...cur
+    };
+    if (idx >= 0) stockDrafts[idx] = entry;
+    else stockDrafts.unshift(entry);
+    saveStockDraftsStorage();
+  }
+  activeDraftId = null;
+  currentBillItems = [];
+  renderCurrentBillItems();
+  const f = document.getElementById("stockForm");
+  if (f) f.reset();
+  if (document.getElementById("siPartyName")) document.getElementById("siPartyName").value = "";
+  if (document.getElementById("siInvoiceNo")) document.getElementById("siInvoiceNo").value = "";
+  if (document.getElementById("siPartyPhone")) document.getElementById("siPartyPhone").value = "";
+  initStockDateIST();
+  renderMultiBillTabsBar();
+  setTimeout(() => document.getElementById("siName")?.focus(), 80);
+}
+
+function renderMultiBillTabsBar() {
+  const bar = document.getElementById("multiBillTabsBar");
+  if (!bar) return;
+  if (!stockDrafts.length) {
+    bar.innerHTML = "";
+    return;
+  }
+  bar.innerHTML = stockDrafts.map((d, i) => {
+    const isAct = d.id === activeDraftId;
+    const label = d.invoiceNo || d.partyName || ("Bill #" + (i + 1));
+    const cnt = (d.items && d.items.length) ? d.items.length : 0;
+    return `<button type="button" onclick="loadDraftIntoStockForm('${d.id}'); renderMultiBillTabsBar();"
+      style="padding:6px 12px; border-radius:20px; border:1.5px solid ${isAct ? '#009fe3' : 'rgba(255,255,255,0.2)'}; background:${isAct ? 'rgba(0,159,227,0.25)' : 'rgba(15,23,38,0.8)'}; color:#f8fafc; font-size:0.82rem; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:5px;">
+      🧾 ${label} ${cnt > 0 ? `<span style="background:#ef4444; color:#fff; border-radius:999px; padding:1px 6px; font-size:0.72rem;">${cnt}</span>` : ""}
+    </button>`;
+  }).join("");
+}
+
+function openBillPreviewModal() {
+  const itemsToShow = currentBillItems.slice();
+  const pName = (document.getElementById("siName")?.value || "").trim();
+  const pQty = parseFloat(document.getElementById("siQty")?.value) || 0;
+  if (pName && pQty > 0) {
+    const pBuy = typeof getEffectiveUnitBuyPrice === "function" ? +getEffectiveUnitBuyPrice().toFixed(2) : (parseFloat(document.getElementById("siPurchasePrice")?.value) || 0);
+    const pSell = parseFloat(document.getElementById("siSellingPrice")?.value) || 0;
+    const gOn = !!document.getElementById("siGstToggle")?.checked;
+    const gRate = gOn ? (parseFloat(document.getElementById("siGstRateSelect")?.value) || 0) : 0;
+    itemsToShow.push({
+      name: pName + " (ടൈപ്പ് ചെയ്തുകൊണ്ടിരിക്കുന്നത്)",
+      qty: pQty, buy: pBuy, sell: pSell, gstEnabled: gOn, gstRate: gRate,
+      total: +(pQty * pBuy * (1 + gRate / 100)).toFixed(2)
+    });
+  }
+
+  const sup = (document.getElementById("siPartyName")?.value || "").trim() || "-";
+  const inv = (document.getElementById("siInvoiceNo")?.value || "").trim() || "-";
+  const dVal = document.getElementById("siDate")?.value || "";
+  const dateStr = dVal ? (typeof isoToDdmmyyyy === "function" ? isoToDdmmyyyy(dVal) : dVal) : (typeof getTodayKey === "function" ? getTodayKey() : "--/--/----");
+  const logoSrc = (typeof customLogoData !== "undefined" && customLogoData) ? customLogoData : "https://i.imgur.com/GLqbAYC.png";
+  const grandTotal = itemsToShow.reduce((s, x) => s + (Number(x.total) || 0), 0);
+
+  const paper = document.getElementById("billPreviewPaper");
+  if (!paper) return;
+  paper.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:3px solid #0284c7; padding-bottom:14px; margin-bottom:18px;">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <img src="${logoSrc}" alt="DiGi HuB" style="width:54px; height:54px; border-radius:50%; object-fit:cover; border:2px solid #0284c7;" />
+        <div>
+          <div style="font-size:22px; font-weight:900; color:#0284c7; line-height:1.1;">DiGi HuB</div>
+          <div style="font-size:12px; color:#475569;">Purchase / Stock Inward Bill (Letterhead Preview)</div>
+        </div>
+      </div>
+      <div style="text-align:right; font-size:13px; color:#0f172a;">
+        <div><strong>Invoice No:</strong> ${inv}</div>
+        <div><strong>Date:</strong> ${dateStr}</div>
+      </div>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; background:#f1f5f9; padding:10px 14px; border-radius:8px; margin-bottom:16px; font-size:14px;">
+      <div><strong>Supplier:</strong> ${sup}</div>
+      <div><strong>Total Items:</strong> ${itemsToShow.length}</div>
+    </div>
+
+    <table style="width:100%; border-collapse:collapse; font-size:13px; color:#0f172a;">
+      <thead>
+        <tr style="background:#0f172a; color:#ffffff;">
+          <th style="padding:8px; border:1px solid #cbd5e1; text-align:left;">#</th>
+          <th style="padding:8px; border:1px solid #cbd5e1; text-align:left;">Item Name</th>
+          <th style="padding:8px; border:1px solid #cbd5e1; text-align:center;">Qty</th>
+          <th style="padding:8px; border:1px solid #cbd5e1; text-align:right;">Buy Price</th>
+          <th style="padding:8px; border:1px solid #cbd5e1; text-align:right;">Sell Price</th>
+          <th style="padding:8px; border:1px solid #cbd5e1; text-align:right;">Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${itemsToShow.length ? itemsToShow.map((it, i) => `
+          <tr>
+            <td style="padding:8px; border:1px solid #cbd5e1;">${i + 1}</td>
+            <td style="padding:8px; border:1px solid #cbd5e1;"><strong>${it.name}</strong>${it.gstEnabled && it.gstRate > 0 ? ` <small>(GST ${it.gstRate}%)</small>` : ""}</td>
+            <td style="padding:8px; border:1px solid #cbd5e1; text-align:center;">${it.qty}</td>
+            <td style="padding:8px; border:1px solid #cbd5e1; text-align:right;">₹${Number(it.buy || 0).toFixed(2)}</td>
+            <td style="padding:8px; border:1px solid #cbd5e1; text-align:right;">₹${Number(it.sell || 0).toFixed(2)}</td>
+            <td style="padding:8px; border:1px solid #cbd5e1; text-align:right; font-weight:700;">₹${Number(it.total || 0).toFixed(2)}</td>
+          </tr>`).join("") : `<tr><td colspan="6" style="padding:26px; text-align:center; color:#64748b; border:1px solid #cbd5e1;">ഇതുവരെ സാധനങ്ങൾ ചേർത്തിട്ടില്ല — ഇത് നിങ്ങളുടെ ശൂന്യമായ ലെറ്റർഹെഡ് പ്രിവ്യൂ ആണ്.</td></tr>`}
+      </tbody>
+    </table>
+
+    <div style="margin-top:18px; display:flex; justify-content:flex-end;">
+      <div style="background:#0f172a; color:#4ade80; padding:10px 20px; border-radius:8px; font-size:18px; font-weight:900;">
+        Grand Total: ₹${grandTotal.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+      </div>
+    </div>
+  `;
+  document.getElementById("billPreviewModal").classList.add("open");
+}
+
+const _origSaveDrafts = saveStockDraftsStorage;
+saveStockDraftsStorage = function() {
+  _origSaveDrafts();
+  renderMultiBillTabsBar();
+};
+renderMultiBillTabsBar();
+</script>
+
+
+<script>
+// =========================================================
+// DiGi HuB v38 - 3D PREV / NEXT / PLUS MULTI-BILL SWITCHING
+// FOR BOTH SUPPLIER PURCHASE (STOCK) & CUSTOMER SALES (CART)
+// =========================================================
+
+// 1. Stock (Supplier Purchase) Prev/Next Switching
+function switchStockBillByOffset(delta) {
+  // Save current form into drafts if meaningful
+  const cur = collectCurrentStockBillData();
+  if (hasDraftMeaningfulData(cur)) {
+    const id = activeDraftId || ("dr_" + Date.now());
+    const idx = stockDrafts.findIndex(x => x.id === id);
+    const entry = {
+      id,
+      updatedAt: new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true }),
+      displayDate: cur.stockDate ? (typeof isoToDdmmyyyy === "function" ? isoToDdmmyyyy(cur.stockDate) : cur.stockDate) : (typeof getTodayKey === "function" ? getTodayKey() : ""),
+      ...cur
+    };
+    if (idx >= 0) stockDrafts[idx] = entry;
+    else stockDrafts.unshift(entry);
+    activeDraftId = id;
+    saveStockDraftsStorage();
+  }
+  if (!stockDrafts.length) return;
+  let curIdx = stockDrafts.findIndex(x => x.id === activeDraftId);
+  if (curIdx < 0) curIdx = 0;
+  let nextIdx = (curIdx + delta + stockDrafts.length) % stockDrafts.length;
+  loadDraftIntoStockForm(stockDrafts[nextIdx].id);
+  renderMultiBillTabsBar();
+}
+
+// 2. Cart (Customer Sales / Return) Multi-Bill Tabs & Prev/Next
+const CART_DRAFTS_KEY = "digi_cart_drafts_v1";
+let cartDrafts = JSON.parse(localStorage.getItem(CART_DRAFTS_KEY) || "[]");
+let activeCartDraftId = null;
+
+function saveCartDraftsStorage() {
+  localStorage.setItem(CART_DRAFTS_KEY, JSON.stringify(cartDrafts));
+  renderMultiCartTabsBar();
+}
+
+function collectCurrentCartData() {
+  return {
+    partyMode: window.cartPartyMode || "Customer",
+    customer: (document.getElementById("cartCustomer")?.value || "").trim(),
+    supplier: (document.getElementById("cartSupplier")?.value || "").trim(),
+    invoiceNo: (document.getElementById("cartInvoiceNo")?.value || "").trim(),
+    cartDate: document.getElementById("cartDate")?.value || "",
+    billSize: document.getElementById("cartBillSize")?.value || "thermal",
+    items: (typeof cartItems !== "undefined" && Array.isArray(cartItems)) ? cartItems.slice() : []
+  };
+}
+
+function hasCartMeaningfulData(d) {
+  return !!(d.customer || d.supplier || d.invoiceNo || (d.items && d.items.length > 0));
+}
+
+function saveCurrentCartToDrafts() {
+  const d = collectCurrentCartData();
+  if (!hasCartMeaningfulData(d)) return;
+  const id = activeCartDraftId || ("cd_" + Date.now());
+  const idx = cartDrafts.findIndex(x => x.id === id);
+  const entry = {
+    id,
+    updatedAt: new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true }),
+    ...d
+  };
+  if (idx >= 0) cartDrafts[idx] = entry;
+  else cartDrafts.unshift(entry);
+  activeCartDraftId = id;
+  saveCartDraftsStorage();
+}
+
+function createNewCartBillTab() {
+  saveCurrentCartToDrafts();
+  activeCartDraftId = null;
+  cartItems = [];
+  if (typeof renderCart === "function") renderCart();
+  if (document.getElementById("cartCustomer")) document.getElementById("cartCustomer").value = "";
+  if (document.getElementById("cartSupplier")) document.getElementById("cartSupplier").value = "";
+  if (document.getElementById("cartInvoiceNo")) document.getElementById("cartInvoiceNo").value = "";
+  if (document.getElementById("cartDate") && typeof ddmmyyyyToIso === "function" && typeof getTodayKey === "function") {
+    document.getElementById("cartDate").value = ddmmyyyyToIso(getTodayKey());
+  }
+  renderMultiCartTabsBar();
+  setTimeout(() => document.getElementById("cartItemName")?.focus(), 80);
+}
+
+function loadCartDraftById(id) {
+  const d = cartDrafts.find(x => x.id === id);
+  if (!d) return;
+  activeCartDraftId = d.id;
+  if (typeof setCartPartyMode === "function") setCartPartyMode(d.partyMode || "Customer");
+  if (document.getElementById("cartCustomer")) document.getElementById("cartCustomer").value = d.customer || "";
+  if (document.getElementById("cartSupplier")) document.getElementById("cartSupplier").value = d.supplier || "";
+  if (document.getElementById("cartInvoiceNo")) document.getElementById("cartInvoiceNo").value = d.invoiceNo || "";
+  if (document.getElementById("cartDate") && d.cartDate) document.getElementById("cartDate").value = d.cartDate;
+  if (document.getElementById("cartBillSize") && d.billSize) document.getElementById("cartBillSize").value = d.billSize;
+  cartItems = Array.isArray(d.items) ? d.items.slice() : [];
+  if (typeof renderCart === "function") renderCart();
+  renderMultiCartTabsBar();
+}
+
+function switchCartBillByOffset(delta) {
+  saveCurrentCartToDrafts();
+  if (!cartDrafts.length) return;
+  let curIdx = cartDrafts.findIndex(x => x.id === activeCartDraftId);
+  if (curIdx < 0) curIdx = 0;
+  let nextIdx = (curIdx + delta + cartDrafts.length) % cartDrafts.length;
+  loadCartDraftById(cartDrafts[nextIdx].id);
+}
+
+function renderMultiCartTabsBar() {
+  const bar = document.getElementById("multiCartTabsBar");
+  if (!bar) return;
+  if (!cartDrafts.length) {
+    bar.innerHTML = "";
+    return;
+  }
+  bar.innerHTML = cartDrafts.map((d, i) => {
+    const isAct = d.id === activeCartDraftId;
+    const label = d.customer || d.supplier || d.invoiceNo || ("Bill #" + (i + 1));
+    const cnt = (d.items && d.items.length) ? d.items.length : 0;
+    return `<button type="button" onclick="saveCurrentCartToDrafts(); loadCartDraftById('${d.id}');"
+      style="padding:5px 10px; border-radius:16px; border:1.5px solid ${isAct ? '#82c341' : 'rgba(255,255,255,0.2)'}; background:${isAct ? 'rgba(130,195,65,0.25)' : 'rgba(15,23,38,0.8)'}; color:#f8fafc; font-size:0.78rem; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:5px;">
+      🧾 ${label} ${cnt > 0 ? `<span style="background:#ef4444; color:#fff; border-radius:999px; padding:0 5px; font-size:0.7rem;">${cnt}</span>` : ""}
+    </button>`;
+  }).join("");
+}
+
+// Keep cart drafts synced when checking out
+const _origCheckoutCart = checkoutCart;
+checkoutCart = function(downloadPdf) {
+  const idToClear = activeCartDraftId;
+  _origCheckoutCart(downloadPdf);
+  if (idToClear) {
+    cartDrafts = cartDrafts.filter(x => x.id !== idToClear);
+    activeCartDraftId = null;
+    saveCartDraftsStorage();
+  }
+};
+
+renderMultiCartTabsBar();
 </script>
 
 </body>
