@@ -1260,7 +1260,35 @@
     <div id="multiCartTabsBar" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; align-items:center;"></div>
     <div class="form-group">
       <label>🔍 Barcode Scan (സ്കാൻ ചെയ്താൽ കാർട്ടിലേക്ക് തനിയെ ചേരും)</label>
-      <div class="scan-input-wrap"><input type="text" id="cartBarcode" placeholder="ബാർകോഡ് സ്കാൻ ചെയ്ത് Enter അമർത്തുക..." onkeydown="if(event.key==='Enter'){event.preventDefault();handleCartBarcodeScan(this.value);}" /><button type="button" class="cam-scan-btn" onclick="openCameraScanner('cartBarcode')"><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cb_u5" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#475569"/><stop offset="50%" stop-color="#1e293b"/><stop offset="100%" stop-color="#0f172a"/></linearGradient><linearGradient id="ct_u5" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#82c341"/></linearGradient><radialGradient id="lg_u5" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="45%" stop-color="#0284c7"/><stop offset="100%" stop-color="#090d16"/></radialGradient></defs><rect x="20" y="10" width="14" height="8" rx="2" fill="url(#ct_u5)"/><rect x="6" y="17" width="52" height="37" rx="8" fill="url(#cb_u5)" stroke="#94a3b8" stroke-width="1.4"/><rect x="10" y="20" width="44" height="4" rx="2" fill="rgba(255,255,255,0.22)"/><circle cx="49" cy="24" r="3" fill="#facc15"/><circle cx="32" cy="36" r="13" fill="#0f172a" stroke="#cbd5e1" stroke-width="2"/><circle cx="32" cy="36" r="9.5" fill="url(#lg_u5)"/><circle cx="28.5" cy="32.5" r="3.2" fill="rgba(255,255,255,0.72)"/></svg></button></div>
+      <div class="scan-input-wrap"><input type="text" id="cartBarcode" placeholder="ബാർകോഡ് സ്കാൻ ചെയ്ത് Enter അമർത്തുക..." onkeydown="if(event.key==='Enter'){event.preventDefault();handleCartBarcodeScan(this.value);}" /><button type="button" class="cam-scan-btn" onclick="openCameraScanner('cartBarcode')"><svg viewBox="0 0 64 64" role="img" aria-label="Open camera scanner" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="dhCamBody68" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ecfdf5"/>
+      <stop offset=".24" stop-color="#6ee7b7"/>
+      <stop offset=".62" stop-color="#059669"/>
+      <stop offset="1" stop-color="#064e3b"/>
+    </linearGradient>
+    <linearGradient id="dhCamTop68" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#d1fae5"/>
+      <stop offset="1" stop-color="#10b981"/>
+    </linearGradient>
+    <radialGradient id="dhCamLens68" cx=".34" cy=".28" r=".78">
+      <stop offset="0" stop-color="#f0fdfa"/>
+      <stop offset=".22" stop-color="#67e8f9"/>
+      <stop offset=".55" stop-color="#0e7490"/>
+      <stop offset=".82" stop-color="#082f49"/>
+      <stop offset="1" stop-color="#020617"/>
+    </radialGradient>
+  </defs>
+  <path d="M20 17.5 24.2 11h15.6l4.2 6.5" fill="url(#dhCamTop68)" stroke="#d1fae5" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M11 19.5c0-2.5 2-4.5 4.5-4.5h33c2.5 0 4.5 2 4.5 4.5v27c0 3-2.2 5.5-5.2 5.5H16.2c-3 0-5.2-2.5-5.2-5.5z" fill="url(#dhCamBody68)" stroke="#d1fae5" stroke-width="1.8"/>
+  <path d="M14 21h36" stroke="#fff" stroke-opacity=".65" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="44.5" cy="25" r="2.8" fill="#fef08a" stroke="#713f12" stroke-width=".8"/>
+  <circle cx="31.5" cy="35.5" r="12.2" fill="#022c22" stroke="#d1fae5" stroke-width="2.4"/>
+  <circle cx="31.5" cy="35.5" r="9.2" fill="url(#dhCamLens68)" stroke="#a7f3d0" stroke-width="1"/>
+  <circle cx="28" cy="31.8" r="2.6" fill="#fff" fill-opacity=".8"/>
+  <path d="M18 49.5h27" stroke="#064e3b" stroke-opacity=".8" stroke-width="1.8" stroke-linecap="round"/>
+</svg></button></div>
     </div>
     <div class="form-grid">
       <div class="autocomplete-wrapper">
@@ -1271,11 +1299,19 @@
                    oninput="filterStock('cartItemName', 'cart-autocomplete-list', 'cartItemRate', null, 'cartPhotoBtn')" />
             <div id="cart-autocomplete-list" class="autocomplete-list"></div>
           </div>
-          <button type="button" id="cartPhotoBtn" class="eye-photo-btn" onclick="previewStockPhotoByInput('cartItemName')" title="ഫോട്ടോ കാണുക">🖼️ Photo</button>
+          <button type="button" id="cartPhotoBtn" class="cam-scan-btn" onclick="handleCartPhotoButton()" title="ക്യാമറ ഉപയോഗിച്ച് പ്രോഡക്റ്റ് ഫോട്ടോ എടുക്കുക" aria-label="Take product photo">
+            <svg viewBox="0 0 64 64" role="img" aria-label="Camera" xmlns="http://www.w3.org/2000/svg">
+              <defs><linearGradient id="dhTakeCamBody70" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ecfdf5"/><stop offset=".28" stop-color="#6ee7b7"/><stop offset=".68" stop-color="#059669"/><stop offset="1" stop-color="#064e3b"/></linearGradient><radialGradient id="dhTakeCamLens70" cx=".32" cy=".28" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".2" stop-color="#a5f3fc"/><stop offset=".55" stop-color="#0891b2"/><stop offset="1" stop-color="#082f49"/></radialGradient></defs>
+              <path d="M20 17 24 10h16l4 7" fill="#34d399" stroke="#d1fae5" stroke-width="1.8" stroke-linejoin="round"/><rect x="8" y="17" width="48" height="36" rx="8" fill="url(#dhTakeCamBody70)" stroke="#d1fae5" stroke-width="1.8"/><path d="M12 20h40" stroke="#fff" stroke-opacity=".65" stroke-width="2.2" stroke-linecap="round"/><circle cx="46" cy="24" r="2.8" fill="#fde68a"/><circle cx="31.5" cy="36" r="12.5" fill="#022c22" stroke="#d1fae5" stroke-width="2.3"/><circle cx="31.5" cy="36" r="9.4" fill="url(#dhTakeCamLens70)" stroke="#a7f3d0" stroke-width="1"/><circle cx="28" cy="32.5" r="2.7" fill="#fff" fill-opacity=".82"/>
+            </svg>
+          </button>
+          <button type="button" id="cartFolderBtn" class="photo-folder-btn" onclick="document.getElementById('cartItemFolderInput').click()" title="ഫോണിലെ ഫോൾഡറിൽ നിന്ന് ഫോട്ടോ തിരഞ്ഞെടുക്കുക" aria-label="Choose photo from folder"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="dhFolder70" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fef3c7"/><stop offset=".45" stop-color="#fbbf24"/><stop offset="1" stop-color="#b45309"/></linearGradient></defs><path d="M7 17a5 5 0 0 1 5-5h14l6 7h20a5 5 0 0 1 5 5v22a6 6 0 0 1-6 6H13a6 6 0 0 1-6-6z" fill="url(#dhFolder70)" stroke="#fffbeb" stroke-width="2"/><path d="M7 27h50" stroke="#fff7d6" stroke-width="3" opacity=".8"/></svg></button>
+          <input type="file" id="cartItemPhotoInput" accept="image/*" capture="environment" style="display:none" onchange="handleModalPhotoUpload('cart', this)" />
+          <input type="file" id="cartItemFolderInput" accept="image/*" style="display:none" onchange="handleModalPhotoUpload('cart', this)" />
         </div>
         <div style="margin-top:6px; display:flex; align-items:center; gap:8px;"><button type="button" id="cartViewSavedPhotoBtn" class="btn-secondary" style="padding:6px 12px; font-size:0.84rem; display:none;" onclick="previewStockPhotoByInput('cartItemName')" title="Google Drive-ൽ സേവ് ചെയ്ത ഫോട്ടോ കാണുക">🖼️ പ്രോഡക്റ്റ് ഫോട്ടോ കാണുക</button><span id="cartPhotoStatus" style="font-size:0.8rem; color:var(--income-bright); cursor:pointer; text-decoration:underline;" onclick="previewStockPhotoByInput('cartItemName')"></span></div>
       </div>
-      <div><label>എണ്ണം (Qty)</label><input type="number" id="cartItemQty" value="1" min="1" /></div>
+      <div><label>Quantity</label><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><input type="number" id="cartItemQty" value="1" min="0.01" step="any" aria-label="Enter quantity" placeholder="Enter quantity" style="flex:1;min-width:75px" /><select id="cartQtyMode" aria-label="Select unit" style="max-width:125px;min-width:112px"><option value="Piece">Piece</option><option value="Carton">Carton</option><option value="Dozen">Dozen</option><option value="Kg">Kg</option><option value="Gram">Gram</option><option value="Litre">Litre</option><option value="ml">ml</option><option value="Box">Box</option><option value="Pack">Pack</option><option value="Set">Set</option></select></div></div>
       <div><label>വില / Rate (₹)</label><input type="number" id="cartItemRate" placeholder="₹0" step="0.01" /></div>
     </div>
     <button type="button" class="btn-action btn-primary" style="margin-bottom:14px; padding:11px;" onclick="addToCart()">➕ ബില്ലിലേക്ക് ചേർക്കുക (Add to Bill)</button>
@@ -1299,6 +1335,7 @@
         </div>
       </div>
       <input type="text" id="cartCustomer" list="customerDatalist" placeholder="കസ്റ്റമർ പേര് സെർച്ച് / ടൈപ്പ്..." autocomplete="off" />
+      <datalist id="customerDatalist"></datalist>
       <input type="text" id="cartSupplier" list="supplierDatalist" placeholder="സപ്ലയർ പേര് സെർച്ച് / ടൈപ്പ്..." autocomplete="off" style="display:none;" />
     </div>
       <div><label>🧾 Invoice No</label><input type="text" id="cartInvoiceNo" placeholder="INV-001" /></div>
@@ -4030,23 +4067,44 @@
   // --- QUICK STOCK SALE ---
   
 
+  function handleCartPhotoButton() {
+    const btn = document.getElementById("cartPhotoBtn");
+    if (btn && btn.dataset.photoUrl) {
+      const name = (document.getElementById("cartItemName")?.value || "Product").trim();
+      showPhotoPopup(name, btn.dataset.photoUrl);
+    } else {
+      document.getElementById("cartItemPhotoInput").click();
+    }
+  }
+
+  function setCartQty(value) {
+    const el = document.getElementById("cartItemQty");
+    if (el) { el.value = String(value); el.focus(); }
+  }
+
   function updatePhotoEyeBtn(eyeBtnId, item) {
     if (!eyeBtnId) return;
     const btn = document.getElementById(eyeBtnId);
-    if (btn) {
-      if (item && item.photoUrl) btn.classList.add("visible");
-      else btn.classList.remove("visible");
+    if (btn && eyeBtnId === "cartPhotoBtn") {
+      const hasPhoto = !!(item && item.photoUrl);
+      btn.dataset.photoUrl = hasPhoto ? item.photoUrl : "";
+      btn.title = hasPhoto ? "സേവ് ചെയ്ത പ്രോഡക്റ്റ് ഫോട്ടോ കാണുക" : "ക്യാമറ ഉപയോഗിച്ച് പ്രോഡക്റ്റ് ഫോട്ടോ എടുക്കുക";
+      btn.setAttribute("aria-label", hasPhoto ? "View product photo" : "Take product photo");
+      if (hasPhoto) {
+        btn.classList.add("visible");
+        btn.innerHTML = '<svg viewBox="0 0 64 64" role="img" aria-label="View photo" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="dhEye70" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ecfdf5"/><stop offset=".5" stop-color="#34d399"/><stop offset="1" stop-color="#047857"/></linearGradient></defs><path d="M4 32S14 14 32 14s28 18 28 18-10 18-28 18S4 32 4 32z" fill="url(#dhEye70)" stroke="#d1fae5" stroke-width="2"/><circle cx="32" cy="32" r="11" fill="#064e3b" stroke="#ecfdf5" stroke-width="2"/><circle cx="32" cy="32" r="5" fill="#67e8f9"/><circle cx="29.5" cy="29.5" r="2" fill="#fff"/></svg>';
+      } else {
+        btn.classList.remove("visible");
+        btn.innerHTML = '<svg viewBox="0 0 64 64" role="img" aria-label="Camera" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="dhTakeCamBody70" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ecfdf5"/><stop offset=".28" stop-color="#6ee7b7"/><stop offset=".68" stop-color="#059669"/><stop offset="1" stop-color="#064e3b"/></linearGradient><radialGradient id="dhTakeCamLens70" cx=".32" cy=".28" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".2" stop-color="#a5f3fc"/><stop offset=".55" stop-color="#0891b2"/><stop offset="1" stop-color="#082f49"/></radialGradient></defs><path d="M20 17 24 10h16l4 7" fill="#34d399" stroke="#d1fae5" stroke-width="1.8"/><rect x="8" y="17" width="48" height="36" rx="8" fill="url(#dhTakeCamBody70)" stroke="#d1fae5" stroke-width="1.8"/><circle cx="31.5" cy="36" r="12.5" fill="#022c22" stroke="#d1fae5" stroke-width="2.3"/><circle cx="31.5" cy="36" r="9.4" fill="url(#dhTakeCamLens70)"/></svg>';
+      }
+    } else if (btn) {
+      if (item && item.photoUrl) btn.classList.add("visible"); else btn.classList.remove("visible");
     }
     if (eyeBtnId === "cartPhotoBtn") {
       const vpBtn = document.getElementById("cartViewSavedPhotoBtn");
       const stEl = document.getElementById("cartPhotoStatus");
-      if (item && item.photoUrl) {
-        if (vpBtn) vpBtn.style.display = "inline-flex";
-        if (stEl) stEl.textContent = "📷 സേവ് ചെയ്ത ഫോട്ടോ ലഭ്യമാണ്";
-      } else {
-        if (vpBtn) vpBtn.style.display = "none";
-        if (stEl) stEl.textContent = "";
-      }
+      if (item && item.photoUrl) { if (vpBtn) vpBtn.style.display = "inline-flex"; if (stEl) stEl.textContent = "📷 സേവ് ചെയ്ത ഫോട്ടോ ലഭ്യമാണ്"; }
+      else { if (vpBtn) vpBtn.style.display = "none"; if (stEl) stEl.textContent = ""; }
     }
   }
 
@@ -4139,7 +4197,7 @@
 
   function addToCart() {
     const name = document.getElementById("cartItemName").value.trim();
-    const qty = parseInt(document.getElementById("cartItemQty").value, 10) || 0;
+    const qty = parseFloat(document.getElementById("cartItemQty").value) || 0;
     const rate = parseFloat(document.getElementById("cartItemRate").value) || 0;
     if (!name || qty <= 0 || rate <= 0) { alert("സാധനം, എണ്ണം, വില എന്നിവ നൽകുക!"); return; }
 
@@ -4148,14 +4206,16 @@
       alert(`സ്റ്റോക്കിൽ ${stockItem.qty} എണ്ണമേ ഉള്ളൂ!`); return;
     }
 
+    const unit = document.getElementById("cartQtyMode")?.value || "Piece";
     cartItems.push({
-      name, qty, rate,
+      name, qty, unit, rate,
       total: qty * rate,
       buy: stockItem ? stockItem.buy : 0,
       stockId: stockItem ? stockItem.id : null
     });
     document.getElementById("cartItemName").value = "";
     document.getElementById("cartItemQty").value = 1;
+    if (document.getElementById("cartQtyMode")) document.getElementById("cartQtyMode").value = "Piece";
     document.getElementById("cartItemRate").value = "";
     renderCart();
     syncSplitFromTotal("cart");
@@ -4177,7 +4237,7 @@
     }
     box.innerHTML = cartItems.map((c, idx) => `
       <div class="cart-row">
-        <div><strong>${c.name}</strong> <small>(x${c.qty} @ ${formatINR(c.rate)})</small></div>
+        <div><strong>${c.name}</strong> <small>(${c.qty} ${c.unit || "Piece"} @ ${formatINR(c.rate)})</small></div>
         <div style="display:flex; align-items:center; gap:8px;">
           <strong style="color:var(--primary)">${formatINR(c.total)}</strong>
           <button type="button" class="del-btn" style="padding:3px 7px;" onclick="removeCartItem(${idx})">✕</button>
@@ -5118,7 +5178,7 @@
     } else {
       modalTempPhoto[prefix] = url;
       const eyeBtn = document.getElementById("cartPhotoBtn");
-      if (eyeBtn) eyeBtn.classList.add("visible");
+      if (eyeBtn) updatePhotoEyeBtn("cartPhotoBtn", { photoUrl: url });
       const stEl = document.getElementById("cartPhotoStatus");
       if (stEl) stEl.textContent = "✂️ " + cropState.fileName;
       const vpBtn = document.getElementById("cartViewSavedPhotoBtn");
@@ -5147,6 +5207,8 @@
 window.cartPartyMode = 'Customer';
 function setCartPartyMode(mode) {
   window.cartPartyMode = mode;
+  // Refresh saved Customer/Supplier suggestions before showing the selected field.
+  if (typeof renderContacts === "function") renderContacts();
   var lbl = document.getElementById('cartPartyLabel');
   var cInp = document.getElementById('cartCustomer');
   var sInp = document.getElementById('cartSupplier');
@@ -8341,5 +8403,1594 @@ window.openOcrBatchModal = function() { dhWizOpen(0); };
 })();
 </script>
 
+
+<!-- ========================================================= -->
+<!-- DiGi HuB v60 - EMERALD GREEN 3D MULTI-ITEM BILL THEME,    -->
+<!-- TOP DRAFTS FOLDER, EYE BILL PREVIEW & DRAFT CANCEL/DELETE  -->
+<!-- ========================================================= -->
+<style>
+  /* Emerald Green 3D framing for Multi-Item Bill (#cartModal) */
+  #cartModal .modal-box {
+    border: 2.5px solid #22c55e !important;
+    box-shadow:
+      0 0 0 1px rgba(74, 222, 128, 0.25),
+      0 18px 42px rgba(0, 0, 0, 0.65),
+      inset 0 1px 0 rgba(134, 239, 172, 0.35) !important;
+    background: linear-gradient(180deg, #0b1f17 0%, #091521 26%, #0b1320 100%) !important;
+    border-radius: 22px !important;
+  }
+  #cartModal .modal-header {
+    border-bottom: 1.5px solid rgba(74, 222, 128, 0.3) !important;
+    background: linear-gradient(90deg, rgba(22, 163, 74, 0.22), rgba(16, 185, 129, 0.06)) !important;
+    border-radius: 18px 18px 0 0 !important;
+    padding-bottom: 10px !important;
+  }
+  /* Frameless 3D icons inside Multi-Item Bill */
+  #cartModal .dh-v60-3d-icon {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 2px 6px !important;
+    font-size: 1.7rem !important;
+    line-height: 1 !important;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 8px rgba(74, 222, 128, 0.38));
+    transition: transform 0.14s ease;
+  }
+  #cartModal .dh-v60-3d-icon:active {
+    transform: scale(0.88);
+  }
+  .dh-v60-draft-badge {
+    position: absolute;
+    top: -4px;
+    right: -2px;
+    background: #ef4444;
+    color: #fff;
+    font-size: 0.68rem;
+    font-weight: 900;
+    min-width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 4px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+  }
+  .dh-v60-draft-row {
+    background: rgba(15, 23, 42, 0.85);
+    border: 1.5px solid rgba(74, 222, 128, 0.32);
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .dh-v60-draft-actions {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .dh-v60-draft-open {
+    padding: 7px 12px;
+    border-radius: 10px;
+    border: none;
+    background: linear-gradient(135deg, #22c55e, #15803d);
+    color: #fff;
+    font-weight: 800;
+    font-size: 0.82rem;
+    cursor: pointer;
+  }
+  .dh-v60-draft-cancel {
+    padding: 7px 12px;
+    border-radius: 10px;
+    border: 1px solid #f87171;
+    background: rgba(239, 68, 68, 0.2);
+    color: #fecaca;
+    font-weight: 800;
+    font-size: 0.82rem;
+    cursor: pointer;
+  }
+</style>
+
+<!-- MODAL 23: Drafts Folder Modal -->
+<div class="modal-overlay" id="dhCartDraftsModal" style="z-index:6600;">
+  <div class="modal-box" style="max-width:480px;border:2px solid #22c55e;">
+    <div class="modal-header">
+      <h3 style="margin:0;">📁 Draft Bills Folder</h3>
+      <button type="button" class="close-btn" onclick="dhCloseDraftsFolder()">✕</button>
+    </div>
+    <p style="font-size:0.84rem;color:#94a3b8;margin-bottom:12px;">
+      സേവ് ചെയ്ത ഡ്രാഫ്റ്റ് ബില്ലുകൾ തുറക്കുകയോ വേണ്ടാത്തവ ക്യാൻസൽ ചെയ്ത് ഒഴിവാക്കുകയോ ചെയ്യാം.
+    </p>
+    <div id="dhCartDraftsList" style="max-height:58vh;overflow-y:auto;"></div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const DRAFTS_KEY = "digihub_cart_drafts_v60";
+
+  function dhGetDrafts() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(DRAFTS_KEY) || "[]");
+      return Array.isArray(arr) ? arr : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function dhSaveDrafts(arr) {
+    try {
+      localStorage.setItem(DRAFTS_KEY, JSON.stringify(arr));
+    } catch (_) {}
+    dhUpdateDraftFolderBadge();
+  }
+
+  window.dhUpdateDraftFolderBadge = function() {
+    const badge = document.getElementById("dhDraftFolderCount");
+    if (!badge) return;
+    const count = dhGetDrafts().length;
+    badge.textContent = String(count);
+    badge.style.display = count > 0 ? "inline-flex" : "none";
+  };
+
+  window.dhSaveCurrentCartToDraftFolder = function(silent) {
+    const items = (typeof cartItems !== "undefined" && Array.isArray(cartItems)) ? cartItems : [];
+    const cust = (document.getElementById("cartCustomer")?.value || "").trim().toUpperCase();
+    const inv = (document.getElementById("cartInvoiceNo")?.value || "").trim().toUpperCase();
+    if (!items.length && !cust) {
+      if (!silent) alert("ഡ്രാഫ്റ്റിൽ സേവ് ചെയ്യാൻ ബില്ലിൽ ഐറ്റംസ് ഒന്നുമില്ല.");
+      return;
+    }
+    const drafts = dhGetDrafts();
+    const total = items.reduce((s, it) => s + (parseFloat(it.total) || ((parseFloat(it.qty) || 0) * (parseFloat(it.rate) || 0))), 0);
+    drafts.unshift({
+      id: "DRF-" + Date.now(),
+      savedAt: new Date().toLocaleString("en-IN", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }),
+      customer: cust || "WALK-IN",
+      invoiceNo: inv || "",
+      items: JSON.parse(JSON.stringify(items)),
+      total: total
+    });
+    dhSaveDrafts(drafts.slice(0, 30));
+    if (!silent) alert("✅ Draft ഫോൾഡറിൽ സേവ് ചെയ്തു!");
+  };
+
+  window.dhOpenDraftsFolder = function() {
+    const modal = document.getElementById("dhCartDraftsModal");
+    const listEl = document.getElementById("dhCartDraftsList");
+    if (!modal || !listEl) return;
+
+    const drafts = dhGetDrafts();
+    if (!drafts.length) {
+      listEl.innerHTML = `<div style="padding:24px;text-align:center;color:#94a3b8;border:1px dashed rgba(148,163,184,0.35);border-radius:12px;">ഡ്രാഫ്റ്റ് ബില്ലുകൾ ഒന്നും ഇല്ല.</div>`;
+    } else {
+      listEl.innerHTML = drafts.map((d, idx) => `
+        <div class="dh-v60-draft-row">
+          <div style="min-width:0;flex:1;">
+            <strong style="display:block;color:#f8fafc;font-size:0.95rem;">${d.customer} ${d.invoiceNo ? "• " + d.invoiceNo : ""}</strong>
+            <small style="color:#94a3b8;">${d.items?.length || 0} Items • Total: <span style="color:#4ade80;font-weight:800;">₹${Number(d.total || 0).toFixed(2)}</span> • ${d.savedAt || ""}</small>
+          </div>
+          <div class="dh-v60-draft-actions">
+            <button type="button" class="dh-v60-draft-open" onclick="dhLoadDraftBill(${idx})">Open</button>
+            <button type="button" class="dh-v60-draft-cancel" onclick="dhCancelDraftBill(${idx})">Cancel</button>
+          </div>
+        </div>
+      `).join("");
+    }
+    modal.classList.add("open");
+    modal.style.display = "flex";
+  };
+
+  window.dhCloseDraftsFolder = function() {
+    const modal = document.getElementById("dhCartDraftsModal");
+    if (!modal) return;
+    modal.classList.remove("open");
+    modal.style.display = "none";
+  };
+
+  window.dhLoadDraftBill = function(idx) {
+    const drafts = dhGetDrafts();
+    const d = drafts[idx];
+    if (!d) return;
+    if (typeof cartItems !== "undefined") {
+      cartItems.length = 0;
+      (d.items || []).forEach(it => cartItems.push(it));
+    }
+    const custEl = document.getElementById("cartCustomer");
+    const invEl = document.getElementById("cartInvoiceNo");
+    if (custEl) custEl.value = d.customer === "WALK-IN" ? "" : d.customer;
+    if (invEl) invEl.value = d.invoiceNo || "";
+    if (typeof renderCart === "function") renderCart();
+    if (typeof syncSplitFromTotal === "function") syncSplitFromTotal("cart");
+    dhCloseDraftsFolder();
+  };
+
+  window.dhCancelDraftBill = function(idx) {
+    const drafts = dhGetDrafts();
+    const d = drafts[idx];
+    if (!d) return;
+    if (!confirm(`"${d.customer}" എന്ന ഡ്രാഫ്റ്റ് ബിൽ ക്യാൻസൽ ചെയ്ത് ഒഴിവാക്കണോ?`)) return;
+    drafts.splice(idx, 1);
+    dhSaveDrafts(drafts);
+    dhOpenDraftsFolder();
+  };
+
+  window.dhOpenCartLiveBillPreview = function() {
+    const modal = document.getElementById("billPreviewModal");
+    const paper = document.getElementById("billPreviewPaper");
+    if (!modal || !paper) return;
+
+    const list = (typeof cartItems !== "undefined" && Array.isArray(cartItems)) ? cartItems : [];
+    const totalQty = list.reduce((s, it) => s + (parseFloat(it.qty) || 0), 0);
+    const grandTotal = list.reduce((s, it) => s + (parseFloat(it.total) || ((parseFloat(it.qty) || 0) * (parseFloat(it.rate) || 0))), 0);
+    const cust = (document.getElementById("cartCustomer")?.value || "CUSTOMER").toUpperCase();
+    const inv = (document.getElementById("cartInvoiceNo")?.value || "DRAFT").toUpperCase();
+    const nowStr = new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "2-digit", year: "numeric" });
+
+    const minRows = Math.max(5, list.length);
+    let rowsHtml = "";
+    for (let i = 0; i < minRows; i++) {
+      const it = list[i];
+      if (it) {
+        const q = parseFloat(it.qty) || 0;
+        const r = parseFloat(it.rate) || 0;
+        const amt = parseFloat(it.total) || (q * r);
+        rowsHtml += `<tr>
+          <td style="padding:8px 6px;border:1px solid #cbd5e1;text-align:center;">${i + 1}</td>
+          <td style="padding:8px 8px;border:1px solid #cbd5e1;">
+            <div style="font-weight:800;color:#0f172a;">${String(it.name || "").toUpperCase()}</div>
+            ${it.partNo ? `<div style="font-size:10.5px;color:#15803d;">Part: ${String(it.partNo).toUpperCase()}</div>` : ""}
+          </td>
+          <td style="padding:8px 6px;border:1px solid #cbd5e1;text-align:center;font-weight:700;">${q}</td>
+          <td style="padding:8px 6px;border:1px solid #cbd5e1;text-align:right;">₹${r.toFixed(2)}</td>
+          <td style="padding:8px 8px;border:1px solid #cbd5e1;text-align:right;font-weight:800;">₹${amt.toFixed(2)}</td>
+        </tr>`;
+      } else {
+        rowsHtml += `<tr>
+          <td style="padding:12px 6px;border:1px solid #e2e8f0;text-align:center;color:#cbd5e1;">${i + 1}</td>
+          <td style="padding:12px 8px;border:1px solid #e2e8f0;">&nbsp;</td>
+          <td style="padding:12px 6px;border:1px solid #e2e8f0;">&nbsp;</td>
+          <td style="padding:12px 6px;border:1px solid #e2e8f0;">&nbsp;</td>
+          <td style="padding:12px 8px;border:1px solid #e2e8f0;">&nbsp;</td>
+        </tr>`;
+      }
+    }
+
+    paper.innerHTML = `
+      <div style="border-bottom:3px solid #16a34a;padding-bottom:10px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:flex-end;">
+        <div>
+          <div style="font-size:22px;font-weight:900;color:#15803d;letter-spacing:0.5px;">DiGi HuB</div>
+          <div style="font-size:11.5px;color:#475569;font-weight:700;">${list.length ? "CUSTOMER BILL PREVIEW" : "BLANK CUSTOMER BILL"}</div>
+        </div>
+        <div style="text-align:right;font-size:11.5px;color:#334155;">
+          <div><strong>Bill:</strong> ${inv}</div>
+          <div><strong>Date:</strong> ${nowStr}</div>
+        </div>
+      </div>
+
+      <div style="background:#f0fdf4;border:1px solid #bbf7d0;padding:8px 10px;border-radius:8px;margin-bottom:10px;font-size:12px;color:#0f172a;display:flex;justify-content:space-between;">
+        <span><strong>Customer:</strong> ${cust}</span>
+        <span><strong>Items:</strong> ${list.length} | <strong>Qty:</strong> ${totalQty}</span>
+      </div>
+
+      <table style="width:100%;border-collapse:collapse;font-size:12.5px;color:#0f172a;">
+        <thead>
+          <tr style="background:#14532d;color:#fff;">
+            <th style="padding:7px 6px;border:1px solid #166534;text-align:center;width:32px;">#</th>
+            <th style="padding:7px 8px;border:1px solid #166534;text-align:left;">Item</th>
+            <th style="padding:7px 6px;border:1px solid #166534;text-align:center;width:54px;">Qty</th>
+            <th style="padding:7px 6px;border:1px solid #166534;text-align:right;width:74px;">Rate</th>
+            <th style="padding:7px 8px;border:1px solid #166534;text-align:right;width:86px;">Amount</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+
+      <div style="margin-top:14px;border-top:2px dashed #166534;padding-top:10px;display:flex;justify-content:space-between;align-items:center;">
+        <div style="font-size:12px;font-weight:700;color:#166534;">${list.length ? "Live Customer Bill" : "Blank Bill Ready"}</div>
+        <div style="background:#14532d;color:#86efac;padding:10px 16px;border-radius:8px;font-size:17px;font-weight:900;">
+          TOTAL: ₹${grandTotal.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+        </div>
+      </div>
+    `;
+    const btns = document.querySelector("#billPreviewModal .modal-box > div:last-child");
+    if (btns) btns.style.display = "none";
+    modal.classList.add("open");
+    modal.style.display = "flex";
+    if (typeof dhEnsurePreviewCloseControls === "function") dhEnsurePreviewCloseControls();
+    paper.scrollTop = 0;
+  };
+
+  function dhInjectCartTopIcons() {
+    const cartModal = document.getElementById("cartModal");
+    if (!cartModal) return;
+    const hdr = cartModal.querySelector(".modal-header");
+    if (!hdr || document.getElementById("dhCartTopActions")) return;
+
+    const wrap = document.createElement("div");
+    wrap.id = "dhCartTopActions";
+    wrap.style.cssText = "display:flex;align-items:center;gap:8px;margin-left:auto;";
+
+    // 1. 3D Eye icon (Bill Preview)
+    const eyeBtn = document.createElement("button");
+    eyeBtn.type = "button";
+    eyeBtn.className = "dh-v60-3d-icon";
+    eyeBtn.title = "Bill Preview";
+    eyeBtn.innerHTML = "👁️";
+    eyeBtn.onclick = (e) => { e.preventDefault(); e.stopPropagation(); dhOpenCartLiveBillPreview(); };
+
+    // 2. 3D Save Draft icon
+    const saveDraftBtn = document.createElement("button");
+    saveDraftBtn.type = "button";
+    saveDraftBtn.className = "dh-v60-3d-icon";
+    saveDraftBtn.title = "Save to Drafts";
+    saveDraftBtn.innerHTML = "💾";
+    saveDraftBtn.onclick = (e) => { e.preventDefault(); e.stopPropagation(); dhSaveCurrentCartToDraftFolder(false); };
+
+    // 3. 3D Drafts Folder icon with badge
+    const folderBtn = document.createElement("button");
+    folderBtn.type = "button";
+    folderBtn.className = "dh-v60-3d-icon";
+    folderBtn.title = "Drafts Folder";
+    folderBtn.innerHTML = `📁<span class="dh-v60-draft-badge" id="dhDraftFolderCount" style="display:none;">0</span>`;
+    folderBtn.onclick = (e) => { e.preventDefault(); e.stopPropagation(); dhOpenDraftsFolder(); };
+
+    wrap.appendChild(eyeBtn);
+    wrap.appendChild(saveDraftBtn);
+    wrap.appendChild(folderBtn);
+    hdr.appendChild(wrap);
+    dhUpdateDraftFolderBadge();
+  }
+
+  dhInjectCartTopIcons();
+  setInterval(dhInjectCartTopIcons, 800);
+})();
+</script>
+
+
+<!-- ========================================================= -->
+<!-- DiGi HuB v61 - DUAL 3D LAUNCH CARDS (PURCHASE GOLD &       -->
+<!-- CUSTOMER BILL EMERALD), NEW BILL POPUP & UNIFIED THEME    -->
+<!-- ========================================================= -->
+<style>
+  .dh-v61-dual-3d-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 12px 0 14px;
+  }
+  .dh-v61-3d-card {
+    position: relative;
+    border-radius: 20px;
+    padding: 16px 14px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-align: center;
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+    border: 2.5px solid;
+    user-select: none;
+  }
+  .dh-v61-3d-card:active {
+    transform: translateY(3px) scale(0.97);
+  }
+  .dh-v61-3d-card.purchase {
+    background: linear-gradient(160deg, rgba(245, 158, 11, 0.24), rgba(15, 23, 42, 0.94) 55%, rgba(120, 53, 15, 0.35));
+    border-color: #f59e0b;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45), 0 0 16px rgba(245, 158, 11, 0.28), inset 0 1px 0 rgba(253, 230, 138, 0.45);
+    color: #fef3c7;
+  }
+  .dh-v61-3d-card.customer {
+    background: linear-gradient(160deg, rgba(34, 197, 94, 0.24), rgba(15, 23, 42, 0.94) 55%, rgba(20, 83, 45, 0.38));
+    border-color: #22c55e;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45), 0 0 16px rgba(34, 197, 94, 0.3), inset 0 1px 0 rgba(134, 239, 172, 0.45);
+    color: #dcfce7;
+  }
+  .dh-v61-3d-icon {
+    font-size: 2.4rem;
+    line-height: 1;
+    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.65));
+  }
+  .dh-v61-3d-title {
+    font-size: 1.05rem;
+    font-weight: 900;
+    letter-spacing: 0.4px;
+  }
+  .dh-v61-3d-sub {
+    font-size: 0.74rem;
+    opacity: 0.85;
+    font-weight: 700;
+  }
+
+  /* Match Item Details Wizard golden-framed 3D feel for #cartModal */
+  #cartModal .modal-box {
+    border: 2.5px solid #22c55e !important;
+    box-shadow: 0 0 0 1.5px rgba(134, 239, 172, 0.28), 0 18px 46px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(187, 247, 208, 0.4) !important;
+    background: linear-gradient(180deg, #0b2218 0%, #091521 22%, #0b1320 100%) !important;
+    border-radius: 22px !important;
+  }
+
+  /* New Bill Popup Modal */
+  #dhNewBillModal .modal-box {
+    max-width: 440px;
+    border: 2.5px solid #22c55e;
+    background: linear-gradient(180deg, #0c261b 0%, #0f172a 100%);
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.72), 0 0 20px rgba(34, 197, 94, 0.3);
+    border-radius: 22px;
+  }
+</style>
+
+<!-- MODAL 24: Add New Customer Bill Popup -->
+<div class="modal-overlay" id="dhNewBillModal" style="z-index:6700;">
+  <div class="modal-box">
+    <div class="modal-header" style="border-bottom:1.5px solid rgba(74,222,128,0.3);padding-bottom:10px;">
+      <h3 style="margin:0;color:#86efac;">➕ New Customer Bill</h3>
+      <button type="button" class="close-btn" onclick="dhCloseNewBillPopup()">✕</button>
+    </div>
+    <div style="padding-top:12px;">
+      <div class="form-group">
+        <label>Customer Name</label>
+        <input type="text" id="dhNbCustomer" placeholder="CUSTOMER NAME" />
+      </div>
+      <div class="form-group">
+        <label>Bill / Invoice No (Optional)</label>
+        <input type="text" id="dhNbInvoice" placeholder="AUTO / INV NO" />
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;">
+        <button type="button" class="btn-secondary" onclick="dhCloseNewBillPopup()">Cancel</button>
+        <button type="button" class="btn-action btn-income" onclick="dhCreateNewBillFromPopup()" style="background:linear-gradient(135deg,#22c55e,#15803d);color:#fff;font-weight:900;">✅ Create Bill</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  // 1. Place the Dual 3D Cards (Purchase Gold + Customer Bill Emerald) cleanly near the Stock/Bill triggers
+  function dhInjectDual3DCards() {
+    if (document.getElementById("dhV61Dual3DGrid")) return;
+    const cartTrigger = document.querySelector(".cart-trigger, [onclick*='openCartModal']");
+    if (!cartTrigger) return;
+    const anchor = cartTrigger.closest(".action-dual-grid") || cartTrigger;
+
+    const grid = document.createElement("div");
+    grid.id = "dhV61Dual3DGrid";
+    grid.className = "dh-v61-dual-3d-grid";
+    grid.innerHTML = `
+      <div class="dh-v61-3d-card purchase" role="button" tabindex="0" aria-label="Open complete Stock Management" onclick="dhOpenCompleteStockSection()">
+        <div class="dh-v61-3d-icon">📦</div>
+        <div class="dh-v61-3d-title">Stock</div>
+        <div class="dh-v61-3d-sub">Complete Stock Management</div>
+      </div>
+      <div class="dh-v61-3d-card customer" onclick="if(typeof openCartModal==='function'){openCartModal();}">
+        <div class="dh-v61-3d-icon">🧾</div>
+        <div class="dh-v61-3d-title">Customer Bill</div>
+        <div class="dh-v61-3d-sub">Multi-Item Bill</div>
+      </div>
+    `;
+    anchor.parentNode.insertBefore(grid, anchor);
+    if (anchor.classList && anchor.classList.contains("action-dual-grid")) {
+      anchor.style.display = "none";
+    }
+  }
+
+  // 2. Popup for Add New Bill (+) inside Customer Bill
+  window.dhOpenNewBillPopup = function() {
+    const m = document.getElementById("dhNewBillModal");
+    if (!m) return;
+    const cInp = document.getElementById("dhNbCustomer");
+    const iInp = document.getElementById("dhNbInvoice");
+    if (cInp) cInp.value = "";
+    if (iInp) iInp.value = "";
+    m.classList.add("open");
+    m.style.display = "flex";
+  };
+
+  window.dhCloseNewBillPopup = function() {
+    const m = document.getElementById("dhNewBillModal");
+    if (!m) return;
+    m.classList.remove("open");
+    m.style.display = "none";
+  };
+
+  window.dhCreateNewBillFromPopup = function() {
+    const cust = (document.getElementById("dhNbCustomer")?.value || "").trim().toUpperCase();
+    const inv = (document.getElementById("dhNbInvoice")?.value || "").trim().toUpperCase();
+
+    if (typeof dhSaveCurrentCartToDraftFolder === "function" && Array.isArray(window.cartItems) && window.cartItems.length > 0) {
+      dhSaveCurrentCartToDraftFolder(true);
+    }
+    if (typeof addNewCartBill === "function") {
+      try { addNewCartBill(); } catch (_) {}
+    } else if (Array.isArray(window.cartItems)) {
+      window.cartItems.length = 0;
+    }
+    const cEl = document.getElementById("cartCustomer");
+    const iEl = document.getElementById("cartInvoiceNo");
+    if (cEl) cEl.value = cust;
+    if (iEl) iEl.value = inv;
+    if (typeof renderCart === "function") renderCart();
+    if (typeof syncSplitFromTotal === "function") syncSplitFromTotal("cart");
+    dhCloseNewBillPopup();
+  };
+
+  // Bind '+' new bill buttons inside #cartModal to the sleek popup
+  function dhBindCartNewBillPopup() {
+    const cartModal = document.getElementById("cartModal");
+    if (!cartModal) return;
+    cartModal.querySelectorAll("button").forEach(btn => {
+      if (btn.dataset.dhV61Bound) return;
+      const oc = (btn.getAttribute("onclick") || "").toLowerCase();
+      const txt = (btn.textContent || "").trim();
+      if (oc.includes("newcart") || oc.includes("addcart") || txt === "+" || txt.includes("New Bill")) {
+        btn.dataset.dhV61Bound = "1";
+        btn.onclick = (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dhOpenNewBillPopup();
+        };
+      }
+    });
+  }
+
+  dhInjectDual3DCards();
+  dhBindCartNewBillPopup();
+  setInterval(() => {
+    dhInjectDual3DCards();
+    dhBindCartNewBillPopup();
+  }, 900);
+})();
+</script>
+
+
+<!-- ========================================================= -->
+<!-- DiGi HuB v62 - MATCH PURCHASE WIZARD 3D LOOK ON CUSTOMER  -->
+<!-- BILL & SHOW STOCK/SUPPLIER DETAILS BELOW PURCHASE CARD    -->
+<!-- ========================================================= -->
+<style>
+  /* 1. Make Multi-Item Bill (#cartModal) match the sleek golden-rimmed dark 3D wizard look
+        with an emerald green accent */
+  #cartModal .modal-box {
+    background: linear-gradient(180deg, #0b192c 0%, #091322 55%, #07101c 100%) !important;
+    border: 2.5px solid #22c55e !important;
+    border-radius: 24px !important;
+    box-shadow:
+      0 0 0 1px rgba(74, 222, 128, 0.25),
+      0 20px 48px rgba(0, 0, 0, 0.78),
+      inset 0 1px 0 rgba(187, 247, 208, 0.38) !important;
+    padding: 16px !important;
+  }
+  #cartModal .modal-header {
+    background: linear-gradient(135deg, rgba(20, 83, 45, 0.55), rgba(15, 23, 42, 0.85)) !important;
+    border: 1.5px solid rgba(74, 222, 128, 0.45) !important;
+    border-radius: 18px !important;
+    padding: 12px 14px !important;
+    margin-bottom: 14px !important;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.4) !important;
+  }
+  #cartModal .form-group input,
+  #cartModal input[type="text"],
+  #cartModal input[type="number"],
+  #cartModal select {
+    background: #0b1320 !important;
+    border: 1.5px solid rgba(74, 222, 128, 0.35) !important;
+    border-radius: 14px !important;
+    color: #f8fafc !important;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.55) !important;
+  }
+  #cartModal .form-group input:focus,
+  #cartModal input:focus {
+    border-color: #4ade80 !important;
+    box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.18), inset 0 2px 6px rgba(0, 0, 0, 0.55) !important;
+  }
+  #cartModal .btn-action,
+  #cartModal .btn-primary,
+  #cartModal button[onclick*="addCartItem"],
+  #cartModal button[onclick*="Add to Bill"] {
+    border-radius: 14px !important;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
+    font-weight: 900 !important;
+  }
+
+  /* 2. Stock & Supplier Details strip shown right under the Purchase 3D card */
+  .dh-v62-stock-strip {
+    background: linear-gradient(160deg, rgba(15, 23, 42, 0.94), rgba(30, 41, 59, 0.92));
+    border: 1.5px solid rgba(245, 158, 11, 0.55);
+    border-radius: 16px;
+    padding: 12px 14px;
+    margin-top: -4px;
+    margin-bottom: 14px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+  }
+  .dh-v62-stat {
+    background: rgba(9, 19, 34, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 12px;
+    padding: 8px 10px;
+    text-align: center;
+  }
+  .dh-v62-stat span {
+    display: block;
+    font-size: 0.7rem;
+    color: #94a3b8;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .dh-v62-stat strong {
+    display: block;
+    font-size: 0.95rem;
+    color: #fde68a;
+    font-weight: 900;
+    margin-top: 2px;
+  }
+</style>
+
+<script>
+(function() {
+  // 1. Render Stock / Supplier / Draft summary strip right below the Dual 3D Cards
+  function dhRenderPurchaseStockStrip() {
+    const grid = document.getElementById("dhV61Dual3DGrid");
+    if (!grid || document.getElementById("dhV62StockStrip")) return;
+
+    const strip = document.createElement("div");
+    strip.id = "dhV62StockStrip";
+    strip.className = "dh-v62-stock-strip";
+    strip.innerHTML = `
+      <div class="dh-v62-stat">
+        <span>Stock Items</span>
+        <strong id="dhV62StockCount">0</strong>
+      </div>
+      <div class="dh-v62-stat">
+        <span>Stock Qty</span>
+        <strong id="dhV62StockQty">0</strong>
+      </div>
+      <div class="dh-v62-stat">
+        <span>Supplier</span>
+        <strong id="dhV62SupplierName">-</strong>
+      </div>
+    `;
+    grid.parentNode.insertBefore(strip, grid.nextSibling);
+    dhRefreshPurchaseStockStrip();
+  }
+
+  window.dhRefreshPurchaseStockStrip = function() {
+    const cntEl = document.getElementById("dhV62StockCount");
+    const qtyEl = document.getElementById("dhV62StockQty");
+    const supEl = document.getElementById("dhV62SupplierName");
+    if (!cntEl || !qtyEl || !supEl) return;
+
+    const list = (typeof stocks !== "undefined" && Array.isArray(stocks)) ? stocks : [];
+    const totalQty = list.reduce((s, it) => s + (parseFloat(it.qty) || 0), 0);
+    const sup = (document.getElementById("siSupplier")?.value || "").trim().toUpperCase() || "ALL";
+
+    cntEl.textContent = String(list.length);
+    qtyEl.textContent = String(totalQty);
+    supEl.textContent = sup;
+  };
+
+  // 2. Ensure clicking Purchase 3D card shows the stock details strip & opens the Item Details Wizard
+  function dhBindPurchaseCard() {
+    const pCard = document.querySelector("#dhV61Dual3DGrid .dh-v61-3d-card.purchase");
+    if (!pCard || pCard.dataset.dhV62Bound) return;
+    pCard.dataset.dhV62Bound = "1";
+    pCard.onclick = () => {
+      window.dhOpenCompleteStockSection();
+    };
+    pCard.onkeydown = (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        window.dhOpenCompleteStockSection();
+      }
+    };
+  }
+
+  dhInjectDual3DCardsSafe();
+  function dhInjectDual3DCardsSafe() {
+    if (typeof dhRenderPurchaseStockStrip === "function") dhRenderPurchaseStockStrip();
+  }
+
+  dhRenderPurchaseStockStrip();
+  dhBindPurchaseCard();
+  setInterval(() => {
+    dhRenderPurchaseStockStrip();
+    dhBindPurchaseCard();
+    dhRefreshPurchaseStockStrip();
+  }, 1000);
+})();
+</script>
+
+
+<!-- ========================================================= -->
+<!-- DiGi HuB v63 - UNIFIED GLASS-3D STOCK TAB LOOK,           -->
+<!-- FRAMELESS 3D ICON BAR & CLEAN GOLD/EMERALD CARDS          -->
+<!-- ========================================================= -->
+<style>
+  /* 1. Make the Stock tab container match the crisp dark glass + 3D icon bar look */
+  #tabStock,
+  .stock-tab-panel,
+  [data-tab-panel="stock"] {
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.72) 0%, rgba(9, 19, 34, 0.88) 100%) !important;
+    border: 1.5px solid rgba(148, 163, 184, 0.22) !important;
+    border-radius: 22px !important;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  }
+
+  /* 2. Frameless 3D toolbar icons inside Stock tab (User, Prev, +, Next, Save, Folder, Eye) */
+  .dh-v63-stock-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 10px 12px 14px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  .dh-v63-tool-btn {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 2px 4px !important;
+    font-size: 1.65rem !important;
+    line-height: 1 !important;
+    cursor: pointer;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.6)) !important;
+    transition: transform 0.14s ease !important;
+    flex-shrink: 0;
+  }
+  .dh-v63-tool-btn:active {
+    transform: scale(0.86) !important;
+  }
+  .dh-v63-tool-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    background: #ef4444;
+    color: #fff;
+    font-size: 0.68rem;
+    font-weight: 900;
+    min-width: 17px;
+    height: 17px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 3px;
+  }
+
+  /* 3. Refine #dhV53WizardCard to match the exact gold-framed glass card in the screenshot */
+  #dhV53WizardCard {
+    background: linear-gradient(160deg, rgba(15, 23, 42, 0.92), rgba(11, 20, 36, 0.96)) !important;
+    border: 2px solid #f59e0b !important;
+    border-radius: 20px !important;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.48), 0 0 18px rgba(245, 158, 11, 0.16) !important;
+  }
+  #dhV53WizardCard .dh-v53-open-wiz-btn {
+    background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%) !important;
+    color: #0f172a !important;
+    border-radius: 14px !important;
+    box-shadow: 0 8px 18px rgba(217, 119, 6, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
+  }
+
+  /* 4. Unify Stock GST & Profit cards inside Stock tab with crisp glass borders */
+  .dh-v63-glass-card {
+    background: rgba(15, 23, 42, 0.78) !important;
+    border: 1.5px solid rgba(148, 163, 184, 0.24) !important;
+    border-radius: 18px !important;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32) !important;
+  }
+</style>
+
+<script>
+(function() {
+  function dhEnhanceStockTabGlassLook() {
+    const wizCard = document.getElementById("dhV53WizardCard");
+    if (!wizCard || !wizCard.parentNode) return;
+
+    // 1. Ensure the clean 3D Stock Toolbar sits right above the wizard card if not already present
+    if (!document.getElementById("dhV63StockToolbar")) {
+      const bar = document.createElement("div");
+      bar.id = "dhV63StockToolbar";
+      bar.className = "dh-v63-stock-toolbar";
+
+      const draftCount = (() => {
+        try {
+          const arr = JSON.parse(localStorage.getItem("digihub_cart_drafts_v60") || "[]");
+          return Array.isArray(arr) ? arr.length : 0;
+        } catch (_) { return 0; }
+      })();
+
+      bar.innerHTML = `
+        <button type="button" class="dh-v63-tool-btn" title="Select User" onclick="if(typeof openUserModal==='function'){openUserModal();}else if(document.getElementById('activeUserDisplay')){document.getElementById('activeUserDisplay').click();}">👤</button>
+        <button type="button" class="dh-v63-tool-btn" title="Previous Bill" onclick="if(typeof switchCartBillByOffset==='function')switchCartBillByOffset(-1);">🔵</button>
+        <button type="button" class="dh-v63-tool-btn" title="New Bill" onclick="if(typeof dhOpenNewBillPopup==='function')dhOpenNewBillPopup();">➕</button>
+        <button type="button" class="dh-v63-tool-btn" title="Next Bill" onclick="if(typeof switchCartBillByOffset==='function')switchCartBillByOffset(1);">🔷</button>
+        <button type="button" class="dh-v63-tool-btn" title="Save Draft" onclick="if(typeof dhSaveCurrentCartToDraftFolder==='function')dhSaveCurrentCartToDraftFolder(false);">💾</button>
+        <button type="button" class="dh-v63-tool-btn" title="Drafts Folder" onclick="if(typeof dhOpenDraftsFolder==='function')dhOpenDraftsFolder();">📁<span class="dh-v63-tool-badge" id="dhV63DraftBadge" style="${draftCount>0?'':'display:none'}">${draftCount}</span></button>
+        <button type="button" class="dh-v63-tool-btn" title="Bill Preview" onclick="if(typeof dhOpenLiveBillSheetPreview==='function')dhOpenLiveBillSheetPreview();">👁️</button>
+      `;
+      wizCard.parentNode.insertBefore(bar, wizCard);
+    }
+
+    // Update draft badge count live
+    const badge = document.getElementById("dhV63DraftBadge");
+    if (badge) {
+      try {
+        const arr = JSON.parse(localStorage.getItem("digihub_cart_drafts_v60") || "[]");
+        const n = Array.isArray(arr) ? arr.length : 0;
+        badge.textContent = String(n);
+        badge.style.display = n > 0 ? "inline-flex" : "none";
+      } catch (_) {}
+    }
+
+    // 2. Apply glass-3d styling to sibling cards inside the Stock container
+    const parent = wizCard.parentNode;
+    Array.from(parent.children).forEach(el => {
+      if (el === wizCard || el.id === "dhV63StockToolbar") return;
+      if (el.offsetHeight > 0 && el.offsetHeight < 320) {
+        el.classList.add("dh-v63-glass-card");
+      }
+    });
+  }
+
+  dhEnhanceStockTabGlassLook();
+  setInterval(dhEnhanceStockTabGlassLook, 900);
+})();
+</script>
+
+
+<!-- ========================================================= -->
+<!-- DiGi HuB v64 - UNIFIED DARK-GLASS 3D CUSTOMER BILL,       -->
+<!-- FRAMELESS 3D ICONS & CLEAN STOCK DASHBOARD/ENTRY SPLIT    -->
+<!-- ========================================================= -->
+<style>
+  /* 1. Customer Bill (#cartModal) - Full Dark Glass 3D look matching Stock Wizard */
+  #cartModal .modal-box {
+    background: linear-gradient(180deg, #0b192c 0%, #091322 50%, #07101c 100%) !important;
+    border: 2.5px solid #22c55e !important;
+    border-radius: 24px !important;
+    box-shadow:
+      0 0 0 1px rgba(74, 222, 128, 0.28),
+      0 22px 52px rgba(0, 0, 0, 0.8),
+      inset 0 1px 0 rgba(187, 247, 208, 0.35) !important;
+  }
+  #cartModal .modal-header {
+    background: linear-gradient(135deg, rgba(20, 83, 45, 0.55), rgba(15, 23, 42, 0.85)) !important;
+    border: 1.5px solid rgba(74, 222, 128, 0.4) !important;
+    border-radius: 18px !important;
+    padding: 12px 14px !important;
+  }
+  /* Remove ALL box/border/bg from 3D action icons in Customer Bill & Stock */
+  #cartModal button.dh-v60-3d-icon,
+  #cartModal .dh-v60-3d-icon,
+  #cartModal .scan-icon-btn,
+  #cartModal button[onclick*="Scan"],
+  #cartModal button[onclick*="scan"],
+  #cartModal button[onclick*="Camera"],
+  #cartModal button[onclick*="switchCartBillByOffset"],
+  #dhV63StockToolbar .dh-v63-tool-btn,
+  #dhWizHeadEyeBtn {
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.65)) drop-shadow(0 0 8px rgba(74, 222, 128, 0.3)) !important;
+  }
+
+  /* 2. Stock Tab Dashboard Header Card (shown first when clicking Stock tab) */
+  .dh-v64-stock-dash-strip {
+    background: linear-gradient(160deg, rgba(15, 23, 42, 0.94), rgba(11, 20, 36, 0.96));
+    border: 1.5px solid rgba(245, 158, 11, 0.5);
+    border-radius: 18px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.38);
+  }
+  .dh-v64-dash-cell {
+    background: rgba(9, 19, 34, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 12px;
+    padding: 8px 6px;
+    text-align: center;
+  }
+  .dh-v64-dash-cell span {
+    display: block;
+    font-size: 0.68rem;
+    color: #94a3b8;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .dh-v64-dash-cell strong {
+    display: block;
+    font-size: 1rem;
+    color: #fde68a;
+    font-weight: 900;
+    margin-top: 2px;
+  }
+</style>
+
+<script>
+(function() {
+  function dhInjectStockDashboard() {
+    const wizCard = document.getElementById("dhV53WizardCard");
+    if (!wizCard || !wizCard.parentNode) return;
+    if (!document.getElementById("dhV64StockDash")) {
+      const dash = document.createElement("div");
+      dash.id = "dhV64StockDash";
+      dash.className = "dh-v64-stock-dash-strip";
+      dash.innerHTML = `
+        <div class="dh-v64-dash-cell">
+          <span>Items</span>
+          <strong id="dhV64Items">0</strong>
+        </div>
+        <div class="dh-v64-dash-cell">
+          <span>Total Qty</span>
+          <strong id="dhV64Qty">0</strong>
+        </div>
+        <div class="dh-v64-dash-cell">
+          <span>Low Stock</span>
+          <strong id="dhV64Low" style="color:#f87171;">0</strong>
+        </div>
+      `;
+      wizCard.parentNode.insertBefore(dash, wizCard);
+    }
+    const list = (typeof stocks !== "undefined" && Array.isArray(stocks)) ? stocks : [];
+    const totalQty = list.reduce((s, it) => s + (parseFloat(it.qty) || 0), 0);
+    const low = list.filter(it => (parseFloat(it.qty) || 0) <= 2).length;
+    const iEl = document.getElementById("dhV64Items");
+    const qEl = document.getElementById("dhV64Qty");
+    const lEl = document.getElementById("dhV64Low");
+    if (iEl) iEl.textContent = String(list.length);
+    if (qEl) qEl.textContent = String(totalQty);
+    if (lEl) lEl.textContent = String(low);
+  }
+
+  dhInjectStockDashboard();
+  setInterval(dhInjectStockDashboard, 1000);
+})();
+</script>
+
+
+<!-- DiGi HuB v65: Stock navigation parity + 3D bill controls -->
+<style>
+  /* Lower/home Stock card opens the same complete screen as the top Stock tab. */
+  #dhV61Dual3DGrid .dh-v61-3d-card.purchase {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #dhV61Dual3DGrid .dh-v61-3d-card.purchase:focus-visible {
+    outline: 3px solid #fbbf24;
+    outline-offset: 4px;
+  }
+  #dhV61Dual3DGrid .dh-v61-3d-card.purchase:active {
+    transform: translateY(2px) scale(.985);
+  }
+
+  /* Gemstone / polished crystal treatment for existing Customer Bill controls.
+     Existing IDs, labels, handlers, inputs and calculations remain untouched. */
+  #cartModal button:not(.close-btn) {
+    position: relative;
+    isolation: isolate;
+    border-radius: 13px !important;
+    border: 1px solid rgba(167,243,208,.38) !important;
+    box-shadow:
+      0 4px 0 rgba(2,44,34,.82),
+      0 8px 16px rgba(0,0,0,.30),
+      inset 0 1px 0 rgba(255,255,255,.32),
+      inset 0 -2px 5px rgba(0,0,0,.28);
+    transition: transform .14s ease, filter .14s ease, box-shadow .14s ease;
+  }
+  #cartModal button:not(.close-btn)::after {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    border-radius: 10px;
+    pointer-events: none;
+    background: linear-gradient(135deg,rgba(255,255,255,.17),transparent 36%,transparent 72%,rgba(110,231,183,.10));
+    clip-path: polygon(0 0,100% 0,100% 72%,78% 100%,0 100%);
+    z-index: -1;
+  }
+  #cartModal button:not(.close-btn):active {
+    transform: translateY(3px) scale(.975);
+    box-shadow: 0 1px 0 rgba(2,44,34,.85), 0 3px 7px rgba(0,0,0,.3);
+  }
+  #cartModal button:not(.close-btn) svg {
+    filter: drop-shadow(0 3px 3px rgba(0,0,0,.55)) drop-shadow(0 0 4px rgba(110,231,183,.2));
+  }
+  #cartModal .mode-btn,
+  #cartModal .btn-action,
+  #cartModal .btn-primary,
+  #cartModal .btn-secondary,
+  #cartModal .cam-scan-btn,
+  #cartModal .eye-photo-btn {
+    border-color: rgba(167,243,208,.42) !important;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #cartModal button:not(.close-btn) { transition: none; }
+  }
+</style>
+<script>
+(function () {
+  "use strict";
+
+  // Uses the exact same tab-switch function and section as the top Stock tab.
+  window.dhOpenCompleteStockSection = function () {
+    const stockButton = document.getElementById("tabBtnStock");
+    if (typeof window.switchTab === "function") {
+      window.switchTab("stock", stockButton);
+    } else {
+      const stockSection = document.getElementById("stock");
+      if (!stockSection) return;
+      document.querySelectorAll(".section").forEach(section => {
+        section.classList.toggle("active", section === stockSection);
+      });
+      document.querySelectorAll(".tab-btn").forEach(button => {
+        button.classList.toggle("active", button === stockButton);
+      });
+    }
+    const stockSection = document.getElementById("stock");
+    if (stockSection) {
+      window.setTimeout(() => stockSection.scrollIntoView({behavior:"smooth", block:"start"}), 80);
+    }
+  };
+})();
+</script>
+
+
+<!-- DiGi HuB v66: Full Customer Bill premium glass + gemstone interface -->
+<style>
+  :root {
+    --dh-gem-emerald: #34d399;
+    --dh-gem-mint: #a7f3d0;
+    --dh-glass-line: rgba(167,243,208,.22);
+  }
+
+  /* Customer Bill window: full premium glass surface */
+  #cartModal {
+    background:
+      radial-gradient(ellipse at 12% 0%, rgba(16,185,129,.16), transparent 42%),
+      radial-gradient(ellipse at 92% 100%, rgba(14,165,233,.12), transparent 44%),
+      rgba(2,8,18,.84) !important;
+    backdrop-filter: blur(18px) saturate(145%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(145%) !important;
+  }
+  #cartModal > .modal-box {
+    position: relative;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    max-height: calc(100dvh - 24px);
+    isolation: isolate;
+    background:
+      linear-gradient(145deg, rgba(15,39,39,.97), rgba(8,18,31,.985) 56%, rgba(8,29,29,.97)) !important;
+    border: 1px solid rgba(167,243,208,.34) !important;
+    border-radius: 25px !important;
+    box-shadow:
+      0 28px 80px rgba(0,0,0,.68),
+      0 0 0 1px rgba(255,255,255,.035),
+      0 0 38px rgba(16,185,129,.12),
+      inset 0 1px 0 rgba(255,255,255,.16),
+      inset 0 -22px 42px rgba(0,0,0,.18) !important;
+  }
+  #cartModal > .modal-box::before {
+    content:"";
+    position:absolute;
+    inset:0 0 auto;
+    height:155px;
+    pointer-events:none;
+    z-index:-1;
+    background:linear-gradient(120deg,rgba(255,255,255,.12),transparent 34%,rgba(52,211,153,.08) 72%,transparent);
+    clip-path:polygon(0 0,100% 0,100% 42%,0 100%);
+  }
+  #cartModal .modal-header {
+    padding: 13px 14px 15px !important;
+    margin-bottom: 12px;
+    border-bottom: 1px solid rgba(167,243,208,.18) !important;
+  }
+  #cartModal .modal-header h3 {
+    color:#d1fae5 !important;
+    letter-spacing:.25px;
+    text-shadow:0 2px 12px rgba(16,185,129,.32);
+  }
+  #cartModal .form-group,
+  #cartModal .form-grid > div,
+  #cartModal .profit-bar,
+  #cartModal .cart-list {
+    position:relative;
+    border:1px solid rgba(148,210,190,.15);
+    border-radius:16px;
+    background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.018));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.055),0 7px 20px rgba(0,0,0,.13);
+    padding:10px;
+  }
+  #cartModal .form-grid {
+    gap:10px !important;
+  }
+  #cartModal label {
+    color:#c8f5e2 !important;
+    font-weight:750;
+    letter-spacing:.1px;
+  }
+  #cartModal input,
+  #cartModal select,
+  #cartModal textarea {
+    color:#ecfdf5 !important;
+    background:linear-gradient(145deg,rgba(3,18,25,.92),rgba(15,35,43,.92)) !important;
+    border:1px solid rgba(110,231,183,.25) !important;
+    border-radius:12px !important;
+    box-shadow:inset 0 2px 7px rgba(0,0,0,.28),0 1px 0 rgba(255,255,255,.04) !important;
+  }
+  #cartModal input:focus,
+  #cartModal select:focus,
+  #cartModal textarea:focus {
+    outline:none !important;
+    border-color:#6ee7b7 !important;
+    box-shadow:0 0 0 3px rgba(52,211,153,.14),0 0 18px rgba(52,211,153,.12),inset 0 2px 7px rgba(0,0,0,.22) !important;
+  }
+  #cartModal input::placeholder { color:rgba(203,213,225,.55) !important; }
+
+  /* Jewel-cut buttons: layered bevel, specular glint and lifted depth */
+  #cartModal button:not(.close-btn) {
+    position:relative;
+    isolation:isolate;
+    overflow:hidden;
+    border-radius:13px !important;
+    border:1px solid rgba(167,243,208,.42) !important;
+    box-shadow:
+      0 4px 0 rgba(2,44,34,.88),
+      0 9px 17px rgba(0,0,0,.30),
+      inset 0 1px 0 rgba(255,255,255,.38),
+      inset 0 -3px 7px rgba(0,0,0,.24) !important;
+    transition:transform .16s ease,filter .16s ease,box-shadow .16s ease;
+  }
+  #cartModal button:not(.close-btn)::after {
+    content:"";
+    position:absolute;
+    inset:1px;
+    border-radius:11px;
+    pointer-events:none;
+    z-index:2;
+    background:
+      linear-gradient(135deg,rgba(255,255,255,.23),transparent 25%,transparent 72%,rgba(167,243,208,.13)),
+      linear-gradient(45deg,transparent 46%,rgba(255,255,255,.055) 50%,transparent 54%);
+    clip-path:polygon(0 0,100% 0,100% 76%,78% 100%,0 100%);
+  }
+  #cartModal button:not(.close-btn):hover {
+    filter:brightness(1.13) saturate(1.12);
+    transform:translateY(-2px);
+    box-shadow:0 6px 0 rgba(2,44,34,.88),0 13px 22px rgba(0,0,0,.34),0 0 16px rgba(52,211,153,.15),inset 0 1px 0 rgba(255,255,255,.42) !important;
+  }
+  #cartModal button:not(.close-btn):active {
+    transform:translateY(3px) scale(.98);
+    box-shadow:0 1px 0 rgba(2,44,34,.88),0 3px 7px rgba(0,0,0,.3) !important;
+  }
+  #cartModal button svg {
+    filter:drop-shadow(0 3px 3px rgba(0,0,0,.56)) drop-shadow(0 0 5px rgba(110,231,183,.22));
+  }
+  #cartModal .profit-bar {
+    border-color:rgba(52,211,153,.27);
+    background:linear-gradient(125deg,rgba(6,78,59,.36),rgba(15,23,42,.66)) !important;
+  }
+  #cartModal .cart-list {
+    border-color:rgba(125,211,190,.2);
+    background:rgba(2,12,20,.55) !important;
+  }
+  #cartModal .close-btn {
+    border:1px solid rgba(252,165,165,.32) !important;
+    border-radius:12px !important;
+    background:linear-gradient(145deg,#7f1d1d,#450a0a) !important;
+    box-shadow:0 4px 0 #2b0808,0 8px 16px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.25) !important;
+  }
+  #cartModal #multiCartTabsBar > * {
+    border:1px solid rgba(167,243,208,.24) !important;
+    border-radius:12px !important;
+    box-shadow:0 4px 10px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.12);
+  }
+
+  /* Home Customer Bill launch tile also receives a crystal-like finish */
+  #dhV61Dual3DGrid .dh-v61-3d-card.customer {
+    position:relative;
+    overflow:hidden;
+    isolation:isolate;
+    border:1px solid rgba(167,243,208,.42) !important;
+    background:
+      radial-gradient(circle at 18% 10%,rgba(167,243,208,.22),transparent 38%),
+      linear-gradient(145deg,#064e3b 0%,#065f46 42%,#022c22 100%) !important;
+    box-shadow:
+      0 7px 0 #022c22,
+      0 17px 28px rgba(0,0,0,.42),
+      0 0 24px rgba(16,185,129,.18),
+      inset 0 1px 0 rgba(255,255,255,.32),
+      inset 0 -12px 20px rgba(0,0,0,.22) !important;
+  }
+  #dhV61Dual3DGrid .dh-v61-3d-card.customer::before {
+    content:"";
+    position:absolute;
+    inset:0;
+    pointer-events:none;
+    background:linear-gradient(125deg,rgba(255,255,255,.2),transparent 30%,transparent 70%,rgba(167,243,208,.12));
+    clip-path:polygon(0 0,100% 0,100% 72%,78% 100%,0 100%);
+  }
+  #dhV61Dual3DGrid .dh-v61-3d-card.customer .dh-v61-3d-icon {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:auto;
+    height:auto;
+    margin:0 0 9px;
+    padding:0;
+    border:0;
+    border-radius:0;
+    background:transparent;
+    box-shadow:none;
+    font-size:2.35rem;
+    line-height:1;
+    filter:drop-shadow(0 5px 5px rgba(0,0,0,.58)) drop-shadow(0 0 9px rgba(110,231,183,.38));
+    text-shadow:0 2px 3px rgba(0,0,0,.42);
+  }
+  #dhV61Dual3DGrid .dh-v61-3d-card.customer .dh-v61-3d-title {
+    color:#ecfdf5 !important;
+    text-shadow:0 2px 10px rgba(0,0,0,.42);
+  }
+  #dhV61Dual3DGrid .dh-v61-3d-card.customer .dh-v61-3d-sub {
+    color:#a7f3d0 !important;
+  }
+
+  @media(max-width:600px) {
+    #cartModal > .modal-box { border-radius:19px !important; }
+    #cartModal .form-grid { gap:8px !important; }
+    #cartModal .modal-header { padding:10px 8px 12px !important; }
+  }
+  @media(prefers-reduced-motion:reduce) {
+    #cartModal button:not(.close-btn) { transition:none; }
+  }
+</style>
+
+
+<style>
+  /* Matching glass-and-gemstone treatment for Customers & Suppliers tab */
+  #contacts .glass {
+    position:relative;
+    overflow:hidden;
+    background:
+      radial-gradient(ellipse at 8% 0%,rgba(16,185,129,.12),transparent 42%),
+      linear-gradient(145deg,rgba(13,35,39,.94),rgba(8,18,31,.96)) !important;
+    border:1px solid rgba(167,243,208,.25) !important;
+    border-radius:22px !important;
+    box-shadow:0 18px 42px rgba(0,0,0,.36),inset 0 1px 0 rgba(255,255,255,.12),0 0 22px rgba(16,185,129,.07) !important;
+  }
+  #contacts .panel-title {
+    color:#d1fae5 !important;
+    text-shadow:0 2px 10px rgba(16,185,129,.2);
+  }
+  #contacts label { color:#c8f5e2 !important; font-weight:750; }
+  #contacts input,#contacts select,#contacts textarea {
+    background:linear-gradient(145deg,rgba(3,18,25,.92),rgba(15,35,43,.92)) !important;
+    color:#ecfdf5 !important;
+    border:1px solid rgba(110,231,183,.25) !important;
+    border-radius:12px !important;
+    box-shadow:inset 0 2px 7px rgba(0,0,0,.26),0 1px 0 rgba(255,255,255,.04) !important;
+  }
+  #contacts button {
+    border-radius:13px !important;
+    border:1px solid rgba(167,243,208,.34) !important;
+    box-shadow:0 4px 0 rgba(2,44,34,.82),0 8px 16px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.3) !important;
+    transition:transform .15s ease,filter .15s ease;
+  }
+  #contacts button:hover { transform:translateY(-2px);filter:brightness(1.12) saturate(1.1); }
+  #contacts button:active { transform:translateY(2px); }
+  #contacts .table-wrap {
+    border:1px solid rgba(167,243,208,.18);
+    border-radius:15px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 8px 18px rgba(0,0,0,.18);
+  }
+</style>
+
+
+<style>
+  /* v67 corrections: no stone icon frames; clear modal and reliable vertical scrolling */
+  #cartModal.modal-overlay {
+    align-items:flex-start !important;
+    justify-content:center !important;
+    overflow-y:auto !important;
+    padding:12px !important;
+    background:rgba(2,7,14,.94) !important;
+    backdrop-filter:blur(12px) saturate(125%) !important;
+    -webkit-backdrop-filter:blur(12px) saturate(125%) !important;
+  }
+  #cartModal > .modal-box {
+    margin:auto 0 !important;
+    max-height:calc(100dvh - 24px) !important;
+    overflow-x:hidden !important;
+    overflow-y:auto !important;
+    -webkit-overflow-scrolling:touch !important;
+    overscroll-behavior-y:contain !important;
+    scrollbar-width:thin;
+    scrollbar-color:rgba(52,211,153,.55) rgba(255,255,255,.05);
+  }
+  #cartModal .dh-v60-3d-icon,
+  #cartModal .dh-v61-3d-icon,
+  #cartModal .dh-v61-3d-card .dh-v61-3d-icon {
+    background:transparent !important;
+    border:0 !important;
+    border-radius:0 !important;
+    box-shadow:none !important;
+    padding:0 !important;
+    filter:drop-shadow(0 4px 5px rgba(0,0,0,.58)) drop-shadow(0 0 7px rgba(110,231,183,.3));
+  }
+  #cartModal #cartCustomer,
+  #cartModal #cartSupplier {
+    min-height:44px;
+    width:100%;
+  }
+  #cartModal #customerDatalist option,
+  #cartModal #supplierDatalist option { color:#0f172a; }
+  @media(max-width:600px) {
+    #cartModal.modal-overlay { padding:7px !important; }
+    #cartModal > .modal-box { max-height:calc(100dvh - 14px) !important; }
+  }
+</style>
+
+
+<style id="dh-customer-premium-interface-v68">
+  /* Customer Bill: crisp, high-contrast premium green glass interface */
+  #cartModal.modal-overlay {
+    background:rgba(1,9,8,.92) !important;
+    backdrop-filter:blur(15px) saturate(145%) !important;
+    -webkit-backdrop-filter:blur(15px) saturate(145%) !important;
+    padding:clamp(7px,1.8vw,18px) !important;
+  }
+  #cartModal > .modal-box {
+    width:min(100%,940px) !important;
+    max-width:940px !important;
+    max-height:calc(100dvh - 18px) !important;
+    overflow-x:hidden !important;
+    overflow-y:auto !important;
+    padding:clamp(13px,2vw,24px) !important;
+    background:
+      radial-gradient(ellipse at 8% 0%,rgba(52,211,153,.15),transparent 34%),
+      radial-gradient(ellipse at 100% 90%,rgba(16,185,129,.09),transparent 36%),
+      linear-gradient(145deg,#0c211b 0%,#0a171b 48%,#081522 100%) !important;
+    border:1px solid rgba(110,231,183,.38) !important;
+    border-radius:24px !important;
+    box-shadow:
+      0 28px 90px rgba(0,0,0,.72),
+      0 0 42px rgba(16,185,129,.13),
+      inset 0 1px 0 rgba(255,255,255,.16) !important;
+    scrollbar-width:thin;
+    scrollbar-color:rgba(52,211,153,.55) rgba(255,255,255,.04);
+  }
+  #cartModal .modal-header {
+    background:linear-gradient(100deg,rgba(16,185,129,.18),rgba(15,23,42,.04)) !important;
+    border-bottom:1px solid rgba(167,243,208,.22) !important;
+    border-radius:15px !important;
+    padding:12px 13px 15px !important;
+  }
+  #cartModal .modal-header h3 {
+    color:#ecfdf5 !important;
+    font-size:clamp(1.12rem,2.5vw,1.5rem) !important;
+    font-weight:850 !important;
+    letter-spacing:.2px;
+    text-shadow:0 2px 14px rgba(16,185,129,.3);
+  }
+  #cartModal .form-group,
+  #cartModal .form-grid > div,
+  #cartModal .profit-bar,
+  #cartModal .cart-list {
+    background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.018)) !important;
+    border:1px solid rgba(167,243,208,.16) !important;
+    border-radius:15px !important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.055),0 8px 20px rgba(0,0,0,.14) !important;
+  }
+  #cartModal label {
+    color:#d1fae5 !important;
+    font-weight:750 !important;
+    letter-spacing:.1px;
+  }
+  #cartModal input,
+  #cartModal select,
+  #cartModal textarea {
+    min-height:43px;
+    color:#f0fdf4 !important;
+    background:linear-gradient(180deg,rgba(2,18,15,.94),rgba(8,31,26,.94)) !important;
+    border:1px solid rgba(110,231,183,.29) !important;
+    border-radius:11px !important;
+    box-shadow:inset 0 2px 5px rgba(0,0,0,.28),0 1px 0 rgba(255,255,255,.035) !important;
+  }
+  #cartModal input:focus,
+  #cartModal select:focus,
+  #cartModal textarea:focus {
+    outline:none !important;
+    border-color:#6ee7b7 !important;
+    box-shadow:0 0 0 3px rgba(52,211,153,.13),0 0 16px rgba(52,211,153,.12) !important;
+  }
+  #cartModal .cart-list {
+    min-height:62px;
+    background:rgba(2,13,12,.52) !important;
+  }
+  #cartModal .profit-bar {
+    background:linear-gradient(110deg,rgba(6,78,59,.35),rgba(15,23,42,.55)) !important;
+    border-color:rgba(52,211,153,.26) !important;
+  }
+
+  /* Real 3D icons only: no square/capsule/stone tile behind camera or action icons. */
+  #cartModal .cam-scan-btn,
+  #cartModal .eye-photo-btn,
+  #cartModal .dh-v60-3d-icon,
+  #cartModal .dh-v61-3d-icon {
+    width:46px !important;
+    height:46px !important;
+    min-width:46px !important;
+    padding:0 !important;
+    margin:0 !important;
+    display:inline-flex !important;
+    align-items:center !important;
+    justify-content:center !important;
+    flex:0 0 46px !important;
+    color:#d1fae5 !important;
+    background:transparent !important;
+    border:0 !important;
+    border-radius:0 !important;
+    box-shadow:none !important;
+    outline:0 !important;
+    filter:drop-shadow(0 4px 3px rgba(0,0,0,.52)) drop-shadow(0 0 7px rgba(52,211,153,.24));
+    transition:transform .16s ease,filter .16s ease;
+  }
+  #cartModal .cam-scan-btn svg,
+  #cartModal .eye-photo-btn svg,
+  #cartModal .dh-v60-3d-icon svg,
+  #cartModal .dh-v61-3d-icon svg {
+    display:block !important;
+    width:39px !important;
+    height:39px !important;
+    background:transparent !important;
+    border:0 !important;
+    border-radius:0 !important;
+    box-shadow:none !important;
+    filter:drop-shadow(0 3px 2px rgba(0,0,0,.42));
+  }
+  #cartModal .cam-scan-btn:hover,
+  #cartModal .eye-photo-btn:hover,
+  #cartModal .dh-v60-3d-icon:hover,
+  #cartModal .dh-v61-3d-icon:hover {
+    transform:translateY(-2px) scale(1.08);
+    filter:drop-shadow(0 6px 5px rgba(0,0,0,.55)) drop-shadow(0 0 11px rgba(52,211,153,.42));
+  }
+  #cartModal .cam-scan-btn:active,
+  #cartModal .eye-photo-btn:active,
+  #cartModal .dh-v60-3d-icon:active,
+  #cartModal .dh-v61-3d-icon:active {
+    transform:translateY(1px) scale(.96);
+  }
+
+  /* Barcode row stays a neat input + standalone camera icon, including on phones. */
+  #cartModal .scan-input-wrap {
+    display:flex !important;
+    flex-direction:row !important;
+    align-items:center !important;
+    gap:10px !important;
+    width:100%;
+  }
+  #cartModal .scan-input-wrap input {
+    min-width:0;
+    flex:1 1 auto;
+  }
+  #cartModal .scan-input-wrap .cam-scan-btn {
+    width:46px !important;
+    height:46px !important;
+    flex:0 0 46px !important;
+  }
+  #cartModal .input-with-eye {
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  #cartModal .input-with-eye > .autocomplete-wrapper {
+    flex:1;
+    min-width:0;
+  }
+  #cartModal #cartPartyBtnCustomer,
+  #cartModal #cartPartyBtnSupplier {
+    min-height:36px;
+    border-radius:10px !important;
+  }
+  #cartModal button:not(.cam-scan-btn):not(.eye-photo-btn):not(.close-btn) {
+    border-radius:12px !important;
+    box-shadow:0 3px 0 rgba(2,44,34,.78),0 7px 15px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.18) !important;
+    transition:transform .14s ease,filter .14s ease;
+  }
+  #cartModal button:not(.cam-scan-btn):not(.eye-photo-btn):not(.close-btn):active {
+    transform:translateY(2px);
+  }
+  #cartModal .close-btn {
+    flex:0 0 38px;
+    width:38px !important;
+    height:38px !important;
+    border-radius:12px !important;
+    background:linear-gradient(145deg,#9f3030,#581717) !important;
+    box-shadow:0 3px 0 #310d0d,0 6px 13px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.25) !important;
+  }
+  @media(max-width:600px) {
+    #cartModal.modal-overlay { padding:6px !important; }
+    #cartModal > .modal-box {
+      max-height:calc(100dvh - 12px) !important;
+      border-radius:18px !important;
+      padding:11px !important;
+    }
+    #cartModal .scan-input-wrap { flex-direction:row !important; }
+    #cartModal .form-grid { gap:9px !important; }
+    #cartModal .form-grid > div { padding:9px !important; }
+  }
+  @media(prefers-reduced-motion:reduce) {
+    #cartModal .cam-scan-btn,
+    #cartModal .eye-photo-btn,
+    #cartModal button { transition:none !important; }
+  }
+</style>
+
+
+<style id="dh-camera-folder-bulk-view-v70">
+  /* Product photo capture: standalone 3D camera icon, never a circular/square tile. */
+  #cartModal #cartPhotoBtn.cam-scan-btn {
+    display:inline-flex !important;
+    width:46px !important;
+    height:46px !important;
+    min-width:46px !important;
+    flex:0 0 46px !important;
+    padding:0 !important;
+    margin:0 !important;
+    border:0 !important;
+    border-radius:0 !important;
+    background:transparent !important;
+    box-shadow:none !important;
+    outline:0 !important;
+    filter:drop-shadow(0 5px 4px rgba(0,0,0,.55)) drop-shadow(0 0 8px rgba(52,211,153,.3));
+  }
+  #cartModal #cartPhotoBtn.cam-scan-btn svg {
+    width:42px !important;
+    height:42px !important;
+    background:transparent !important;
+    border:0 !important;
+    border-radius:0 !important;
+    box-shadow:none !important;
+  }
+  #cartModal #cartPhotoBtn.cam-scan-btn:hover { transform:translateY(-2px) scale(1.09); filter:drop-shadow(0 7px 6px rgba(0,0,0,.58)) drop-shadow(0 0 12px rgba(52,211,153,.48)); }
+  #cartModal .photo-folder-btn { display:inline-flex;align-items:center;justify-content:center;width:42px;height:46px;flex:0 0 42px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;filter:drop-shadow(0 5px 4px rgba(0,0,0,.5)); }
+  #cartModal .photo-folder-btn svg { width:39px;height:39px;background:transparent; }
+  #cartModal .photo-folder-btn:hover { transform:translateY(-2px) scale(1.08); }
+  #cartModal .qty-preset { padding:4px 9px;border:1px solid rgba(52,211,153,.45);border-radius:7px;background:rgba(16,185,129,.12);color:var(--text-main);font-size:.78rem; }
+</style>
+
 </body>
 </html>
+
+<style id="dh-v72-remove-duplicate-stock-toolbar">
+  #dhV63StockToolbar {
+    display: none !important;
+  }
+</style>
