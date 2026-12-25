@@ -1,4 +1,4 @@
-const CACHE_NAME = "digihub-v57-3d-bare-icons";
+const CACHE_NAME = "digihub-v59-card-edit-lock";
 const ASSETS = ["./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (e) => {

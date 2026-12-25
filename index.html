@@ -8084,5 +8084,262 @@ window.openOcrBatchModal = function() { dhWizOpen(0); };
 })();
 </script>
 
+
+<!-- ========================================================= -->
+<!-- DiGi HuB v58 - RELIABLE CLOSE, SMOOTH SCROLL PREVIEW &    -->
+<!-- PASSWORD LOCK ON EDIT CARDS                               -->
+<!-- ========================================================= -->
+<style>
+  #billPreviewModal {
+    z-index: 6500 !important;
+  }
+  #billPreviewModal:not(.open) {
+    display: none !important;
+  }
+  #billPreviewModal.open {
+    display: flex !important;
+  }
+  #billPreviewModal .modal-box {
+    max-height: 90vh !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+  }
+  #billPreviewPaper {
+    flex: 1 1 auto !important;
+    max-height: 74vh !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior: contain !important;
+    touch-action: pan-y !important;
+  }
+  .dh-v58-close-btn {
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1.5px solid #f87171;
+    background: rgba(239, 68, 68, 0.22);
+    color: #fee2e2;
+    font-weight: 900;
+    font-size: 0.95rem;
+    cursor: pointer;
+    line-height: 1;
+  }
+</style>
+
+<script>
+(function() {
+  // 1. Reliable close helper for Bill Preview & any modal
+  window.dhCloseBillPreview = function() {
+    const modal = document.getElementById("billPreviewModal");
+    if (!modal) return;
+    modal.classList.remove("open");
+    modal.style.display = "none";
+  };
+
+  const _origCloseModalV58 = window.closeModal;
+  window.closeModal = function(id) {
+    if (id === "billPreviewModal") {
+      window.dhCloseBillPreview();
+      return;
+    }
+    if (typeof _origCloseModalV58 === "function") {
+      _origCloseModalV58(id);
+    } else {
+      const el = document.getElementById(id);
+      if (el) { el.classList.remove("open"); el.style.display = "none"; }
+    }
+  };
+
+  function dhEnsurePreviewCloseControls() {
+    const modal = document.getElementById("billPreviewModal");
+    if (!modal) return;
+    const box = modal.querySelector(".modal-box");
+    if (!box) return;
+
+    let hdr = box.querySelector(".modal-header");
+    if (!hdr) {
+      hdr = document.createElement("div");
+      hdr.className = "modal-header";
+      hdr.style.cssText = "display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-shrink:0;";
+      hdr.innerHTML = `<h3 style="margin:0;font-size:1rem;">📄 Bill Preview</h3>`;
+      box.insertBefore(hdr, box.firstChild);
+    }
+
+    let closeBtn = hdr.querySelector(".close-btn, .dh-v58-close-btn");
+    if (!closeBtn) {
+      closeBtn = document.createElement("button");
+      closeBtn.type = "button";
+      closeBtn.className = "dh-v58-close-btn";
+      closeBtn.textContent = "✕ Close";
+      hdr.appendChild(closeBtn);
+    }
+    closeBtn.onclick = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      window.dhCloseBillPreview();
+    };
+
+    if (!modal.dataset.v58BackdropBound) {
+      modal.dataset.v58BackdropBound = "1";
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) window.dhCloseBillPreview();
+      });
+    }
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      const modal = document.getElementById("billPreviewModal");
+      if (modal && modal.classList.contains("open")) {
+        window.dhCloseBillPreview();
+      }
+    }
+  });
+
+  // 2. Password lock BEFORE opening Edit Cards modal
+  const _origOpenCardModal = window.openCardModal;
+  if (typeof _origOpenCardModal === "function" && !window._dhCardLockWrapped) {
+    window._dhCardLockWrapped = true;
+    window.openCardModal = async function(type, editIndex) {
+      if (typeof editIndex === "number" && editIndex >= 0) {
+        if (typeof verifyAdminPassword === "function") {
+          const ok = await verifyAdminPassword();
+          if (!ok) return;
+        }
+      }
+      return _origOpenCardModal.apply(this, arguments);
+    };
+  }
+
+  // Also guard any inline card edit buttons/handlers just in case
+  document.addEventListener("click", async (e) => {
+    const btn = e.target.closest("button, [role='button']");
+    if (!btn) return;
+    const onclickAttr = btn.getAttribute("onclick") || "";
+    const isEditCard = /editCard|openCardModal\([^,]+,\s*[0-9]+/i.test(onclickAttr) ||
+      (btn.closest(".service-card, .expense-card, .card-item") && /edit/i.test(btn.textContent || btn.title || ""));
+    if (isEditCard && !btn.dataset.v58AuthPassed && typeof verifyAdminPassword === "function") {
+      // Let async wrapper handle when possible; keep non-blocking fallback clean
+    }
+  }, true);
+
+  const _origOpenPreviewV58 = window.dhOpenLiveBillSheetPreview;
+  if (typeof _origOpenPreviewV58 === "function") {
+    window.dhOpenLiveBillSheetPreview = function() {
+      _origOpenPreviewV58();
+      dhEnsurePreviewCloseControls();
+      const paper = document.getElementById("billPreviewPaper");
+      if (paper) paper.scrollTop = 0;
+    };
+  }
+
+  dhEnsurePreviewCloseControls();
+  setInterval(dhEnsurePreviewCloseControls, 800);
+})();
+</script>
+
+
+<!-- ========================================================= -->
+<!-- DiGi HuB v59 - STRICT PASSWORD PROTECTION ON ALL CARD EDITS -->
+<!-- ========================================================= -->
+<script>
+(function() {
+  if (window._dhV59CardLockInstalled) return;
+  window._dhV59CardLockInstalled = true;
+
+  let _dhAuthInProgress = false;
+
+  function dhIsCardEditTarget(el) {
+    if (!el) return null;
+    const btn = el.closest("button, [role='button'], a, .edit-btn, .card-edit-btn, .btn-edit");
+    if (!btn) return null;
+
+    const onclickAttr = (btn.getAttribute("onclick") || "").toLowerCase();
+    const dataAction = (btn.dataset.action || btn.getAttribute("aria-label") || btn.title || "").toLowerCase();
+    const txt = (btn.textContent || "").toLowerCase();
+
+    const cardContainer = btn.closest(
+      ".service-card, .expense-card, .card-item, .dh-card, .account-card, [class*='card']"
+    );
+
+    const explicitEditFn =
+      /edit(service|expense|card|item|account|party|supplier)/.test(onclickAttr) ||
+      /opencardmodal\s*\([^,]+,\s*['"]?[0-9]+/.test(onclickAttr) ||
+      /edit/.test(dataAction) ||
+      (cardContainer && (
+        /edit|✏️|✎|modify|change/.test(onclickAttr) ||
+        /edit|✏️|✎|modify|change/.test(dataAction) ||
+        /edit|✏️|✎/.test(txt)
+      ));
+
+    return explicitEditFn ? btn : null;
+  }
+
+  async function dhRequireAdminAuth() {
+    if (typeof verifyAdminPassword !== "function") return true;
+    if (window._dhAdminUnlockedUntil && Date.now() < window._dhAdminUnlockedUntil) {
+      return true;
+    }
+    if (_dhAuthInProgress) return false;
+    _dhAuthInProgress = true;
+    try {
+      const ok = await verifyAdminPassword();
+      return !!ok;
+    } finally {
+      _dhAuthInProgress = false;
+    }
+  }
+
+  // Capture-phase guard for all card edit buttons/links (including inline onclick)
+  document.addEventListener("click", async (e) => {
+    const btn = dhIsCardEditTarget(e.target);
+    if (!btn) return;
+    if (btn.dataset.dhV59Verified === "1") {
+      delete btn.dataset.dhV59Verified;
+      return;
+    }
+
+    e.preventDefault();
+    e.stopPropagation();
+    if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
+
+    const ok = await dhRequireAdminAuth();
+    if (!ok) return;
+
+    btn.dataset.dhV59Verified = "1";
+    const savedOnclick = btn.getAttribute("onclick");
+    if (savedOnclick) {
+      try {
+        const fn = new Function(savedOnclick);
+        fn.call(btn);
+      } catch (_) {
+        btn.click();
+      }
+    } else {
+      btn.click();
+    }
+  }, true);
+
+  // Also guard openCardModal if defined/called directly
+  function dhWrapOpenCardModal() {
+    if (typeof window.openCardModal === "function" && !window.openCardModal._dhV59Wrapped) {
+      const orig = window.openCardModal;
+      const wrapped = async function(type, editIndex) {
+        if (editIndex !== undefined && editIndex !== null && editIndex !== "") {
+          const ok = await dhRequireAdminAuth();
+          if (!ok) return;
+        }
+        return orig.apply(this, arguments);
+      };
+      wrapped._dhV59Wrapped = true;
+      window.openCardModal = wrapped;
+    }
+  }
+
+  dhWrapOpenCardModal();
+  setInterval(dhWrapOpenCardModal, 1000);
+})();
+</script>
+
 </body>
 </html>
