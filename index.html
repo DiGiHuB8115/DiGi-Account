@@ -6188,8 +6188,9 @@ function applyOcrBatchToCurrentBill() {
 <div class="dh-wiz-backdrop" id="dhItemWizModal">
   <div class="dh-wiz-box">
     <div class="dh-wiz-head">
-      <div class="dh-wiz-title">📦 ഐറ്റം വിശദാംശങ്ങൾ</div>
+      <div class="dh-wiz-title">📦 Item Details</div>
       <div style="display:flex;align-items:center;gap:6px">
+        <button type="button" id="dhWizHeadEyeBtn" class="dh-3d-bare-btn" onclick="dhOpenLiveBillSheetPreview()" title="Live Bill View" style="background:none !important;border:none !important;box-shadow:none !important;padding:0 4px !important;font-size:1.75rem !important;line-height:1;cursor:pointer;filter:drop-shadow(0 4px 8px rgba(56,189,248,0.65));display:inline-flex;align-items:center;justify-content:center;transition:transform 0.15s;">👁️</button>
         <span class="dh-wiz-badge" id="dhWizBadge">1 / 1</span>
         <button type="button" onclick="dhWizOpenSummary()" style="background:rgba(16,185,129,.22);border:1px solid #34d399;color:#34d399;border-radius:999px;padding:4px 10px;font-size:.78rem;font-weight:800;cursor:pointer">Summary</button>
       </div>
@@ -6198,7 +6199,7 @@ function applyOcrBatchToCurrentBill() {
     <div class="dh-wiz-tabs" id="dhWizTabsBar"></div>
 
     <div class="dh-wiz-field">
-      <label>Item Name (ക്ലിക്ക് ചെയ്ത് എഡിറ്റ് ചെയ്യാം)</label>
+      <label>Item Name</label>
       <div class="dh-wiz-inline">
         <input type="text" id="dhWizName" placeholder="സാധനത്തിന്റെ പേര്" />
         <button type="button" class="dh-wiz-cam-3d" id="dhWizPhotoBtn" title="ഫോട്ടോ ചേർക്കുക" onclick="document.getElementById('dhWizPhotoInput').click()">📷</button>
@@ -6208,7 +6209,7 @@ function applyOcrBatchToCurrentBill() {
     </div>
 
     <div class="dh-wiz-field">
-      <label>Barcode (എഡിറ്റ് / 3D സ്കാൻ)</label>
+      <label>Barcode</label>
       <div class="dh-wiz-inline">
         <input type="text" id="dhWizBarcode" placeholder="Barcode Number" onchange="dhWizAutoFillByBarcode(this.value)" />
         <button type="button" class="dh-wiz-cam-3d" style="background:linear-gradient(180deg,#818cf8,#4f46e5);box-shadow:0 4px 0 #312e81" title="Barcode Scan" onclick="dhWizScanBarcode()">🎥</button>
@@ -6217,13 +6218,13 @@ function applyOcrBatchToCurrentBill() {
 
     <div class="dh-wiz-row">
       <div class="dh-wiz-field">
-        <label>Qty (എണ്ണം) <small id="dhWizUnitBadge" style="color:#38bdf8;font-weight:800">[Piece]</small></label>
+        <label>Qty <small id="dhWizUnitBadge" style="color:#38bdf8;font-weight:800">[Piece]</small></label>
         <div class="dh-wiz-inline">
           <input type="number" id="dhWizQty" step="any" min="0" oninput="dhWizCalcLine()" />
           <button type="button" class="dh-wiz-unit-icon" title="Box / Unit / Price Mode മാറ്റാൻ ക്ലിക്ക് ചെയ്യുക" onclick="dhWizToggleUnitPanel()">📦</button>
         </div>
       </div>
-      <div class="dh-wiz-field"><label>MRP (സാധനത്തിലെ വില)</label><input type="number" id="dhWizMrp" step="any" min="0" /></div>
+      <div class="dh-wiz-field"><label>MRP</label><input type="number" id="dhWizMrp" step="any" min="0" /></div>
     </div>
 
     <!-- Per-Item Expandable Box / Unit / Price Mode Panel -->
@@ -6254,12 +6255,12 @@ function applyOcrBatchToCurrentBill() {
     </div>
 
     <div class="dh-wiz-row">
-      <div class="dh-wiz-field"><label id="dhWizRateLabel">Rate (കിട്ടുന്ന വില)</label><input type="number" id="dhWizRate" step="any" min="0" oninput="dhWizCalcLine()" /></div>
-      <div class="dh-wiz-field"><label>Our Selling Rate (മാനുവൽ)</label><input type="number" id="dhWizSell" step="any" min="0" placeholder="Manual" /></div>
+      <div class="dh-wiz-field"><label id="dhWizRateLabel">Purchase</label><input type="number" id="dhWizRate" step="any" min="0" oninput="dhWizCalcLine()" /></div>
+      <div class="dh-wiz-field"><label>Sell Price</label><input type="number" id="dhWizSell" step="any" min="0" placeholder="Manual" /></div>
     </div>
 
     <div class="dh-wiz-field">
-      <label>Total Amount (ആകെ തുക) <small id="dhWizUnitCostHint" style="color:#34d399;font-weight:700"></small></label>
+      <label>Total Amount <small id="dhWizUnitCostHint" style="color:#34d399;font-weight:700"></small></label>
       <input type="number" id="dhWizTotal" step="any" readonly style="color:#fde68a;font-size:1.35rem;text-align:right" />
     </div>
 
@@ -6311,7 +6312,7 @@ function dhWizSetBuyMode(mode) {
   ocrParsedItems[_dhWizIdx].buyPriceMode = (mode === "TOTAL") ? "TOTAL" : "UNIT";
   document.getElementById("dhWizModeUnitBtn").classList.toggle("active", ocrParsedItems[_dhWizIdx].buyPriceMode === "UNIT");
   document.getElementById("dhWizModeTotalBtn").classList.toggle("active", ocrParsedItems[_dhWizIdx].buyPriceMode === "TOTAL");
-  document.getElementById("dhWizRateLabel").textContent = (mode === "TOTAL") ? "Total Box/Pack Rate (മൊത്തം വില)" : "Rate (കിട്ടുന്ന വില)";
+  document.getElementById("dhWizRateLabel").textContent = (mode === "TOTAL") ? "Total Box/Pack Rate (മൊത്തം വില)" : "Purchase";
   dhWizCalcLine();
 }
 
@@ -6368,7 +6369,7 @@ function dhWizOpen(idx) {
   document.getElementById("dhWizUnitBadge").textContent = "[" + it.unit + (it.qtyPerUnit > 1 ? " ×" + it.qtyPerUnit : "") + "]";
   document.getElementById("dhWizModeUnitBtn").classList.toggle("active", it.buyPriceMode === "UNIT");
   document.getElementById("dhWizModeTotalBtn").classList.toggle("active", it.buyPriceMode === "TOTAL");
-  document.getElementById("dhWizRateLabel").textContent = (it.buyPriceMode === "TOTAL") ? "Total Box/Pack Rate (മൊത്തം വില)" : "Rate (കിട്ടുന്ന വില)";
+  document.getElementById("dhWizRateLabel").textContent = (it.buyPriceMode === "TOTAL") ? "Total Box/Pack Rate (മൊത്തം വില)" : "Purchase";
   document.getElementById("dhWizUnitPanel").classList.remove("open");
 
   const pBtn = document.getElementById("dhWizPhotoBtn");
@@ -6588,6 +6589,1498 @@ window.openOcrBatchModal = function() { dhWizOpen(0); };
   wrapDelete("deleteStock", "stocks", () => stocks);
   wrapDelete("deleteContact", "contacts", () => contacts);
   wrapDelete("deletePartnerTxn", "partnerTxns", () => partnerTxns);
+})();
+</script>
+
+
+<!-- ========================================================= -->
+<!-- DiGi HuB v50 - CAPITAL LETTERS, NO DOUBLE BILL ITEMS,     -->
+<!-- LIVE QTY RECALC & EYE PREVIEW IN MSN POPUP + CART        -->
+<!-- ========================================================= -->
+<style>
+  input[type="text"], textarea {
+    text-transform: uppercase;
+  }
+  input[type="email"], input[type="url"], input[type="password"] {
+    text-transform: none;
+  }
+  .dh-v50-eye-btn {
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1.5px solid #38bdf8;
+    background: linear-gradient(135deg, rgba(56,189,248,0.22), rgba(130,195,65,0.22));
+    color: #e0f2fe;
+    font-weight: 800;
+    font-size: 0.82rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .dh-v50-qty-inline {
+    width: 64px !important;
+    padding: 4px 6px !important;
+    font-size: 0.86rem !important;
+    text-align: center;
+    border-radius: 8px !important;
+  }
+</style>
+
+<script>
+(function() {
+  // 1. Force uppercase on all text inputs & textareas (except email/password/url/barcode/numeric)
+  function dhForceUpperEl(el) {
+    if (!el || el.tagName === "TEXTAREA") return;
+    if (el.tagName !== "INPUT") return;
+    const t = (el.type || "text").toLowerCase();
+    if (t !== "text" && t !== "search") return;
+    if (/email|password|url|pass|key/i.test(el.id || "") || /email|password|url/i.test(el.name || "")) return;
+    if (typeof el.value === "string" && el.value !== el.value.toUpperCase()) {
+      const pos = el.selectionStart;
+      el.value = el.value.toUpperCase();
+      try { if (pos !== null) el.setSelectionRange(pos, pos); } catch (_) {}
+    }
+  }
+
+  document.addEventListener("input", (e) => {
+    dhForceUpperEl(e.target);
+  }, true);
+
+  // 2. Inject 3D Eye Preview button into MSN Supplier/Invoice/OCR Popup & Multi-Item Bill header
+  function dhInjectEyeButtons() {
+    const supHdr = document.querySelector("#supplierInvoiceModal .modal-header");
+    if (supHdr && !document.getElementById("dhMsnEyeBtn")) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = "dhMsnEyeBtn";
+      btn.className = "dh-v50-eye-btn";
+      btn.innerHTML = "👁️ Preview";
+      btn.title = "ബിൽ പ്രിവ്യൂ കാണുക";
+      btn.onclick = () => {
+        if (typeof syncSupplierPopupToForm === "function") syncSupplierPopupToForm();
+        if (typeof openBillPreviewModal === "function") openBillPreviewModal();
+      };
+      const closeBtn = supHdr.querySelector(".close-btn");
+      if (closeBtn) supHdr.insertBefore(btn, closeBtn);
+      else supHdr.appendChild(btn);
+    }
+
+    const cartHdr = document.querySelector("#cartModal .modal-header");
+    if (cartHdr && !document.getElementById("dhCartEyeBtn")) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = "dhCartEyeBtn";
+      btn.className = "dh-v50-eye-btn";
+      btn.innerHTML = "👁️ Bill View";
+      btn.title = "കാർട്ട് ബിൽ വ്യൂ കാണുക";
+      btn.onclick = () => dhOpenCartSummaryPreview();
+      const closeBtn = cartHdr.querySelector(".close-btn");
+      if (closeBtn) cartHdr.insertBefore(btn, closeBtn);
+      else cartHdr.appendChild(btn);
+    }
+  }
+
+  window.dhOpenCartSummaryPreview = function() {
+    const paper = document.getElementById("billPreviewPaper");
+    if (!paper) return;
+    const cust = (document.getElementById("cartCustomer")?.value || document.getElementById("cartSupplier")?.value || "WALK-IN").toUpperCase();
+    const inv = (document.getElementById("cartInvoiceNo")?.value || "-").toUpperCase();
+    const dt = document.getElementById("cartDate")?.value ? (typeof isoToDdmmyyyy === "function" ? isoToDdmmyyyy(document.getElementById("cartDate").value) : document.getElementById("cartDate").value) : (typeof getTodayKey === "function" ? getTodayKey() : "");
+    const list = Array.isArray(cartItems) ? cartItems : [];
+    const grand = list.reduce((s, x) => s + (Number(x.total) || (Number(x.qty||0) * Number(x.rate||0))), 0);
+    paper.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #0284c7;padding-bottom:12px;margin-bottom:14px;">
+        <div>
+          <div style="font-size:21px;font-weight:900;color:#0284c7;">DiGi HuB</div>
+          <div style="font-size:12px;color:#475569;">Multi-Item Bill Summary Preview</div>
+        </div>
+        <div style="text-align:right;font-size:13px;">
+          <div><strong>Invoice:</strong> ${inv}</div>
+          <div><strong>Date:</strong> ${dt}</div>
+        </div>
+      </div>
+      <div style="background:#f1f5f9;padding:9px 12px;border-radius:8px;margin-bottom:12px;font-size:14px;">
+        <strong>Party:</strong> ${cust} &nbsp;|&nbsp; <strong>Items:</strong> ${list.length}
+      </div>
+      <table style="width:100%;border-collapse:collapse;font-size:13px;color:#0f172a;">
+        <thead>
+          <tr style="background:#0f172a;color:#fff;">
+            <th style="padding:7px;border:1px solid #cbd5e1;text-align:left;">#</th>
+            <th style="padding:7px;border:1px solid #cbd5e1;text-align:left;">Item</th>
+            <th style="padding:7px;border:1px solid #cbd5e1;text-align:center;">Qty</th>
+            <th style="padding:7px;border:1px solid #cbd5e1;text-align:right;">Rate</th>
+            <th style="padding:7px;border:1px solid #cbd5e1;text-align:right;">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${(() => {
+            const validList = list.filter(it => (it.name && String(it.name).trim() !== "") || (parseFloat(it.qty) || 0) > 0 || (parseFloat(it.rate || it.buy || 0) || 0) > 0);
+            if (!validList.length) {
+              return `<tr><td colspan="5" style="padding:28px;text-align:center;color:#94a3b8;border:1px solid #cbd5e1;font-style:italic;"></td></tr>`;
+            }
+            return validList.map((it, i) => {
+            const t = Number(it.total) || (Number(it.qty||0) * Number(it.rate||0));
+            return `<tr>
+              <td style="padding:7px;border:1px solid #cbd5e1;">${i+1}</td>
+              <td style="padding:7px;border:1px solid #cbd5e1;"><strong>${String(it.name||"").toUpperCase()}</strong></td>
+              <td style="padding:7px;border:1px solid #cbd5e1;text-align:center;">${it.qty}</td>
+              <td style="padding:7px;border:1px solid #cbd5e1;text-align:right;">₹${Number(it.rate||0).toFixed(2)}</td>
+              <td style="padding:7px;border:1px solid #cbd5e1;text-align:right;font-weight:700;">₹${t.toFixed(2)}</td>
+            </tr>`;
+          }).join("") : `<tr><td colspan="5" style="padding:20px;text-align:center;color:#64748b;border:1px solid #cbd5e1;">ബില്ലിൽ ഐറ്റംസ് ഇല്ല</td></tr>`}
+        </tbody>
+      </table>
+      <div style="margin-top:14px;display:flex;justify-content:flex-end;">
+        <div style="background:#0f172a;color:#4ade80;padding:10px 18px;border-radius:8px;font-size:17px;font-weight:900;">
+          Grand Total: ₹${grand.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+        </div>
+      </div>
+    `;
+    const btns = document.querySelector("#billPreviewModal .modal-box > div:last-child");
+    if (btns) btns.style.display = "none";
+    document.getElementById("billPreviewModal")?.classList.add("open");
+  };
+
+  // 3. Consolidate duplicate items in Cart + allow inline Qty adjustment with instant total recalc
+  window.dhUpdateCartRowQty = function(idx, newQtyStr) {
+    if (!Array.isArray(cartItems) || !cartItems[idx]) return;
+    const q = Math.max(1, parseFloat(newQtyStr) || 1);
+    const st = cartItems[idx].stockId ? stocks.find(s => s.id === cartItems[idx].stockId) : null;
+    if (st && st.qty < q) {
+      alert(`സ്റ്റോക്കിൽ ${st.qty} എണ്ണമേ ഉള്ളൂ!`);
+      renderCart();
+      return;
+    }
+    cartItems[idx].qty = q;
+    cartItems[idx].total = +(q * (Number(cartItems[idx].rate) || 0)).toFixed(2);
+    renderCart();
+    if (typeof syncSplitFromTotal === "function") syncSplitFromTotal("cart");
+  };
+
+  const origRenderCart = window.renderCart;
+  if (typeof origRenderCart === "function") {
+    window.renderCart = function() {
+      const box = document.getElementById("cartItemsList");
+      if (!box) return origRenderCart();
+      if (!cartItems.length) {
+        box.innerHTML = `<p style="text-align:center; color:var(--text-muted); padding:10px;">ബില്ലിൽ ഐറ്റംസ് ഒന്നും ചേർത്തിട്ടില്ല</p>`;
+        document.getElementById("cartCount").textContent = "0";
+        document.getElementById("cartGrandTotal").textContent = "₹0";
+        return;
+      }
+      box.innerHTML = cartItems.map((c, idx) => {
+        const lineTot = +(Number(c.qty || 0) * Number(c.rate || 0)).toFixed(2);
+        c.total = lineTot;
+        return `
+          <div class="cart-row">
+            <div style="flex:1;min-width:0;">
+              <strong>${String(c.name || "").toUpperCase()}</strong>
+              <small style="display:block;color:var(--text-muted);">@ ${formatINR(c.rate)}</small>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <input type="number" class="dh-v50-qty-inline" min="1" step="1" value="${c.qty}" onchange="dhUpdateCartRowQty(${idx}, this.value)" oninput="dhUpdateCartRowQty(${idx}, this.value)" title="എണ്ണം മാറ്റുക" />
+              <strong style="color:var(--primary);min-width:68px;text-align:right;">${formatINR(lineTot)}</strong>
+              <button type="button" class="del-btn" style="padding:3px 7px;" onclick="removeCartItem(${idx})">✕</button>
+            </div>
+          </div>`;
+      }).join("");
+      document.getElementById("cartCount").textContent = String(cartItems.length);
+      const grand = cartItems.reduce((s, i) => s + (Number(i.qty || 0) * Number(i.rate || 0)), 0);
+      document.getElementById("cartGrandTotal").textContent = formatINR(grand);
+    };
+  }
+
+  // Prevent double entries when scanning or adding to cart
+  const origHandleCartBarcode = window.handleCartBarcodeScan;
+  if (typeof origHandleCartBarcode === "function") {
+    let lastScanCode = "";
+    let lastScanTs = 0;
+    window.handleCartBarcodeScan = function(code) {
+      const clean = String(code || "").trim().toUpperCase();
+      if (!clean) return;
+      const now = Date.now();
+      if (clean === lastScanCode && (now - lastScanTs) < 800) return;
+      lastScanCode = clean;
+      lastScanTs = now;
+      const item = stocks.find(s => (s.barcode && String(s.barcode).toUpperCase() === clean) || String(s.name || "").toUpperCase() === clean);
+      if (item) {
+        const existing = cartItems.find(ci => (item.id && ci.stockId === item.id) || String(ci.name || "").toUpperCase() === String(item.name || "").toUpperCase());
+        if (existing) {
+          const nextQty = (Number(existing.qty) || 0) + 1;
+          if (item.qty < nextQty) { alert(`സ്റ്റോക്കിൽ ${item.qty} എണ്ണമേ ഉള്ളൂ!`); return; }
+          existing.qty = nextQty;
+          existing.total = +(nextQty * (Number(existing.rate) || 0)).toFixed(2);
+          renderCart();
+          if (typeof syncSplitFromTotal === "function") syncSplitFromTotal("cart");
+          const bcEl = document.getElementById("cartBarcode");
+          if (bcEl) bcEl.value = "";
+          return;
+        }
+      }
+      origHandleCartBarcode(clean);
+    };
+  }
+
+  const origAddToCart = window.addToCart;
+  if (typeof origAddToCart === "function") {
+    window.addToCart = function() {
+      const nameEl = document.getElementById("cartItemName");
+      const qtyEl = document.getElementById("cartItemQty");
+      const rateEl = document.getElementById("cartItemRate");
+      const name = (nameEl?.value || "").trim().toUpperCase();
+      const qty = parseInt(qtyEl?.value, 10) || 0;
+      const rate = parseFloat(rateEl?.value) || 0;
+      if (!name || qty <= 0 || rate <= 0) { return origAddToCart(); }
+      const stockItem = stocks.find(s => String(s.name || "").toUpperCase() === name);
+      const existing = cartItems.find(ci => String(ci.name || "").toUpperCase() === name && Math.abs((Number(ci.rate)||0) - rate) < 0.01);
+      if (existing) {
+        const nextQty = (Number(existing.qty) || 0) + qty;
+        if (stockItem && stockItem.qty < nextQty) { alert(`സ്റ്റോക്കിൽ ${stockItem.qty} എണ്ണമേ ഉള്ളൂ!`); return; }
+        existing.qty = nextQty;
+        existing.total = +(nextQty * existing.rate).toFixed(2);
+        nameEl.value = ""; qtyEl.value = "1"; rateEl.value = "";
+        renderCart();
+        if (typeof syncSplitFromTotal === "function") syncSplitFromTotal("cart");
+        return;
+      }
+      origAddToCart();
+    };
+  }
+
+  dhInjectEyeButtons();
+  const obs = new MutationObserver(() => dhInjectEyeButtons());
+  obs.observe(document.body, { childList: true, subtree: true });
+})();
+</script>
+
+
+<!-- ========================================================= -->
+<!-- DiGi HuB v51 - CARD DELETE SYNC + TIMED PASSWORD UNLOCK  -->
+<!-- ========================================================= -->
+<script>
+(function() {
+  const DEL_SVC_KEY = "digi_deleted_service_cards_v1";
+  const DEL_EXP_KEY = "digi_deleted_expense_cards_v1";
+  const UNLOCK_UNTIL_KEY = "digi_admin_unlock_until_v1";
+
+  let deletedServiceCards = JSON.parse(localStorage.getItem(DEL_SVC_KEY) || "[]");
+  let deletedExpenseCards = JSON.parse(localStorage.getItem(DEL_EXP_KEY) || "[]");
+
+  function saveDeletedCardLists() {
+    localStorage.setItem(DEL_SVC_KEY, JSON.stringify(deletedServiceCards));
+    localStorage.setItem(DEL_EXP_KEY, JSON.stringify(deletedExpenseCards));
+  }
+
+  function getUnlockRemainingMs() {
+    const until = parseInt(localStorage.getItem(UNLOCK_UNTIL_KEY) || "0", 10);
+    return Math.max(0, until - Date.now());
+  }
+
+  function updateUnlockBadgeUI() {
+    const rem = getUnlockRemainingMs();
+    let badge = document.getElementById("dhUnlockTimerBadge");
+    if (!badge) {
+      const hr = document.querySelector(".header-right");
+      if (hr) {
+        badge = document.createElement("button");
+        badge.type = "button";
+        badge.id = "dhUnlockTimerBadge";
+        badge.className = "sync-pill";
+        badge.style.display = "none";
+        badge.title = "ക്ലിക്ക് ചെയ്താൽ ലോക്ക് സമയം മാറ്റാം / Lock ചെയ്യാം";
+        badge.onclick = () => {
+          const mins = prompt("എത്ര മിനിറ്റ് വരെ പാസ്‌വേർഡ് ചോദിക്കാതെ തുറന്നിരിക്കണം? (0 = Lock now):", "1");
+          if (mins === null) return;
+          const m = parseFloat(mins);
+          if (isNaN(m) || m <= 0) {
+            localStorage.removeItem(UNLOCK_UNTIL_KEY);
+          } else {
+            localStorage.setItem(UNLOCK_UNTIL_KEY, String(Date.now() + m * 60000));
+          }
+          updateUnlockBadgeUI();
+        };
+        hr.insertBefore(badge, hr.firstChild);
+      }
+    }
+    if (!badge) return;
+    if (rem > 0) {
+      const totalSec = Math.ceil(rem / 1000);
+      const mm = Math.floor(totalSec / 60);
+      const ss = String(totalSec % 60).padStart(2, "0");
+      badge.style.display = "inline-flex";
+      badge.className = "sync-pill synced";
+      badge.textContent = `🔓 ${mm}:${ss}`;
+    } else {
+      badge.style.display = "none";
+    }
+  }
+  setInterval(updateUnlockBadgeUI, 1000);
+  setTimeout(updateUnlockBadgeUI, 300);
+
+  // Override verifyAdminPassword to support timed session unlock (user enters minutes once)
+  const _origVerifyAdmin = window.verifyAdminPassword;
+  window.verifyAdminPassword = async function() {
+    if (getUnlockRemainingMs() > 0) {
+      updateUnlockBadgeUI();
+      return true;
+    }
+    const ok = await _origVerifyAdmin();
+    if (!ok) return false;
+    const minsStr = prompt("പാസ്‌വേർഡ് വീണ്ടും ചോദിക്കാതെ എത്ര മിനിറ്റ് തുറന്നിരിക്കണം? (Default: 1 മിനിറ്റ്)", "1");
+    const mins = parseFloat(minsStr);
+    if (!isNaN(mins) && mins > 0) {
+      localStorage.setItem(UNLOCK_UNTIL_KEY, String(Date.now() + mins * 60000));
+      updateUnlockBadgeUI();
+    }
+    return true;
+  };
+
+  async function dhPushCardDelete(cardType, cardName) {
+    if (!GOOGLE_SHEET_URL || !cardName) return;
+    const entity = cardType === "Expense" ? "expenseCards" : "serviceCards";
+    try {
+      setSyncStatus("syncing", "⏳ Deleting Card from Sheet...");
+      await fetch(GOOGLE_SHEET_URL, {
+        method: "POST",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "deleteRecord",
+          entity: entity,
+          name: cardName,
+          deletedServiceCards,
+          deletedExpenseCards
+        })
+      });
+      setSyncStatus("synced", "☁️ Live & Synced");
+    } catch (_) {
+      setSyncStatus("error", "⚠️ Offline");
+    }
+  }
+
+  // Override deleteActiveCard so card deletions sync to Google Sheet & never restore
+  window.deleteActiveCard = async function() {
+    if (editingCardIndex < 0) return;
+    if (!(await verifyAdminPassword())) return;
+    if (!confirm("ഈ കാർഡ് ഡിലീറ്റ് ചെയ്യണോ?")) return;
+    let removedName = "";
+    if (cardModalType === "Income") {
+      const removed = serviceCards.splice(editingCardIndex, 1)[0];
+      removedName = removed ? removed.name : "";
+      if (removedName && !deletedServiceCards.some(x => String(x).toLowerCase() === removedName.toLowerCase())) {
+        deletedServiceCards.push(removedName);
+      }
+    } else {
+      const removed = expenseCards.splice(editingCardIndex, 1)[0];
+      removedName = removed ? removed.name : "";
+      if (removedName && !deletedExpenseCards.some(x => String(x).toLowerCase() === removedName.toLowerCase())) {
+        deletedExpenseCards.push(removedName);
+      }
+    }
+    saveDeletedCardLists();
+    saveLocalOnly();
+    renderCards();
+    closeModal("cardModal");
+    await dhPushCardDelete(cardModalType, removedName);
+    syncToGoogle();
+  };
+
+  // Filter out explicitly deleted cards whenever loading/syncing from Google Sheet
+  function applyDeletedCardFilter(data) {
+    if (data && Array.isArray(data.deletedServiceCards)) {
+      data.deletedServiceCards.forEach(n => {
+        if (n && !deletedServiceCards.some(x => String(x).toLowerCase() === String(n).toLowerCase())) {
+          deletedServiceCards.push(n);
+        }
+      });
+    }
+    if (data && Array.isArray(data.deletedExpenseCards)) {
+      data.deletedExpenseCards.forEach(n => {
+        if (n && !deletedExpenseCards.some(x => String(x).toLowerCase() === String(n).toLowerCase())) {
+          deletedExpenseCards.push(n);
+        }
+      });
+    }
+    saveDeletedCardLists();
+    const delSvcSet = new Set(deletedServiceCards.map(x => String(x).toLowerCase()));
+    const delExpSet = new Set(deletedExpenseCards.map(x => String(x).toLowerCase()));
+    serviceCards = serviceCards.filter(c => !delSvcSet.has(String((c && c.name) || "").toLowerCase()));
+    expenseCards = expenseCards.filter(c => !delExpSet.has(String((c && c.name) || "").toLowerCase()));
+    localStorage.setItem("digi_service_cards_v3", JSON.stringify(serviceCards));
+    localStorage.setItem("digi_expense_cards_v3", JSON.stringify(expenseCards));
+  }
+
+  const _origLoadFromGoogleV51 = window.loadFromGoogle;
+  if (typeof _origLoadFromGoogleV51 === "function") {
+    window.loadFromGoogle = async function(showAlert) {
+      await _origLoadFromGoogleV51(showAlert);
+      applyDeletedCardFilter();
+      renderCards();
+    };
+  }
+
+  const _origSyncToGoogleV51 = window.syncToGoogle;
+  if (typeof _origSyncToGoogleV51 === "function") {
+    window.syncToGoogle = async function(showAlert) {
+      applyDeletedCardFilter();
+      // Attach deleted lists via fetch wrapper or right after
+      const origFetch = window.fetch;
+      window.fetch = function(url, opts) {
+        if (opts && opts.method === "POST" && typeof opts.body === "string" && opts.body.includes('"mergeSync"')) {
+          try {
+            const p = JSON.parse(opts.body);
+            p.deletedServiceCards = deletedServiceCards;
+            p.deletedExpenseCards = deletedExpenseCards;
+            p.serviceCards = serviceCards;
+            p.expenseCards = expenseCards;
+            opts = Object.assign({}, opts, { body: JSON.stringify(p) });
+          } catch (_) {}
+        }
+        return origFetch.call(this, url, opts);
+      };
+      try {
+        await _origSyncToGoogleV51(showAlert);
+      } finally {
+        window.fetch = origFetch;
+      }
+    };
+  }
+})();
+</script>
+
+
+<!-- ========================================================= -->
+<!-- DiGi HuB v52 - MULTI-ITEM BARCODE PICKER, PART NO (+)     -->
+<!-- & AUTO NAME-BASED BARCODE GENERATOR POPUP                 -->
+<!-- ========================================================= -->
+<style>
+  .dh-v52-bc-btn {
+    padding: 8px 10px;
+    border-radius: 12px;
+    border: 1.5px solid #38bdf8;
+    background: rgba(56, 189, 248, 0.18);
+    color: #e0f2fe;
+    font-weight: 800;
+    font-size: 0.85rem;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+  .dh-v52-bc-btn.plus {
+    border-color: #82c341;
+    background: rgba(130, 195, 65, 0.2);
+    color: #dcfce7;
+  }
+  .dh-v52-pick-item {
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1.5px solid var(--glass-border);
+    background: var(--input-bg);
+    margin-bottom: 10px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .dh-v52-pick-item:hover {
+    border-color: var(--primary);
+    background: rgba(0, 159, 227, 0.16);
+  }
+</style>
+
+<!-- MODAL 21: Multi-Item Barcode Picker -->
+<div class="modal-overlay" id="dhBarcodePickerModal" style="z-index:4600;">
+  <div class="modal-box" style="max-width:480px;">
+    <div class="modal-header">
+      <h3 id="dhBcPickerTitle">📦 ഒരേ ബാർകോഡിലുള്ള സാധനങ്ങൾ</h3>
+      <button type="button" class="close-btn" onclick="closeModal('dhBarcodePickerModal')">✕</button>
+    </div>
+    <p style="font-size:0.84rem;color:var(--text-muted);margin-bottom:12px;">
+      ഈ ബാർകോഡിൽ ഒന്നിലധികം സാധനങ്ങൾ ഉണ്ട്. പാർട്ട് നമ്പറും വിലയും നോക്കി ശരിയായത് തിരഞ്ഞെടുക്കുക:
+    </p>
+    <div id="dhBcPickerList" style="max-height:55vh;overflow-y:auto;"></div>
+  </div>
+</div>
+
+<!-- MODAL 22: Auto / Name-Based Barcode Generator -->
+<div class="modal-overlay" id="dhBarcodeGenModal" style="z-index:4700;">
+  <div class="modal-box" style="max-width:420px;">
+    <div class="modal-header">
+      <h3>🏷️ Barcode Generator</h3>
+      <button type="button" class="close-btn" onclick="closeModal('dhBarcodeGenModal')">✕</button>
+    </div>
+    <div class="form-group">
+      <label>സാധനത്തിന്റെ പേര് (Item Name)</label>
+      <input type="text" id="dhBgItemName" placeholder="ഉദാ: WHITE PEN" oninput="dhUpdateBarcodeGenPreview()" />
+    </div>
+    <div class="form-group">
+      <label>Part Number / Variant (Optional)</label>
+      <input type="text" id="dhBgPartNo" placeholder="ഉദാ: P-01 / RED" oninput="dhUpdateBarcodeGenPreview()" />
+    </div>
+    <div class="form-group">
+      <label>ജനറേറ്റ് ചെയ്ത Barcode (എഡിറ്റ് ചെയ്യാം)</label>
+      <input type="text" id="dhBgGeneratedCode" style="font-size:1.15rem;font-weight:800;color:#4ade80;letter-spacing:1px;text-align:center;" />
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <button type="button" class="btn-secondary" onclick="dhRegenerateBarcodeCode()">🔄 New Code</button>
+      <button type="button" class="btn-action btn-income" onclick="dhApplyGeneratedBarcode()">✅ Apply Barcode</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  let _dhBgTargetInputId = "";
+  let _dhBgTargetNameId = "";
+  let _dhBcPromptShownFor = "";
+
+  // 1. Helper to create a clean name-based unique barcode
+  window.dhMakeBarcodeFromName = function(itemName, partNo) {
+    const cleanName = String(itemName || "ITEM")
+      .toUpperCase()
+      .replace(/[^A-Z0-9]/g, "")
+      .slice(0, 6) || "ITEM";
+    const cleanPart = String(partNo || "")
+      .toUpperCase()
+      .replace(/[^A-Z0-9]/g, "")
+      .slice(0, 4);
+    const rand = String(Math.floor(1000 + Math.random() * 9000));
+    return cleanPart ? `DH-${cleanName}-${cleanPart}-${rand}` : `DH-${cleanName}-${rand}`;
+  };
+
+  window.dhOpenBarcodeGen = function(targetInputId, targetNameId) {
+    _dhBgTargetInputId = targetInputId;
+    _dhBgTargetNameId = targetNameId || "";
+    const nmVal = _dhBgTargetNameId ? (document.getElementById(_dhBgTargetNameId)?.value || "").trim() : "";
+    document.getElementById("dhBgItemName").value = nmVal.toUpperCase();
+    document.getElementById("dhBgPartNo").value = "";
+    document.getElementById("dhBgGeneratedCode").value = dhMakeBarcodeFromName(nmVal, "");
+    document.getElementById("dhBarcodeGenModal").classList.add("open");
+  };
+
+  window.dhUpdateBarcodeGenPreview = function() {
+    const nm = document.getElementById("dhBgItemName").value.trim();
+    const pn = document.getElementById("dhBgPartNo").value.trim();
+    document.getElementById("dhBgGeneratedCode").value = dhMakeBarcodeFromName(nm, pn);
+  };
+
+  window.dhRegenerateBarcodeCode = function() {
+    dhUpdateBarcodeGenPreview();
+  };
+
+  window.dhApplyGeneratedBarcode = function() {
+    const code = (document.getElementById("dhBgGeneratedCode").value || "").trim().toUpperCase();
+    const partNo = (document.getElementById("dhBgPartNo").value || "").trim().toUpperCase();
+    if (!code) return;
+    const targetEl = document.getElementById(_dhBgTargetInputId);
+    if (targetEl) {
+      targetEl.value = code;
+      targetEl.dispatchEvent(new Event("input", { bubbles: true }));
+      targetEl.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    if (partNo && _dhBgTargetInputId === "dhWizBarcode" && typeof ocrParsedItems !== "undefined" && ocrParsedItems[_dhWizIdx]) {
+      ocrParsedItems[_dhWizIdx].partNo = partNo;
+    }
+    if (partNo && _dhBgTargetInputId === "siBarcode") {
+      window._dhPendingSiPartNo = partNo;
+    }
+    closeModal("dhBarcodeGenModal");
+  };
+
+  // 2. Quick '+' Part Number prompt next to Barcode
+  window.dhQuickAddPartNo = function(targetInputId, targetNameId) {
+    const curPart = window._dhPendingSiPartNo || "";
+    const pn = prompt("Part Number / Variant നമ്പർ നൽകുക (ഉദാ: P-01, RED, LARGE):", curPart);
+    if (pn === null) return;
+    const clean = pn.trim().toUpperCase();
+    if (targetInputId === "siBarcode") window._dhPendingSiPartNo = clean;
+    if (targetInputId === "dhWizBarcode" && typeof ocrParsedItems !== "undefined" && ocrParsedItems[_dhWizIdx]) {
+      ocrParsedItems[_dhWizIdx].partNo = clean;
+    }
+    if (clean) alert("✅ Part No സേവ് ചെയ്തു: " + clean);
+  };
+
+  // 3. Multi-Item Barcode Picker
+  window.dhShowBarcodePicker = function(matches, onPick) {
+    const list = document.getElementById("dhBcPickerList");
+    const title = document.getElementById("dhBcPickerTitle");
+    if (!list) return;
+    if (title) title.textContent = `📦 ${matches.length} സാധനങ്ങൾ കണ്ടെത്തി`;
+    list.innerHTML = matches.map((s, idx) => `
+      <div class="dh-v52-pick-item" data-idx="${idx}">
+        <div style="flex:1;min-width:0;">
+          <strong style="display:block;font-size:0.96rem;">${String(s.name || "").toUpperCase()}</strong>
+          <small style="color:var(--text-muted);">
+            ${s.partNo ? `Part: <strong style="color:#82c341;">${String(s.partNo).toUpperCase()}</strong> • ` : ""}
+            Stock: <strong>${s.qty ?? 0}</strong> • MRP: ${formatINR(s.mrp || s.sell)}
+          </small>
+        </div>
+        <strong style="color:var(--primary);font-size:1rem;white-space:nowrap;">${formatINR(s.sell)}</strong>
+      </div>
+    `).join("");
+    list.querySelectorAll(".dh-v52-pick-item").forEach(el => {
+      el.onclick = () => {
+        const picked = matches[parseInt(el.dataset.idx, 10)];
+        closeModal("dhBarcodePickerModal");
+        if (picked && typeof onPick === "function") onPick(picked);
+      };
+    });
+    document.getElementById("dhBarcodePickerModal").classList.add("open");
+  };
+
+  // 4. Inject '+' (Part No) and '🏷️ Gen' (Barcode Generator) buttons next to barcode inputs
+  function dhInjectBarcodeButtons() {
+    const targets = [
+      { id: "siBarcode", nameId: "siName" },
+      { id: "esBarcode", nameId: "esName" },
+      { id: "dhWizBarcode", nameId: "dhWizName" }
+    ];
+    targets.forEach(t => {
+      const inp = document.getElementById(t.id);
+      if (!inp) return;
+      const wrap = inp.closest(".scan-input-wrap, .dh-wiz-inline");
+      if (!wrap || wrap.querySelector(".dh-v52-bc-btn")) return;
+
+      const plusBtn = document.createElement("button");
+      plusBtn.type = "button";
+      plusBtn.className = "dh-v52-bc-btn plus";
+      plusBtn.textContent = "+";
+      plusBtn.title = "Part Number / Variant ചേർക്കുക";
+      plusBtn.onclick = () => dhQuickAddPartNo(t.id, t.nameId);
+
+      const genBtn = document.createElement("button");
+      genBtn.type = "button";
+      genBtn.className = "dh-v52-bc-btn";
+      genBtn.textContent = "🏷️";
+      genBtn.title = "പേരിനനുസരിച്ച് Barcode ഉണ്ടാക്കുക";
+      genBtn.onclick = () => dhOpenBarcodeGen(t.id, t.nameId);
+
+      wrap.appendChild(plusBtn);
+      wrap.appendChild(genBtn);
+    });
+  }
+
+  // 5. Override handleCartBarcodeScan & handleSiBarcodeScan to support multi-match picker
+  const _origSiScanV52 = window.handleSiBarcodeScan;
+  if (typeof _origSiScanV52 === "function") {
+    window.handleSiBarcodeScan = function(code) {
+      const c = (code || "").trim().toLowerCase();
+      if (!c) return;
+      const matches = stocks.filter(s => (s.barcode && String(s.barcode).toLowerCase() === c));
+      if (matches.length > 1) {
+        dhShowBarcodePicker(matches, (item) => {
+          document.getElementById("siName").value = item.name || "";
+          document.getElementById("siMrp").value = item.mrp || "";
+          document.getElementById("siPurchasePrice").value = item.buy || "";
+          document.getElementById("siSellingPrice").value = item.sell || "";
+          if (typeof calcStockAddProfit === "function") calcStockAddProfit();
+        });
+        return;
+      }
+      _origSiScanV52(code);
+    };
+  }
+
+  const _origCartScanV52 = window.handleCartBarcodeScan;
+  if (typeof _origCartScanV52 === "function") {
+    window.handleCartBarcodeScan = function(code) {
+      const c = (code || "").trim().toLowerCase();
+      if (!c) return;
+      const matches = stocks.filter(s => (s.barcode && String(s.barcode).toLowerCase() === c));
+      if (matches.length > 1) {
+        dhShowBarcodePicker(matches, (item) => {
+          if (item.qty < 1) { alert(`സ്റ്റോക്കിൽ ${item.name} ലഭ്യമല്ല!`); return; }
+          const existing = cartItems.find(ci => ci.stockId === item.id);
+          if (existing) {
+            existing.qty = (Number(existing.qty) || 0) + 1;
+            existing.total = +(existing.qty * existing.rate).toFixed(2);
+          } else {
+            cartItems.push({ name: item.name, qty: 1, rate: item.sell, total: item.sell, buy: item.buy, stockId: item.id, partNo: item.partNo || "" });
+          }
+          renderCart();
+          if (typeof syncSplitFromTotal === "function") syncSplitFromTotal("cart");
+          const bcEl = document.getElementById("cartBarcode");
+          if (bcEl) bcEl.value = "";
+        });
+        return;
+      }
+      _origCartScanV52(code);
+    };
+  }
+
+  // 6. Prompt to auto-generate barcode when leaving Item Name with empty Barcode
+  document.addEventListener("blur", (e) => {
+    if (!e.target || (e.target.id !== "siName" && e.target.id !== "dhWizName")) return;
+    const isWiz = e.target.id === "dhWizName";
+    const bcEl = document.getElementById(isWiz ? "dhWizBarcode" : "siBarcode");
+    const nm = (e.target.value || "").trim().toUpperCase();
+    if (!nm || !bcEl || (bcEl.value || "").trim() !== "") return;
+    const key = e.target.id + ":" + nm;
+    if (_dhBcPromptShownFor === key) return;
+    _dhBcPromptShownFor = key;
+    if (confirm(`"${nm}" എന്ന സാധനത്തിന് ബാർകോഡ് നൽകിയിട്ടില്ല. ഇപ്പോൾ പുതിയ ബാർകോഡ് നിർമ്മിക്കണോ?`)) {
+      dhOpenBarcodeGen(bcEl.id, e.target.id);
+    }
+  }, true);
+
+  dhInjectBarcodeButtons();
+  const obs = new MutationObserver(() => dhInjectBarcodeButtons());
+  obs.observe(document.body, { childList: true, subtree: true });
+})();
+</script>
+
+
+<!-- ========================================================= -->
+<!-- DiGi HuB v53 - UNIFIED WIZARD-FIRST STOCK ENTRY           -->
+<!-- (Clean Single Screen + Manual Entry + Clear Total Amount) -->
+<!-- ========================================================= -->
+<style>
+  .dh-v53-open-wiz-card {
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.92), rgba(30, 41, 59, 0.92));
+    border: 2px solid #f59e0b;
+    border-radius: 18px;
+    padding: 18px;
+    margin: 12px 0;
+    text-align: center;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+  }
+  .dh-v53-open-wiz-btn {
+    width: 100%;
+    padding: 14px 18px;
+    border-radius: 14px;
+    border: none;
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: #0f172a;
+    font-weight: 900;
+    font-size: 1.05rem;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(245, 158, 11, 0.35);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .dh-v53-total-box {
+    background: #0f172a;
+    border: 1.5px solid #4ade80;
+    border-radius: 14px;
+    padding: 12px 16px;
+    margin-top: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #4ade80;
+    font-weight: 900;
+    font-size: 1.15rem;
+  }
+</style>
+
+<script>
+(function() {
+  // 1. Open the sleek "📦 Item Details" Wizard directly for MANUAL entry
+  window.dhOpenManualWizard = function() {
+    if (typeof ocrParsedItems === "undefined") window.ocrParsedItems = [];
+    if (!Array.isArray(ocrParsedItems) || ocrParsedItems.length === 0) {
+      ocrParsedItems.push({
+        name: "",
+        barcode: "",
+        partNo: "",
+        qty: 1,
+        mrp: 0,
+        rate: 0,
+        sell: 0,
+        gstPercent: 0
+      });
+    }
+    window._dhWizIdx = ocrParsedItems.length - 1;
+    if (typeof dhRenderWizItem === "function") {
+      dhRenderWizItem(window._dhWizIdx);
+    }
+    const modal = document.getElementById("dhItemWizardModal") || document.querySelector("[id*='WizModal'], [id*='wizardModal']");
+    if (modal) modal.classList.add("open");
+  };
+
+  // 2. Keep the top Stock bars intact, hide the old bulky inline form fields,
+  //    and show the clean single "📦 Item Details തുറക്കുക" launch card instead.
+  function dhSimplifyStockScreen() {
+    const bcInput = document.getElementById("siBarcode");
+    if (!bcInput) return;
+    const oldFormContainer = bcInput.closest(".form-section, .card, .stock-add-card, .tab-card") || bcInput.parentElement?.parentElement?.parentElement;
+    if (!oldFormContainer || document.getElementById("dhV53WizardCard")) return;
+
+    // Insert the clean Wizard Launch Card right above the old form
+    const card = document.createElement("div");
+    card.id = "dhV53WizardCard";
+    card.className = "dh-v53-open-wiz-card";
+    card.innerHTML = `
+      <div style="font-size:0.9rem;color:#cbd5e1;margin-bottom:10px;">
+        സ്റ്റോക്ക് മാനുവൽ ആയി ആഡ് ചെയ്യാനും സ്കാൻ ചെയ്ത ബില്ലുകൾ എഡിറ്റ് ചെയ്യാനും ഈ ഒറ്റ സ്ക്രീൻ ഉപയോഗിക്കാം
+      </div>
+      <button type="button" class="dh-v53-open-wiz-btn" onclick="dhOpenManualWizard()">
+        📦 Item Details (Add / Edit Item)
+      </button>
+    `;
+    oldFormContainer.parentNode.insertBefore(card, oldFormContainer);
+
+    // Hide the redundant lower inline fields while keeping top bars untouched
+    oldFormContainer.style.display = "none";
+  }
+
+  // 3. Ensure Summary / Last page inside the Wizard ALWAYS displays the clear Grand Total Amount
+  function dhEnsureSummaryTotal() {
+    const items = (typeof ocrParsedItems !== "undefined" && Array.isArray(ocrParsedItems)) ? ocrParsedItems : [];
+    const totalVal = items.reduce((sum, it) => {
+      const q = parseFloat(it.qty) || 0;
+      const r = parseFloat(it.rate || it.buy || 0) || 0;
+      return sum + (q * r);
+    }, 0);
+
+    const summaryContainers = document.querySelectorAll("#dhWizSummary, .dh-wiz-summary, [id*='Summary']");
+    summaryContainers.forEach(box => {
+      if (!box.offsetParent) return;
+      let totEl = box.querySelector(".dh-v53-total-box");
+      if (!totEl) {
+        totEl = document.createElement("div");
+        totEl.className = "dh-v53-total-box";
+        box.appendChild(totEl);
+      }
+      totEl.innerHTML = `
+        <span>ആകെ തുക (Total Amount)</span>
+        <span>₹${totalVal.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+      `;
+    });
+  }
+
+  // Run cleanly on load & DOM updates
+  dhSimplifyStockScreen();
+  setInterval(() => {
+    dhSimplifyStockScreen();
+    dhEnsureSummaryTotal();
+  }, 500);
+})();
+</script>
+
+
+<!-- ========================================================= -->
+<!-- DiGi HuB v54 - ENGLISH-ONLY WIZARD, PREVIEW EYE BUTTON,   -->
+<!-- UNIT/TOTAL CALC CHECK, BARCODE & NAME AUTO-FILL (ALL QTY) -->
+<!-- ========================================================= -->
+<style>
+  .dh-v54-eye-btn {
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 1.5px solid #38bdf8;
+    background: rgba(56, 189, 248, 0.2);
+    color: #e0f2fe;
+    font-weight: 800;
+    font-size: 0.8rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  #dhWizNameSuggest {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    z-index: 5000;
+    background: #0f172a;
+    border: 1.5px solid #38bdf8;
+    border-radius: 12px;
+    max-height: 200px;
+    overflow-y: auto;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+    display: none;
+  }
+  .dh-v54-sug-item {
+    padding: 9px 12px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.86rem;
+    color: #f8fafc;
+  }
+  .dh-v54-sug-item:hover {
+    background: rgba(56, 189, 248, 0.2);
+  }
+</style>
+
+<script>
+(function() {
+  // 1. Clean any leftover Malayalam label in the wizard header/labels dynamically
+  function dhEnforceEnglishWizardLabels() {
+    const labelMap = {
+      "ഐറ്റം വിശദാംശങ്ങൾ": "Item Details",
+      "ക്ലിക്ക് ചെയ്ത് എഡിറ്റ് ചെയ്യാം": "",
+      "എഡിറ്റ് / 3D സ്കാൻ": "",
+      "എണ്ണം": "",
+      "സാധനത്തിലെ വില": "",
+      "കിട്ടുന്ന വില": "",
+      "മാനുവൽ": "",
+      "ആകെ തുക": ""
+    };
+    const wiz = document.getElementById("dhItemWizardModal") || document.querySelector("[id*='WizModal'], [id*='wizardModal']");
+    if (!wiz) return;
+    wiz.querySelectorAll("label, h3, h4, span").forEach(el => {
+      if (el.children.length > 0) return;
+      let txt = el.textContent || "";
+      if (/Rate\s*\(കിട്ടുന്ന വില\)/i.test(txt)) el.textContent = "Purchase";
+      else if (/Our Selling Rate/i.test(txt)) el.textContent = "Sell Price";
+      else if (/Item Name/i.test(txt)) el.textContent = "Item Name";
+      else if (/Barcode/i.test(txt)) el.textContent = "Barcode";
+      else if (/Qty/i.test(txt) && txt.includes("എണ്ണം")) el.textContent = "Qty";
+      else if (/MRP/i.test(txt) && txt.includes("സാധനത്തിലെ")) el.textContent = "MRP";
+      else if (/Total Amount/i.test(txt) && txt.includes("ആകെ")) el.textContent = "Total Amount";
+    });
+  }
+
+  // 2. Inject Eye Preview button inside the Item Details Wizard header
+  function dhInjectWizardEyeButton() {
+    const wiz = document.getElementById("dhItemWizardModal") || document.querySelector("[id*='WizModal'], [id*='wizardModal']");
+    if (!wiz || document.getElementById("dhWizEyeBtn")) return;
+    const hdr = wiz.querySelector(".modal-header, .dh-wiz-header");
+    if (!hdr) return;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "dhWizEyeBtn";
+    btn.className = "dh-v54-eye-btn";
+    btn.innerHTML = "👁️ Preview";
+    btn.title = "Preview all items in this bill";
+    btn.onclick = () => dhOpenWizardBillPreview();
+    hdr.appendChild(btn);
+  }
+
+  window.dhOpenWizardBillPreview = function() {
+    const paper = document.getElementById("billPreviewPaper");
+    if (!paper) return;
+    const list = (typeof ocrParsedItems !== "undefined" && Array.isArray(ocrParsedItems)) ? ocrParsedItems : [];
+    const subTotal = list.reduce((s, it) => s + ((parseFloat(it.qty) || 0) * (parseFloat(it.rate || it.buy || 0) || 0)), 0);
+    paper.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #0284c7;padding-bottom:10px;margin-bottom:12px;">
+        <div>
+          <div style="font-size:20px;font-weight:900;color:#0284c7;">DiGi HuB</div>
+          <div style="font-size:12px;color:#475569;">Bill Items Preview</div>
+        </div>
+        <div style="text-align:right;font-size:12px;color:#334155;">
+          <strong>Total Items:</strong> ${list.length}
+        </div>
+      </div>
+      <table style="width:100%;border-collapse:collapse;font-size:12.5px;color:#0f172a;">
+        <thead>
+          <tr style="background:#0f172a;color:#fff;">
+            <th style="padding:6px;border:1px solid #cbd5e1;text-align:left;">#</th>
+            <th style="padding:6px;border:1px solid #cbd5e1;text-align:left;">Item Name</th>
+            <th style="padding:6px;border:1px solid #cbd5e1;text-align:center;">Qty</th>
+            <th style="padding:6px;border:1px solid #cbd5e1;text-align:right;">MRP</th>
+            <th style="padding:6px;border:1px solid #cbd5e1;text-align:right;">Purchase</th>
+            <th style="padding:6px;border:1px solid #cbd5e1;text-align:right;">Sell</th>
+            <th style="padding:6px;border:1px solid #cbd5e1;text-align:right;">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${list.length ? list.map((it, i) => {
+            const q = parseFloat(it.qty) || 0;
+            const p = parseFloat(it.rate || it.buy || 0) || 0;
+            const t = q * p;
+            return `<tr>
+              <td style="padding:6px;border:1px solid #cbd5e1;">${i+1}</td>
+              <td style="padding:6px;border:1px solid #cbd5e1;"><strong>${String(it.name || "-").toUpperCase()}</strong></td>
+              <td style="padding:6px;border:1px solid #cbd5e1;text-align:center;">${q}</td>
+              <td style="padding:6px;border:1px solid #cbd5e1;text-align:right;">₹${Number(it.mrp||0).toFixed(2)}</td>
+              <td style="padding:6px;border:1px solid #cbd5e1;text-align:right;">₹${p.toFixed(2)}</td>
+              <td style="padding:6px;border:1px solid #cbd5e1;text-align:right;">₹${Number(it.sell||0).toFixed(2)}</td>
+              <td style="padding:6px;border:1px solid #cbd5e1;text-align:right;font-weight:700;">₹${t.toFixed(2)}</td>
+            </tr>`;
+          }).join("") : `<tr><td colspan="7" style="padding:18px;text-align:center;color:#64748b;border:1px solid #cbd5e1;">No items added yet</td></tr>`}
+        </tbody>
+      </table>
+      <div style="margin-top:12px;display:flex;justify-content:flex-end;">
+        <div style="background:#0f172a;color:#4ade80;padding:10px 16px;border-radius:8px;font-size:16px;font-weight:900;">
+          Total Amount: ₹${subTotal.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+        </div>
+      </div>
+    `;
+    const btns = document.querySelector("#billPreviewModal .modal-box > div:last-child");
+    if (btns) btns.style.display = "none";
+    document.getElementById("billPreviewModal")?.classList.add("open");
+  };
+
+  // 3. Auto-fill from historical stock (even if stock qty is 0) when typing/scanning Barcode or Item Name
+  function dhAttachWizAutoFill() {
+    const nameEl = document.getElementById("dhWizName");
+    const bcEl = document.getElementById("dhWizBarcode");
+    const qtyEl = document.getElementById("dhWizQty");
+    const rateEl = document.getElementById("dhWizRate");
+    const totEl = document.getElementById("dhWizTotal");
+
+    if (nameEl && !document.getElementById("dhWizNameSuggest")) {
+      const parent = nameEl.parentElement;
+      if (parent) {
+        parent.style.position = "relative";
+        const box = document.createElement("div");
+        box.id = "dhWizNameSuggest";
+        parent.appendChild(box);
+
+        nameEl.addEventListener("input", () => {
+          const q = (nameEl.value || "").trim().toUpperCase();
+          if (!q || typeof stocks === "undefined" || !Array.isArray(stocks)) {
+            box.style.display = "none";
+            return;
+          }
+          const matches = stocks.filter(s => String(s.name || "").toUpperCase().includes(q)).slice(0, 8);
+          if (!matches.length) { box.style.display = "none"; return; }
+          box.innerHTML = matches.map((s, idx) => `
+            <div class="dh-v54-sug-item" data-idx="${idx}">
+              <div>
+                <strong>${String(s.name || "").toUpperCase()}</strong>
+                <div style="font-size:0.74rem;color:#94a3b8;">
+                  ${s.barcode ? `BC: ${s.barcode} • ` : ""}Qty: ${s.qty ?? 0} • MRP: ₹${s.mrp || 0}
+                </div>
+              </div>
+              <span style="color:#4ade80;font-weight:700;">₹${s.buy || 0}</span>
+            </div>
+          `).join("");
+          box.style.display = "block";
+          box.querySelectorAll(".dh-v54-sug-item").forEach(el => {
+            el.onclick = () => {
+              const s = matches[parseInt(el.dataset.idx, 10)];
+              if (!s) return;
+              nameEl.value = String(s.name || "").toUpperCase();
+              if (bcEl) bcEl.value = s.barcode || "";
+              const mrpEl = document.getElementById("dhWizMrp");
+              const sellEl = document.getElementById("dhWizSell");
+              if (mrpEl) mrpEl.value = s.mrp || "";
+              if (rateEl) rateEl.value = s.buy || "";
+              if (sellEl) sellEl.value = s.sell || "";
+              if (qtyEl && rateEl && totEl) {
+                totEl.value = ((parseFloat(qtyEl.value) || 1) * (parseFloat(rateEl.value) || 0)).toFixed(2);
+              }
+              box.style.display = "none";
+            };
+          });
+        });
+
+        document.addEventListener("click", (ev) => {
+          if (ev.target !== nameEl && !box.contains(ev.target)) box.style.display = "none";
+        });
+      }
+    }
+
+    // Barcode lookup even when stock qty == 0
+    if (bcEl && !bcEl.dataset.v54Bound) {
+      bcEl.dataset.v54Bound = "1";
+      bcEl.addEventListener("change", () => {
+        const c = (bcEl.value || "").trim().toUpperCase();
+        if (!c || typeof stocks === "undefined" || !Array.isArray(stocks)) return;
+        const matches = stocks.filter(s => s.barcode && String(s.barcode).toUpperCase() === c);
+        if (matches.length > 1 && typeof dhShowBarcodePicker === "function") {
+          dhShowBarcodePicker(matches, (s) => {
+            if (nameEl) nameEl.value = String(s.name || "").toUpperCase();
+            const mrpEl = document.getElementById("dhWizMrp");
+            const sellEl = document.getElementById("dhWizSell");
+            if (mrpEl) mrpEl.value = s.mrp || "";
+            if (rateEl) rateEl.value = s.buy || "";
+            if (sellEl) sellEl.value = s.sell || "";
+          });
+        } else if (matches.length === 1) {
+          const s = matches[0];
+          if (nameEl) nameEl.value = String(s.name || "").toUpperCase();
+          const mrpEl = document.getElementById("dhWizMrp");
+          const sellEl = document.getElementById("dhWizSell");
+          if (mrpEl) mrpEl.value = s.mrp || "";
+          if (rateEl) rateEl.value = s.buy || "";
+          if (sellEl) sellEl.value = s.sell || "";
+        }
+      });
+    }
+
+    // Two-way Unit Purchase <-> Total Amount calculation check
+    if (qtyEl && rateEl && totEl && !totEl.dataset.v54Bound) {
+      totEl.dataset.v54Bound = "1";
+      const recalcTotal = () => {
+        const q = parseFloat(qtyEl.value) || 0;
+        const r = parseFloat(rateEl.value) || 0;
+        if (q > 0 && r > 0) totEl.value = (q * r).toFixed(2);
+      };
+      qtyEl.addEventListener("input", recalcTotal);
+      rateEl.addEventListener("input", recalcTotal);
+      totEl.addEventListener("input", () => {
+        const q = parseFloat(qtyEl.value) || 0;
+        const t = parseFloat(totEl.value) || 0;
+        if (q > 0 && t >= 0) rateEl.value = (t / q).toFixed(2);
+      });
+    }
+  }
+
+  // Run cleanly
+  dhEnforceEnglishWizardLabels();
+  dhInjectWizardEyeButton();
+  dhAttachWizAutoFill();
+  setInterval(() => {
+    dhEnforceEnglishWizardLabels();
+    dhInjectWizardEyeButton();
+    dhAttachWizAutoFill();
+  }, 500);
+})();
+</script>
+
+
+<!-- ========================================================= -->
+<!-- DiGi HuB v55 - LIVE BILL EYE PREVIEW IN ITEM DETAILS       -->
+<!-- (Auto-syncs current edits, Total Qty & Grand Total Bill)  -->
+<!-- ========================================================= -->
+<style>
+  .dh-v55-eye-btn {
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1.5px solid #38bdf8;
+    background: linear-gradient(135deg, rgba(56,189,248,0.28), rgba(59,130,246,0.28));
+    color: #f0f9ff;
+    font-weight: 900;
+    font-size: 0.85rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(14,165,233,0.25);
+  }
+  .dh-v55-eye-btn:active {
+    transform: scale(0.96);
+  }
+</style>
+
+<script>
+(function() {
+  function dhSyncCurrentWizFieldsToList() {
+    if (typeof ocrParsedItems === "undefined" || !Array.isArray(ocrParsedItems)) return;
+    const idx = (typeof window._dhWizIdx === "number" && window._dhWizIdx >= 0) ? window._dhWizIdx : 0;
+    const nameEl = document.getElementById("dhWizName");
+    const bcEl = document.getElementById("dhWizBarcode");
+    const qtyEl = document.getElementById("dhWizQty");
+    const mrpEl = document.getElementById("dhWizMrp");
+    const rateEl = document.getElementById("dhWizRate");
+    const sellEl = document.getElementById("dhWizSell");
+
+    if (!ocrParsedItems[idx] && (nameEl || bcEl || qtyEl || rateEl)) {
+      ocrParsedItems[idx] = { name: "", barcode: "", qty: 0, mrp: 0, rate: 0, sell: 0 };
+    }
+    if (ocrParsedItems[idx]) {
+      if (nameEl) ocrParsedItems[idx].name = (nameEl.value || "").trim().toUpperCase();
+      if (bcEl) ocrParsedItems[idx].barcode = (bcEl.value || "").trim().toUpperCase();
+      if (qtyEl) ocrParsedItems[idx].qty = parseFloat(qtyEl.value) || 0;
+      if (mrpEl) ocrParsedItems[idx].mrp = parseFloat(mrpEl.value) || 0;
+      if (rateEl) {
+        const r = parseFloat(rateEl.value) || 0;
+        ocrParsedItems[idx].rate = r;
+        ocrParsedItems[idx].buy = r;
+      }
+      if (sellEl) ocrParsedItems[idx].sell = parseFloat(sellEl.value) || 0;
+    }
+  }
+
+  window.dhOpenLiveBillSheetPreview = function() {
+    dhSyncCurrentWizFieldsToList();
+    const paper = document.getElementById("billPreviewPaper");
+    if (!paper) return;
+    const list = (typeof ocrParsedItems !== "undefined" && Array.isArray(ocrParsedItems)) ? ocrParsedItems : [];
+    const totalQty = list.reduce((s, it) => s + (parseFloat(it.qty) || 0), 0);
+    const grandTotal = list.reduce((s, it) => {
+      const q = parseFloat(it.qty) || 0;
+      const r = parseFloat(it.rate || it.buy || 0) || 0;
+      return s + (q * r);
+    }, 0);
+
+    const nowStr = new Date().toLocaleString("en-IN", {
+      day: "2-digit", month: "2-digit", year: "numeric",
+      hour: "2-digit", minute: "2-digit"
+    });
+
+    paper.innerHTML = `
+      <div style="border-bottom:3px solid #0f172a;padding-bottom:10px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:flex-end;">
+        <div>
+          <div style="font-size:21px;font-weight:900;color:#0f172a;letter-spacing:0.5px;">DiGi HuB</div>
+          <div style="font-size:12px;color:#475569;font-weight:700;">LIVE BILL PREVIEW</div>
+        </div>
+        <div style="text-align:right;font-size:11.5px;color:#334155;">
+          <div><strong>Items:</strong> ${list.length}</div>
+          <div><strong>Total Qty:</strong> ${totalQty}</div>
+          <div>${nowStr}</div>
+        </div>
+      </div>
+
+      <table style="width:100%;border-collapse:collapse;font-size:12.5px;color:#0f172a;">
+        <thead>
+          <tr style="background:#0f172a;color:#fff;">
+            <th style="padding:7px 6px;border:1px solid #334155;text-align:center;width:32px;">#</th>
+            <th style="padding:7px 8px;border:1px solid #334155;text-align:left;">Item</th>
+            <th style="padding:7px 6px;border:1px solid #334155;text-align:center;width:54px;">Qty</th>
+            <th style="padding:7px 6px;border:1px solid #334155;text-align:right;width:74px;">Rate</th>
+            <th style="padding:7px 8px;border:1px solid #334155;text-align:right;width:86px;">Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${list.length ? list.map((it, i) => {
+            const q = parseFloat(it.qty) || 0;
+            const r = parseFloat(it.rate || it.buy || 0) || 0;
+            const amt = q * r;
+            return `<tr>
+              <td style="padding:7px 6px;border:1px solid #cbd5e1;text-align:center;">${i + 1}</td>
+              <td style="padding:7px 8px;border:1px solid #cbd5e1;">
+                <div style="font-weight:800;">${String(it.name || "ITEM").toUpperCase()}</div>
+                ${it.barcode ? `<div style="font-size:10.5px;color:#64748b;">BC: ${String(it.barcode).toUpperCase()}</div>` : ""}
+              </td>
+              <td style="padding:7px 6px;border:1px solid #cbd5e1;text-align:center;font-weight:700;">${q}</td>
+              <td style="padding:7px 6px;border:1px solid #cbd5e1;text-align:right;">₹${r.toFixed(2)}</td>
+              <td style="padding:7px 8px;border:1px solid #cbd5e1;text-align:right;font-weight:800;">₹${amt.toFixed(2)}</td>
+            </tr>`;
+          }).join("");
+          })()}
+        </tbody>
+      </table>
+
+      <div style="margin-top:14px;border-top:2px dashed #334155;padding-top:10px;display:flex;justify-content:space-between;align-items:center;">
+        <div style="font-size:13px;font-weight:800;color:#334155;">
+          Total Items: ${list.length} &nbsp;|&nbsp; Total Qty: ${totalQty}
+        </div>
+        <div style="background:#0f172a;color:#4ade80;padding:10px 16px;border-radius:8px;font-size:17px;font-weight:900;">
+          TOTAL: ₹${grandTotal.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+        </div>
+      </div>
+    `;
+    const btns = document.querySelector("#billPreviewModal .modal-box > div:last-child");
+    if (btns) btns.style.display = "none";
+    document.getElementById("billPreviewModal")?.classList.add("open");
+  };
+
+  function dhEnsureSingleEyeInItemDetails() {
+    const wiz = document.getElementById("dhItemWizardModal") || document.querySelector("[id*='WizModal'], [id*='wizardModal']");
+    if (!wiz) return;
+    const hdr = wiz.querySelector(".modal-header, .dh-wiz-header");
+    if (!hdr) return;
+
+    // Remove duplicate eye buttons if any, keep one crisp Eye button next to Summary
+    const oldBtns = hdr.querySelectorAll("#dhWizEyeBtn, .dh-v55-eye-btn");
+    if (oldBtns.length > 1) {
+      for (let i = 1; i < oldBtns.length; i++) oldBtns[i].remove();
+    }
+    let eyeBtn = hdr.querySelector(".dh-v55-eye-btn");
+    if (!eyeBtn) {
+      eyeBtn = document.createElement("button");
+      eyeBtn.type = "button";
+      eyeBtn.className = "dh-v55-eye-btn";
+      eyeBtn.innerHTML = "👁️";
+      eyeBtn.title = "Live Bill View";
+      eyeBtn.onclick = () => dhOpenLiveBillSheetPreview();
+      hdr.appendChild(eyeBtn);
+    } else {
+      eyeBtn.innerHTML = "👁️";
+      eyeBtn.onclick = () => dhOpenLiveBillSheetPreview();
+    }
+  }
+
+  dhEnsureSingleEyeInItemDetails();
+  setInterval(() => {
+    dhEnsureSingleEyeInItemDetails();
+    dhSyncCurrentWizFieldsToList();
+  }, 600);
+})();
+</script>
+
+
+<!-- ========================================================= -->
+<!-- DiGi HuB v57 - FRAMELESS 3D ICONS (NO BOX/BORDER)         -->
+<!-- & GUARANTEED WORKING BLANK/LIVE BILL PREVIEW              -->
+<!-- ========================================================= -->
+<style>
+  /* Remove boxes/borders from all wizard 3D action icons */
+  #dhWizHeadEyeBtn,
+  .dh-v52-bc-btn,
+  .dh-v52-bc-btn.plus,
+  .dh-wiz-scan-btn,
+  #dhItemWizModal button[onclick*="Scan"],
+  #dhItemWizModal button[onclick*="scan"],
+  #dhItemWizModal button[onclick*="dhOpenBarcodeGen"],
+  #dhItemWizModal button[onclick*="dhQuickAddPartNo"],
+  #dhItemWizModal button[onclick*="Camera"],
+  #dhItemWizModal button[onclick*="Photo"] {
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 2px 4px !important;
+    min-width: auto !important;
+    width: auto !important;
+    height: auto !important;
+    font-size: 1.65rem !important;
+    line-height: 1 !important;
+    border-radius: 0 !important;
+    filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 8px rgba(56, 189, 248, 0.35)) !important;
+    transition: transform 0.15s ease, filter 0.15s ease !important;
+  }
+  #dhWizHeadEyeBtn:active,
+  .dh-v52-bc-btn:active,
+  #dhItemWizModal button[onclick*="Scan"]:active,
+  #dhItemWizModal button[onclick*="dhOpenBarcodeGen"]:active,
+  #dhItemWizModal button[onclick*="dhQuickAddPartNo"]:active {
+    transform: scale(0.88) !important;
+  }
+  #dhWizHeadEyeBtn {
+    font-size: 1.85rem !important;
+    filter: drop-shadow(0 4px 10px rgba(56, 189, 248, 0.7)) !important;
+  }
+  .dh-v52-bc-btn.plus {
+    font-size: 1.75rem !important;
+    font-weight: 900 !important;
+    color: #82c341 !important;
+    text-shadow: 0 3px 6px rgba(0,0,0,0.6), 0 0 10px rgba(130,195,65,0.6) !important;
+  }
+  /* Always keep Bill Preview modal above the Item Details wizard */
+  #billPreviewModal {
+    z-index: 6500 !important;
+  }
+</style>
+
+<script>
+(function() {
+  // Replace '+' / '🏷️' / Eye with crisp, frameless 3D look and ensure Eye works every single time
+  window.dhOpenLiveBillSheetPreview = function() {
+    try {
+      if (typeof dhSyncCurrentWizFieldsToList === "function") {
+        dhSyncCurrentWizFieldsToList();
+      }
+    } catch (_) {}
+
+    const modal = document.getElementById("billPreviewModal");
+    const paper = document.getElementById("billPreviewPaper");
+    if (!modal || !paper) {
+      alert("Preview window not found!");
+      return;
+    }
+
+    const rawList = (typeof ocrParsedItems !== "undefined" && Array.isArray(ocrParsedItems)) ? ocrParsedItems : [];
+    const validList = rawList.filter(it => {
+      if (!it) return false;
+      const nm = String(it.name || "").trim();
+      const q = parseFloat(it.qty) || 0;
+      const r = parseFloat(it.rate || it.buy || 0) || 0;
+      return nm !== "" || q > 0 || r > 0;
+    });
+
+    const totalQty = validList.reduce((s, it) => s + (parseFloat(it.qty) || 0), 0);
+    const grandTotal = validList.reduce((s, it) => {
+      const q = parseFloat(it.qty) || 0;
+      const r = parseFloat(it.rate || it.buy || 0) || 0;
+      return s + (q * r);
+    }, 0);
+
+    const party = (document.getElementById("siSupplier")?.value || document.getElementById("cartCustomer")?.value || "WALK-IN / SUPPLIER").toUpperCase();
+    const invNo = (document.getElementById("siInvoiceNo")?.value || document.getElementById("cartInvoiceNo")?.value || "DRAFT").toUpperCase();
+    const nowStr = new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "2-digit", year: "numeric" });
+
+    // Generate blank rows so an empty bill still looks like a clean, full bill model
+    const minRows = Math.max(5, validList.length);
+    let rowsHtml = "";
+    for (let i = 0; i < minRows; i++) {
+      const it = validList[i];
+      if (it) {
+        const q = parseFloat(it.qty) || 0;
+        const r = parseFloat(it.rate || it.buy || 0) || 0;
+        const amt = q * r;
+        rowsHtml += `<tr>
+          <td style="padding:8px 6px;border:1px solid #cbd5e1;text-align:center;">${i + 1}</td>
+          <td style="padding:8px 8px;border:1px solid #cbd5e1;">
+            <div style="font-weight:800;color:#0f172a;">${String(it.name || "").toUpperCase()}</div>
+            ${it.barcode ? `<div style="font-size:10.5px;color:#64748b;">BC: ${String(it.barcode).toUpperCase()}</div>` : ""}
+          </td>
+          <td style="padding:8px 6px;border:1px solid #cbd5e1;text-align:center;font-weight:700;">${q}</td>
+          <td style="padding:8px 6px;border:1px solid #cbd5e1;text-align:right;">₹${r.toFixed(2)}</td>
+          <td style="padding:8px 8px;border:1px solid #cbd5e1;text-align:right;font-weight:800;">₹${amt.toFixed(2)}</td>
+        </tr>`;
+      } else {
+        rowsHtml += `<tr>
+          <td style="padding:12px 6px;border:1px solid #e2e8f0;text-align:center;color:#cbd5e1;">${i + 1}</td>
+          <td style="padding:12px 8px;border:1px solid #e2e8f0;">&nbsp;</td>
+          <td style="padding:12px 6px;border:1px solid #e2e8f0;">&nbsp;</td>
+          <td style="padding:12px 6px;border:1px solid #e2e8f0;">&nbsp;</td>
+          <td style="padding:12px 8px;border:1px solid #e2e8f0;">&nbsp;</td>
+        </tr>`;
+      }
+    }
+
+    paper.innerHTML = `
+      <div style="border-bottom:3px solid #0284c7;padding-bottom:10px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:flex-end;">
+        <div>
+          <div style="font-size:22px;font-weight:900;color:#0284c7;letter-spacing:0.5px;">DiGi HuB</div>
+          <div style="font-size:11.5px;color:#475569;font-weight:700;">${validList.length ? "LIVE BILL PREVIEW" : "BLANK BILL MODEL"}</div>
+        </div>
+        <div style="text-align:right;font-size:11.5px;color:#334155;">
+          <div><strong>Invoice:</strong> ${invNo}</div>
+          <div><strong>Date:</strong> ${nowStr}</div>
+        </div>
+      </div>
+
+      <div style="background:#f1f5f9;padding:8px 10px;border-radius:8px;margin-bottom:10px;font-size:12px;color:#0f172a;display:flex;justify-content:space-between;">
+        <span><strong>Party:</strong> ${party}</span>
+        <span><strong>Items:</strong> ${validList.length} | <strong>Qty:</strong> ${totalQty}</span>
+      </div>
+
+      <table style="width:100%;border-collapse:collapse;font-size:12.5px;color:#0f172a;">
+        <thead>
+          <tr style="background:#0f172a;color:#fff;">
+            <th style="padding:7px 6px;border:1px solid #334155;text-align:center;width:32px;">#</th>
+            <th style="padding:7px 8px;border:1px solid #334155;text-align:left;">Item Details</th>
+            <th style="padding:7px 6px;border:1px solid #334155;text-align:center;width:54px;">Qty</th>
+            <th style="padding:7px 6px;border:1px solid #334155;text-align:right;width:74px;">Rate</th>
+            <th style="padding:7px 8px;border:1px solid #334155;text-align:right;width:86px;">Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rowsHtml}
+        </tbody>
+      </table>
+
+      <div style="margin-top:14px;border-top:2px dashed #334155;padding-top:10px;display:flex;justify-content:space-between;align-items:center;">
+        <div style="font-size:12px;font-weight:700;color:#475569;">
+          ${validList.length ? "DiGi HuB Live Preview" : "Blank Bill Ready"}
+        </div>
+        <div style="background:#0f172a;color:#4ade80;padding:10px 16px;border-radius:8px;font-size:17px;font-weight:900;">
+          TOTAL: ₹${grandTotal.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+        </div>
+      </div>
+    `;
+
+    const btns = document.querySelector("#billPreviewModal .modal-box > div:last-child");
+    if (btns) btns.style.display = "none";
+    modal.classList.add("open");
+    modal.style.display = "flex";
+  };
+
+  // Make sure the wizard Eye button stays bound and frameless
+  function dhBindBareEyeBtn() {
+    const btn = document.getElementById("dhWizHeadEyeBtn");
+    if (btn) {
+      btn.onclick = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        window.dhOpenLiveBillSheetPreview();
+      };
+    }
+  }
+  dhBindBareEyeBtn();
+  setInterval(dhBindBareEyeBtn, 700);
 })();
 </script>
 

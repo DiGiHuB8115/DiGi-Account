@@ -357,3 +357,81 @@ doPost = function(e) {
   } catch (_) {}
   return _dhOrigDoPostV46(e);
 };
+
+// --- CARD DELETE SYNC & UNLOCKED SESSION SUPPORT (v51) ---
+function dhDeleteCardFromConfig(ss, cardType, cardName) {
+  const cfgKey = cardType === "Expense" ? "expenseCards" : "serviceCards";
+  const delKey = cardType === "Expense" ? "deletedExpenseCards" : "deletedServiceCards";
+  const cfg = readConfigMap(ss);
+  let cards = [];
+  let deletedList = [];
+  try { cards = JSON.parse(cfg[cfgKey] || "[]"); } catch (_) {}
+  try { deletedList = JSON.parse(cfg[delKey] || "[]"); } catch (_) {}
+  const target = String(cardName || "").trim().toLowerCase();
+  if (!target) return false;
+  const filtered = cards.filter(c => String((c && c.name) || "").trim().toLowerCase() !== target);
+  if (!deletedList.some(x => String(x).toLowerCase() === target)) {
+    deletedList.push(cardName);
+  }
+  saveConfigValue(ss, cfgKey, JSON.stringify(filtered));
+  saveConfigValue(ss, delKey, JSON.stringify(deletedList));
+  return true;
+}
+
+const _dhPrevDoGetV51 = doGet;
+doGet = function(e) {
+  const resText = _dhPrevDoGetV51(e).getContent();
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const cfg = readConfigMap(ss);
+    const obj = JSON.parse(resText);
+    obj.deletedServiceCards = JSON.parse(cfg.deletedServiceCards || "[]");
+    obj.deletedExpenseCards = JSON.parse(cfg.deletedExpenseCards || "[]");
+    return jsonResp(obj);
+  } catch (_) {
+    return ContentService.createTextOutput(resText).setMimeType(ContentService.MimeType.JSON);
+  }
+};
+
+const _dhPrevDoPostV51 = doPost;
+doPost = function(e) {
+  try {
+    const body = JSON.parse((e && e.postData && e.postData.contents) || "{}");
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    if (body.action === "deleteRecord") {
+      if (body.password && body.password !== ADMIN_PASSWORD) {
+        return jsonResp({ status: "error", message: "Invalid password" });
+      }
+      if (body.entity === "serviceCards" || body.entity === "expenseCards") {
+        const cType = body.entity === "expenseCards" ? "Expense" : "Income";
+        const ok = dhDeleteCardFromConfig(ss, cType, body.name || body.id);
+        return jsonResp({ status: "success", deleted: ok, entity: body.entity, name: body.name || body.id });
+      }
+    }
+    if (Array.isArray(body.deletedServiceCards)) {
+      saveConfigValue(ss, "deletedServiceCards", JSON.stringify(body.deletedServiceCards));
+    }
+    if (Array.isArray(body.deletedExpenseCards)) {
+      saveConfigValue(ss, "deletedExpenseCards", JSON.stringify(body.deletedExpenseCards));
+    }
+  } catch (_) {}
+  const respText = _dhPrevDoPostV51(e).getContent();
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const cfg = readConfigMap(ss);
+    const obj = JSON.parse(respText);
+    const delSvc = new Set((JSON.parse(cfg.deletedServiceCards || "[]")).map(x => String(x).toLowerCase()));
+    const delExp = new Set((JSON.parse(cfg.deletedExpenseCards || "[]")).map(x => String(x).toLowerCase()));
+    if (Array.isArray(obj.serviceCards)) {
+      obj.serviceCards = obj.serviceCards.filter(c => !delSvc.has(String((c && c.name) || "").toLowerCase()));
+      saveConfigValue(ss, "serviceCards", JSON.stringify(obj.serviceCards));
+    }
+    if (Array.isArray(obj.expenseCards)) {
+      obj.expenseCards = obj.expenseCards.filter(c => !delExp.has(String((c && c.name) || "").toLowerCase()));
+      saveConfigValue(ss, "expenseCards", JSON.stringify(obj.expenseCards));
+    }
+    return jsonResp(obj);
+  } catch (_) {
+    return ContentService.createTextOutput(respText).setMimeType(ContentService.MimeType.JSON);
+  }
+};
