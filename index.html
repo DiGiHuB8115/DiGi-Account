@@ -1362,12 +1362,22 @@
         </div>
         <div style="margin-top:6px; display:flex; align-items:center; gap:8px;"><button type="button" id="cartViewSavedPhotoBtn" class="btn-secondary" style="padding:6px 12px; font-size:0.84rem; display:none;" onclick="previewStockPhotoByInput('cartItemName')" title="Google Drive-ൽ സേവ് ചെയ്ത ഫോട്ടോ കാണുക">🖼️ പ്രോഡക്റ്റ് ഫോട്ടോ കാണുക</button><span id="cartPhotoStatus" style="font-size:0.8rem; color:var(--income-bright); cursor:pointer; text-decoration:underline;" onclick="previewStockPhotoByInput('cartItemName')"></span></div>
       </div>
-      <div><label>Quantity</label><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><input type="number" id="cartItemQty" value="1" min="0.01" step="any" aria-label="Enter quantity" placeholder="Enter quantity" style="flex:1;min-width:75px" oninput="onCartQtyInputSync()" onchange="onCartQtyInputSync()" /><select id="cartQtyMode" aria-label="Select unit" style="max-width:125px;min-width:112px"><option value="Piece">Piece</option><option value="Carton">Carton</option><option value="Dozen">Dozen</option><option value="Kg">Kg</option><option value="Gram">Gram</option><option value="Litre">Litre</option><option value="ml">ml</option><option value="Box">Box</option><option value="Pack">Pack</option><option value="Set">Set</option></select></div></div>
-      <div><label>വില / Rate (₹)</label><input type="number" id="cartItemRate" placeholder="₹0" step="0.01" /></div>
-      <div id="cartStockBalancePreview" style="grid-column:1/-1;margin-top:4px;padding:10px 12px;border:1px solid rgba(52,211,153,.35);border-radius:12px;background:rgba(16,185,129,.08);font-size:.9rem;display:none">
-        <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>📦 നിലവിലെ സ്റ്റോക്ക്</span><strong id="cartStockCurrent">—</strong></div>
-        <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:5px"><span>🧾 ബില്ലിൽ നൽകുന്നത്</span><strong id="cartStockOutgoing">—</strong></div>
-        <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:5px;color:#34d399"><span>✅ ബാക്കി സ്റ്റോക്ക് (Expected Balance)</span><strong id="cartStockRemaining">—</strong></div>
+      <div>
+        <label>Quantity</label>
+        <div id="cartStockBalancePreview" style="display:none;margin:4px 0 7px;padding:7px 10px;border:1px solid rgba(148,163,184,.28);border-radius:10px;background:rgba(2,6,23,.48);font-size:.82rem;pointer-events:none;user-select:none">
+          <div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span>📦 Available stock</span><strong id="cartStockCurrent">—</strong><span style="color:#fbbf24">Bill quantity <b id="cartStockBillQty">—</b></span></div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><input type="number" id="cartItemQty" value="1" min="0.01" step="any" aria-label="Enter quantity" placeholder="Enter quantity" style="flex:1;min-width:75px" oninput="onCartQtyInputSync()" onchange="onCartQtyInputSync()" /><select id="cartQtyMode" aria-label="Select unit" style="max-width:125px;min-width:112px"><option value="Piece">Piece</option><option value="Carton">Carton</option><option value="Dozen">Dozen</option><option value="Kg">Kg</option><option value="Gram">Gram</option><option value="Litre">Litre</option><option value="ml">ml</option><option value="Box">Box</option><option value="Pack">Pack</option><option value="Set">Set</option></select></div>
+        <div style="display:none;justify-content:space-between;gap:8px;align-items:center;margin-top:7px;padding:7px 10px;border-radius:10px;background:rgba(16,185,129,.08);color:#34d399;font-size:.84rem;pointer-events:none;user-select:none" id="cartStockBalanceBottom"><span>✅ ബാക്കി സ്റ്റോക്ക് (Expected Balance)</span><strong id="cartStockRemaining">—</strong></div>
+        <span id="cartStockOutgoing" style="display:none">—</span>
+      </div>
+      <div>
+        <label>വില / Rate (₹)</label>
+        <div id="cartRateCostHint" style="display:none;margin:0 0 4px 2px;font-size:.75rem;color:#fbbf24;line-height:1.2;pointer-events:none;user-select:none"></div>
+        <div style="display:flex;gap:6px;align-items:center">
+          <input type="number" id="cartItemRate" placeholder="₹0" step="0.01" style="flex:1;min-width:0" />
+          <button type="button" id="cartRateCostEye" onclick="toggleCartRateCostReveal()" aria-label="Show purchase price" title="വാങ്ങിയ വില കാണുക" style="flex:0 0 43px;width:43px;height:43px;border-radius:10px;border:1px solid rgba(52,211,153,.4);background:rgba(6,78,59,.45);color:#fbbf24;font-size:1.15rem;cursor:pointer">👁️</button>
+        </div>
       </div>
     </div>
     <button type="button" class="btn-action btn-primary" style="margin-bottom:14px; padding:11px;" onclick="addToCart()">➕ ബില്ലിലേക്ക് ചേർക്കുക (Add to Bill)</button>
@@ -1986,7 +1996,8 @@
   let serviceCards = JSON.parse(localStorage.getItem("digi_service_cards_v3") || "null") || defaultServices;
   let expenseCards = JSON.parse(localStorage.getItem("digi_expense_cards_v3") || "null") || defaultExpenses;
   let accounts = JSON.parse(localStorage.getItem("digi_accounts_v2") || "[]");
-  var stocks = JSON.parse(localStorage.getItem("digi_stocks_v2") || "[]");
+  let stocks = JSON.parse(localStorage.getItem("digi_stocks_v2") || "[]");
+  Object.defineProperty(window, "stocks", { configurable: true, get: () => stocks, set: v => { if (Array.isArray(v)) stocks = v; } });
   let users = JSON.parse(localStorage.getItem("digi_users_v2") || "[]");
   let activeUser = JSON.parse(localStorage.getItem("digi_active_user") || "null");
   let payApps = JSON.parse(localStorage.getItem("digi_pay_apps_v1") || "null") || defaultPayApps;
@@ -4445,7 +4456,12 @@
     const { jsPDF } = window.jspdf;
     const isThermal = size === "thermal";
     const isSmall = size === "a6";
-    const safeItems = Array.isArray(items) ? items : [];
+    const safeItems = Array.isArray(items) ? items.map(i => ({
+      name: String(i && i.name != null ? i.name : "Item"),
+      qty: Number(i && i.qty) || 0,
+      rate: Number(i && i.rate) || 0,
+      total: Number(i && i.total) || 0
+    })) : []; // Deliberately exclude buy/cost/stock/balance fields from customer invoices.
     const billNo = suppliedBillNo || getNextBillNo();
     const grandTotal = safeItems.reduce((s, i) => s + (Number(i.total) || 0), 0);
     const totalQty = safeItems.reduce((s, i) => s + (Number(i.qty) || 0), 0);
@@ -10901,6 +10917,7 @@ window.openOcrBatchModal = function() { dhWizOpen(0); };
     const w=window.open("","_blank","width=440,height=650");if(!w){alert("Allow pop-ups to print.");return;}
     const rows=(b.items||[]).map(x=>`<tr><td>${esc(x.name)}</td><td>${Number(x.qty)||0}</td><td>${cash(x.buy)}</td><td>${cash(x.total||((Number(x.qty)||0)*(Number(x.buy)||0)))}</td></tr>`).join("");
     w.document.write(`<html><head><title>Supplier ${esc(b.invoiceNo)}</title></head><body style="font:13px Arial;padding:16px"><h2>DiGi HuB - Purchase Bill</h2><p>Supplier: ${esc(b.supplier)}<br>Invoice: ${esc(b.invoiceNo)}<br>Date: ${esc(b.date)}</p><table style="width:100%;border-collapse:collapse" border="1" cellpadding="6"><tr><th>Item</th><th>Qty</th><th>Buy Rate</th><th>Total</th></tr>${rows}</table>
+
 </body></html>`);w.document.close();w.focus();setTimeout(()=>w.print(),250);
   }
   window.dhPrintSupplierBill=printSupplier;
@@ -11006,7 +11023,7 @@ window.openOcrBatchModal = function() { dhWizOpen(0); };
 </script>
 
 <script>
-/* DiGi HuB v87: live stock balance, purchase comparison and cost reveal */
+/* DiGi HuB v86: live stock balance, purchase comparison and admin-only cost reveal */
 (function(){
   const $ = id => document.getElementById(id);
   const n = v => Number(v) || 0;
@@ -11068,5 +11085,63 @@ window.openOcrBatchModal = function() { dhWizOpen(0); };
     updateCartStockBalancePreview();updatePurchaseStockPreview();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
+
+
+<script id="dh-v89-admin-purchase-cost-eye">
+(function(){
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const num = v => Number(v) || 0;
+  let visible = false;
+  function findSelectedStock(){
+    const name = String($('cartItemName')?.value || '').trim().toLowerCase();
+    const list = Array.isArray(window.stocks) ? window.stocks : [];
+    return name ? (list.find(x => String(x.name || '').trim().toLowerCase() === name) || null) : null;
+  }
+  function refresh(){
+    const hint = $('cartRateCostHint');
+    const btn = $('cartRateCostEye');
+    if (!hint || !btn) return;
+    const item = findSelectedStock();
+    if (!item || !visible) {
+      hint.textContent = '';
+      hint.style.display = 'none';
+      btn.textContent = '👁️';
+      btn.setAttribute('aria-label', 'Show purchase price');
+      return;
+    }
+    const price = num(item.buy);
+    const unit = item.unit || $('cartQtyMode')?.value || 'Piece';
+    hint.textContent = 'വാങ്ങിയ വില: ₹' + price.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' / ' + unit;
+    hint.style.display = 'block';
+    btn.textContent = '🙈';
+    btn.setAttribute('aria-label', 'Hide purchase price');
+  }
+  window.toggleCartRateCostReveal = function(){ visible = !visible; refresh(); };
+  function wrap(name){
+    const original = window[name];
+    if (typeof original !== 'function' || original.__dhV89CostWrapped) return;
+    const wrapped = function(){
+      const result = original.apply(this, arguments);
+      setTimeout(refresh, 0);
+      return result;
+    };
+    wrapped.__dhV89CostWrapped = true;
+    window[name] = wrapped;
+  }
+  function init(){
+    ['cartItemName','cartItemQty','cartQtyMode'].forEach(id => {
+      const el = $(id);
+      if (el) { el.addEventListener('input', refresh); el.addEventListener('change', refresh); }
+    });
+    ['handleCartBarcodeScan','onCartQtyInputSync','renderCart','addToCart'].forEach(wrap);
+    const name = $('cartItemName');
+    if (name) name.addEventListener('blur', () => setTimeout(refresh, 80));
+    refresh();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
 })();
 </script>

@@ -1,15 +1,13 @@
-DiGi HuB – Stock Balance & Cost Reveal Update (v87)
+DiGi HuB – Complete Update v89
 
-Included:
-- Customer bill quantity preview: current stock, quantity being billed, and expected remaining stock.
-- Supplier purchase preview: current stock, added quantity, expected stock, current/expected purchase value, and previous-vs-current unit purchase price.
-- Customer cart Cost button reveals the saved purchase unit price and total purchase cost for that cart quantity.
-- Customer-facing PDF/print templates remain unchanged and do not show purchase cost.
-- Existing localStorage stock data key and Apps Script backend are retained.
-- The stock array is exposed to the preview helper so live previews can read the same existing stock records.
+Files included: index.html, sw.js, manifest.json, icon-192.png, icon-512.png.
 
-Installation:
-1. Download a local backup from the app before replacing files.
-2. Replace index.html, sw.js, manifest.json, icon-192.png, and icon-512.png.
-3. Close the installed PWA fully and reopen it to activate the new cache.
-4. Test with one existing stock item before using for live billing.
+Fixes and guarantees:
+- Fixed malformed script placement that previously interrupted the supplier-print script and could display raw code.
+- Customer invoice PDF data is explicitly reduced to item name, sold quantity, selling rate, and line total only. Purchase price, purchase cost, stock quantity, available balance, and expected stock are excluded.
+- Customer-only batch print uses only customer-safe columns (item, sold quantity, MRP, sell rate, amount).
+- Admin bill-entry screen retains read-only Available Stock, Bill Quantity, and Expected Balance preview.
+- Eye button beside the bill Rate reveals the saved purchase unit price in a small hint above the Rate bar; it is not part of customer PDFs/print bills.
+- Supplier purchase records and purchase reports remain separate from customer bills.
+
+Before replacing files, download a backup of app data. Replace the five app files, close the installed PWA fully, then reopen it. Code.gs is unchanged.
