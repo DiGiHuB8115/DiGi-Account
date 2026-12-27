@@ -1986,7 +1986,7 @@
   let serviceCards = JSON.parse(localStorage.getItem("digi_service_cards_v3") || "null") || defaultServices;
   let expenseCards = JSON.parse(localStorage.getItem("digi_expense_cards_v3") || "null") || defaultExpenses;
   let accounts = JSON.parse(localStorage.getItem("digi_accounts_v2") || "[]");
-  let stocks = JSON.parse(localStorage.getItem("digi_stocks_v2") || "[]");
+  var stocks = JSON.parse(localStorage.getItem("digi_stocks_v2") || "[]");
   let users = JSON.parse(localStorage.getItem("digi_users_v2") || "[]");
   let activeUser = JSON.parse(localStorage.getItem("digi_active_user") || "null");
   let payApps = JSON.parse(localStorage.getItem("digi_pay_apps_v1") || "null") || defaultPayApps;
@@ -11006,7 +11006,7 @@ window.openOcrBatchModal = function() { dhWizOpen(0); };
 </script>
 
 <script>
-/* DiGi HuB v86: live stock balance, purchase comparison and admin-only cost reveal */
+/* DiGi HuB v87: live stock balance, purchase comparison and cost reveal */
 (function(){
   const $ = id => document.getElementById(id);
   const n = v => Number(v) || 0;
