@@ -1364,11 +1364,13 @@
       </div>
       <div>
         <label>Quantity</label>
-        <div id="cartStockBalancePreview" style="display:none;margin:4px 0 7px;padding:7px 10px;border:1px solid rgba(148,163,184,.28);border-radius:10px;background:rgba(2,6,23,.48);font-size:.82rem;pointer-events:none;user-select:none">
-          <div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span>📦 Available stock</span><strong id="cartStockCurrent">—</strong><span style="color:#fbbf24">Bill quantity <b id="cartStockBillQty">—</b></span></div>
+        <div id="cartStockBalancePreview" aria-live="polite" style="display:none;margin:2px 0 6px;padding:0;border:0;border-radius:0;background:transparent;font-size:.82rem;line-height:1.45;pointer-events:none;user-select:none;color:var(--text-muted)">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:5px 12px;flex-wrap:wrap;width:100%">
+            <span>📦 Available Stock: <strong id="cartStockCurrent" style="color:#fbbf24">—</strong></span>
+            <span>Balance: <strong id="cartStockRemaining" style="color:#34d399">—</strong></span>
+          </div>
         </div>
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><input type="number" id="cartItemQty" value="1" min="0.01" step="any" aria-label="Enter quantity" placeholder="Enter quantity" style="flex:1;min-width:75px" oninput="onCartQtyInputSync()" onchange="onCartQtyInputSync()" /><select id="cartQtyMode" aria-label="Select unit" style="max-width:125px;min-width:112px"><option value="Piece">Piece</option><option value="Carton">Carton</option><option value="Dozen">Dozen</option><option value="Kg">Kg</option><option value="Gram">Gram</option><option value="Litre">Litre</option><option value="ml">ml</option><option value="Box">Box</option><option value="Pack">Pack</option><option value="Set">Set</option></select></div>
-        <div style="display:none;justify-content:space-between;gap:8px;align-items:center;margin-top:7px;padding:7px 10px;border-radius:10px;background:rgba(16,185,129,.08);color:#34d399;font-size:.84rem;pointer-events:none;user-select:none" id="cartStockBalanceBottom"><span>✅ ബാക്കി സ്റ്റോക്ക് (Expected Balance)</span><strong id="cartStockRemaining">—</strong></div>
         <span id="cartStockOutgoing" style="display:none">—</span>
       </div>
       <div>
@@ -11023,7 +11025,7 @@ window.openOcrBatchModal = function() { dhWizOpen(0); };
 </script>
 
 <script>
-/* DiGi HuB v86: live stock balance, purchase comparison and admin-only cost reveal */
+/* DiGi HuB v91: compact live stock balance, purchase comparison and admin-only cost reveal */
 (function(){
   const $ = id => document.getElementById(id);
   const n = v => Number(v) || 0;
