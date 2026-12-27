@@ -1353,7 +1353,7 @@
         </div>
         <div style="margin-top:6px; display:flex; align-items:center; gap:8px;"><button type="button" id="cartViewSavedPhotoBtn" class="btn-secondary" style="padding:6px 12px; font-size:0.84rem; display:none;" onclick="previewStockPhotoByInput('cartItemName')" title="Google Drive-ൽ സേവ് ചെയ്ത ഫോട്ടോ കാണുക">🖼️ പ്രോഡക്റ്റ് ഫോട്ടോ കാണുക</button><span id="cartPhotoStatus" style="font-size:0.8rem; color:var(--income-bright); cursor:pointer; text-decoration:underline;" onclick="previewStockPhotoByInput('cartItemName')"></span></div>
       </div>
-      <div><label>Quantity</label><div id="cartStockInfo" role="status" aria-live="polite" style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 6px;padding:7px 10px;border:1px solid var(--glass-border);border-radius:10px;background:var(--input-bg);font-size:.82rem;"><span id="cartAvailableStock">Available stock: —</span><strong id="cartEnteredQty">Bill quantity: 1</strong></div><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><input type="number" id="cartItemQty" value="1" min="0.01" step="any" aria-label="Enter quantity" placeholder="Enter quantity" style="flex:1;min-width:75px" oninput="onCartQtyInputSync()" onchange="onCartQtyInputSync()" /><select id="cartQtyMode" aria-label="Select unit" style="max-width:125px;min-width:112px"><option value="Piece">Piece</option><option value="Carton">Carton</option><option value="Dozen">Dozen</option><option value="Kg">Kg</option><option value="Gram">Gram</option><option value="Litre">Litre</option><option value="ml">ml</option><option value="Box">Box</option><option value="Pack">Pack</option><option value="Set">Set</option></select></div></div>
+      <div><label>Quantity</label><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><input type="number" id="cartItemQty" value="1" min="0.01" step="any" aria-label="Enter quantity" placeholder="Enter quantity" style="flex:1;min-width:75px" oninput="onCartQtyInputSync()" onchange="onCartQtyInputSync()" /><select id="cartQtyMode" aria-label="Select unit" style="max-width:125px;min-width:112px"><option value="Piece">Piece</option><option value="Carton">Carton</option><option value="Dozen">Dozen</option><option value="Kg">Kg</option><option value="Gram">Gram</option><option value="Litre">Litre</option><option value="ml">ml</option><option value="Box">Box</option><option value="Pack">Pack</option><option value="Set">Set</option></select></div></div>
       <div><label>വില / Rate (₹)</label><input type="number" id="cartItemRate" placeholder="₹0" step="0.01" /></div>
     </div>
     <button type="button" class="btn-action btn-primary" style="margin-bottom:14px; padding:11px;" onclick="addToCart()">➕ ബില്ലിലേക്ക് ചേർക്കുക (Add to Bill)</button>
@@ -4396,164 +4396,164 @@
         customer: customer || "Walk-in Customer",
         mode,
         size,
+        title: isCustReturn ? "CUSTOMER RETURN / REFUND" : "INVOICE",
+        referenceBillNo: isCustReturn ? (cartInv || "") : "",
+        billDate: cartDateVal ? isoToDdmmyyyy(cartDateVal) : getTodayKey(),
         items: cartItems
       });
     }
   }
 
-  // --- CLEAN INVOICE PDF GENERATOR ---
-  function generateInvoicePDF({ customer, mode, size, items }) {
+  // --- PROFESSIONAL MONOCHROME INVOICE / RETURN PDF GENERATOR ---
+  function generateInvoicePDF({ customer, mode, size, items, title, billNo: suppliedBillNo, billDate, referenceBillNo }) {
     const { jsPDF } = window.jspdf;
     const isThermal = size === "thermal";
-    const billNo = getNextBillNo();
-    const grandTotal = items.reduce((s, i) => s + i.total, 0);
-    const totalQty = items.reduce((s, i) => s + i.qty, 0);
+    const isSmall = size === "a6";
+    const safeItems = Array.isArray(items) ? items : [];
+    const billNo = suppliedBillNo || getNextBillNo();
+    const grandTotal = safeItems.reduce((s, i) => s + (Number(i.total) || 0), 0);
+    const totalQty = safeItems.reduce((s, i) => s + (Number(i.qty) || 0), 0);
+    const dateText = billDate || getTodayKey();
     const timeStr = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true });
+    const billTitle = title || "INVOICE";
+    const ink = [32, 36, 40], muted = [105, 112, 120], rule = [205, 210, 215], pale = [244, 245, 246];
+
+    function addBrand(doc, x, y, maxW, compact) {
+      const logo = (typeof customLogoData === "string" && customLogoData) ? customLogoData : "";
+      let logoW = compact ? 13 : 18;
+      let logoH = compact ? 13 : 18;
+      let textX = x;
+      if (logo) {
+        try {
+          const fmt = logo.indexOf("image/png") >= 0 ? "PNG" : "JPEG";
+          doc.addImage(logo, fmt, x, y, logoW, logoH, undefined, "FAST");
+          textX = x + logoW + (compact ? 3 : 4);
+        } catch (_) { textX = x; }
+      }
+      doc.setTextColor(...ink);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(compact ? 11 : 17);
+      doc.text("DiGi HuB", textX, y + (compact ? 6 : 8));
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(compact ? 5.8 : 8);
+      doc.setTextColor(...muted);
+      doc.text("DIGITAL SERVICES  |  PRINTING  |  RETAIL", textX, y + (compact ? 10 : 13));
+    }
 
     if (isThermal) {
-      const estHeight = Math.max(130, 88 + items.length * 10);
+      const lineCount = safeItems.reduce((n, i) => n + Math.max(1, Math.ceil(String(i.name || "").length / 24)), 0);
+      const estHeight = Math.max(145, 116 + lineCount * 6);
       const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: [80, estHeight] });
-
-      doc.setFillColor(15, 23, 38);
-      doc.rect(0, 0, 80, 21, "F");
-      doc.setFillColor(0, 159, 227);
-      doc.circle(12, 10.5, 4.5, "F");
-      doc.setTextColor(255, 255, 255);
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(6.5);
-      doc.text("DG", 12, 11.5, { align: "center" });
-
-      doc.setFontSize(12);
-      doc.text("DiGi HuB", 20, 10);
-      doc.setFontSize(6.5);
-      doc.setFont("helvetica", "normal");
-      doc.setTextColor(130, 195, 65);
-      doc.text("Digital Services & Retail Center", 20, 14.5);
-
-      doc.setTextColor(20, 20, 20);
-      doc.setFontSize(7.5);
-      doc.setFont("helvetica", "bold");
-      doc.text(`Bill No: ${billNo}`, 5, 26);
-      doc.setFont("helvetica", "normal");
-      doc.text(`${getTodayKey()} ${timeStr}`, 75, 26, { align: "right" });
-      doc.text(`Customer: ${customer}`, 5, 31);
-      doc.text(`Payment: ${mode}`, 5, 35.5);
-
-      let y = 41;
-      doc.setFillColor(0, 159, 227);
-      doc.rect(4, y, 72, 6, "F");
-      doc.setTextColor(255, 255, 255);
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(7);
-      doc.text("Item", 5, y + 4);
-      doc.text("Qty", 42, y + 4);
-      doc.text("Rate", 53, y + 4);
-      doc.text("Amt", 75, y + 4, { align: "right" });
-      y += 8;
-
-      doc.setTextColor(20, 20, 20);
-      doc.setFont("helvetica", "normal");
-      items.forEach(i => {
-        doc.text(String(i.name).slice(0, 18), 5, y);
-        doc.text(String(i.qty), 43, y);
-        doc.text(i.rate.toFixed(0), 53, y);
-        doc.text(i.total.toFixed(2), 75, y, { align: "right" });
-        y += 6;
+      addBrand(doc, 5, 5, 70, true);
+      doc.setDrawColor(...rule); doc.setLineWidth(0.25); doc.line(5, 22, 75, 22);
+      doc.setTextColor(...ink); doc.setFont("helvetica", "bold"); doc.setFontSize(8);
+      doc.text(billTitle, 5, 28);
+      doc.setFont("helvetica", "normal"); doc.setFontSize(6.8); doc.setTextColor(...muted);
+      doc.text(`Bill No: ${billNo}`, 5, 33);
+      doc.text(`Date: ${dateText}  ${timeStr}`, 5, 37);
+      doc.setTextColor(...ink);
+      doc.text(`Customer: ${String(customer || "Walk-in Customer").slice(0, 34)}`, 5, 42);
+      doc.text(`Payment: ${String(mode || "-").slice(0, 28)}`, 5, 46);
+      if (referenceBillNo) {
+        doc.setTextColor(...muted);
+        doc.text(`Original Bill: ${String(referenceBillNo).slice(0, 30)}`, 5, 50);
+      }
+      let y = referenceBillNo ? 57 : 53;
+      doc.setDrawColor(...ink); doc.setLineWidth(0.35); doc.line(5, y, 75, y);
+      y += 5;
+      doc.setFont("helvetica", "bold"); doc.setFontSize(6.5); doc.setTextColor(...ink);
+      doc.text("ITEM", 5, y); doc.text("QTY", 42, y, { align: "right" });
+      doc.text("RATE", 57, y, { align: "right" }); doc.text("AMOUNT", 75, y, { align: "right" });
+      y += 3; doc.setDrawColor(...rule); doc.line(5, y, 75, y); y += 5;
+      doc.setFont("helvetica", "normal"); doc.setFontSize(6.5);
+      safeItems.forEach(i => {
+        const nameLines = doc.splitTextToSize(String(i.name || "Item"), 33);
+        doc.text(nameLines, 5, y);
+        doc.text(String(i.qty ?? 0), 42, y, { align: "right" });
+        doc.text(Number(i.rate || 0).toFixed(2), 57, y, { align: "right" });
+        doc.text(Number(i.total || 0).toFixed(2), 75, y, { align: "right" });
+        y += Math.max(5, nameLines.length * 3.2);
       });
-
-      y += 2;
-      doc.setDrawColor(180, 180, 180);
-      doc.line(4, y - 2, 76, y - 2);
-      doc.setFontSize(7.5);
-      doc.text(`Total Items: ${totalQty}`, 5, y + 2);
-      doc.setFontSize(10);
-      doc.setFont("helvetica", "bold");
-      doc.text(`GRAND TOTAL: Rs. ${grandTotal.toFixed(2)}`, 75, y + 7, { align: "right" });
-
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(7);
-      doc.setTextColor(90, 90, 90);
-      doc.text("Thank you for visiting DiGi HuB!", 40, y + 15, { align: "center" });
-
-      doc.save(`${billNo}_DiGiHuB_Thermal.pdf`);
+      y += 2; doc.setDrawColor(...ink); doc.line(5, y, 75, y); y += 6;
+      doc.setTextColor(...muted); doc.setFontSize(6.5);
+      doc.text(`Total Quantity: ${totalQty}`, 5, y);
+      y += 6; doc.setTextColor(...ink); doc.setFont("helvetica", "bold"); doc.setFontSize(9);
+      doc.text(`TOTAL  Rs. ${grandTotal.toFixed(2)}`, 75, y, { align: "right" });
+      y += 8; doc.setDrawColor(...rule); doc.line(5, y, 75, y); y += 6;
+      doc.setFont("helvetica", "normal"); doc.setFontSize(6.5); doc.setTextColor(...muted);
+      doc.text("Thank you. Please visit again.", 40, y, { align: "center" });
+      doc.save(`${billNo}_DiGiHuB_${billTitle.replace(/[^A-Z0-9]+/gi, "_")}.pdf`);
       return;
     }
 
-    const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: size });
+    const format = ["a4", "a5", "a6"].includes(String(size).toLowerCase()) ? String(size).toLowerCase() : "a4";
+    const doc = new jsPDF({ orientation: "portrait", unit: "mm", format });
     const pageW = doc.internal.pageSize.getWidth();
     const pageH = doc.internal.pageSize.getHeight();
-    const isSmall = size === "a6";
-    const margin = isSmall ? 8 : 14;
+    const margin = isSmall ? 9 : 15;
+    const contentW = pageW - margin * 2;
 
-    const headerH = isSmall ? 22 : 28;
-    doc.setFillColor(15, 23, 38);
-    doc.rect(0, 0, pageW, headerH, "F");
+    addBrand(doc, margin, 12, contentW, isSmall);
+    doc.setFont("helvetica", "bold"); doc.setFontSize(isSmall ? 8 : 10);
+    doc.setTextColor(...ink); doc.text(billTitle, pageW - margin, 17, { align: "right" });
+    doc.setDrawColor(...ink); doc.setLineWidth(0.55); doc.line(margin, isSmall ? 34 : 38, pageW - margin, isSmall ? 34 : 38);
 
-    doc.setFillColor(0, 159, 227);
-    doc.circle(margin + 6, headerH / 2, isSmall ? 5.5 : 7.5, "F");
-    doc.setTextColor(255, 255, 255);
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(isSmall ? 8 : 10);
-    doc.text("DG", margin + 6, (headerH / 2) + 1.2, { align: "center" });
+    let y = isSmall ? 42 : 48;
+    doc.setFont("helvetica", "bold"); doc.setFontSize(isSmall ? 7 : 9); doc.setTextColor(...muted);
+    doc.text("BILL DETAILS", margin, y);
+    y += isSmall ? 5 : 7;
+    doc.setFont("helvetica", "normal"); doc.setFontSize(isSmall ? 7 : 9); doc.setTextColor(...ink);
+    doc.text(`Bill No: ${billNo}`, margin, y);
+    doc.text(`Date: ${dateText}`, pageW - margin, y, { align: "right" });
+    y += isSmall ? 5 : 7;
+    doc.text(`Customer: ${String(customer || "Walk-in Customer")}`, margin, y);
+    doc.text(`Payment: ${String(mode || "-")}`, pageW - margin, y, { align: "right" });
+    if (referenceBillNo) {
+      y += isSmall ? 5 : 7;
+      doc.setTextColor(...muted);
+      doc.text(`Original Bill Reference: ${String(referenceBillNo)}`, margin, y);
+    }
+    y += isSmall ? 7 : 10;
 
-    doc.setFontSize(isSmall ? 14 : 18);
-    doc.text("DiGi HuB", margin + 15, isSmall ? 10.5 : 13);
-    doc.setFontSize(isSmall ? 7 : 9);
-    doc.setFont("helvetica", "normal");
-    doc.setTextColor(130, 195, 65);
-    doc.text("Digital Services, Printing & Retail Center", margin + 15, isSmall ? 15.5 : 19);
+    const col = isSmall
+      ? [margin, margin + 7, margin + contentW * 0.58, margin + contentW * 0.75, pageW - margin]
+      : [margin, margin + 10, margin + contentW * 0.58, margin + contentW * 0.76, pageW - margin];
+    const drawHead = () => {
+      doc.setFillColor(...pale); doc.rect(margin, y - 4, contentW, isSmall ? 8 : 9, "F");
+      doc.setFont("helvetica", "bold"); doc.setFontSize(isSmall ? 6.5 : 8); doc.setTextColor(...ink);
+      doc.text("#", col[0] + 2, y + 1);
+      doc.text("DESCRIPTION", col[1] + 2, y + 1);
+      doc.text("QTY", col[2] - 2, y + 1, { align: "right" });
+      doc.text("RATE", col[3] - 2, y + 1, { align: "right" });
+      doc.text("AMOUNT", col[4] - 2, y + 1, { align: "right" });
+      y += isSmall ? 8 : 10;
+    };
+    drawHead();
+    doc.setFont("helvetica", "normal"); doc.setFontSize(isSmall ? 6.5 : 8); doc.setTextColor(...ink);
+    safeItems.forEach((it, idx) => {
+      const nameLines = doc.splitTextToSize(String(it.name || "Item"), Math.max(20, col[2] - col[1] - 5));
+      const rowH = Math.max(isSmall ? 7 : 9, nameLines.length * (isSmall ? 3 : 4) + 3);
+      if (y + rowH > pageH - 35) { doc.addPage(); y = 18; drawHead(); }
+      doc.text(String(idx + 1), col[0] + 2, y + 2);
+      doc.text(nameLines, col[1] + 2, y + 2);
+      doc.text(String(it.qty ?? 0), col[2] - 2, y + 2, { align: "right" });
+      doc.text(Number(it.rate || 0).toFixed(2), col[3] - 2, y + 2, { align: "right" });
+      doc.text(Number(it.total || 0).toFixed(2), col[4] - 2, y + 2, { align: "right" });
+      y += rowH;
+      doc.setDrawColor(...rule); doc.setLineWidth(0.18); doc.line(margin, y, pageW - margin, y);
+    });
 
-    doc.setTextColor(255, 255, 255);
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(isSmall ? 9 : 11);
-    doc.text("TAX INVOICE / RECEIPT", pageW - margin, isSmall ? 10 : 12.5, { align: "right" });
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(isSmall ? 7.5 : 9);
-    doc.text(`Bill No: ${billNo}`, pageW - margin, isSmall ? 15 : 18, { align: "right" });
-
-    const metaY = headerH + (isSmall ? 5 : 7);
-    doc.setFillColor(241, 245, 249);
-    doc.roundedRect(margin, metaY, pageW - margin * 2, isSmall ? 14 : 18, 2, 2, "F");
-
-    doc.setTextColor(30, 41, 59);
-    doc.setFontSize(isSmall ? 8 : 9.5);
-    doc.setFont("helvetica", "bold");
-    doc.text(`Billed To: ${customer}`, margin + 4, metaY + (isSmall ? 5.5 : 7));
-    doc.setFont("helvetica", "normal");
-    doc.text(`Payment Mode: ${mode}`, margin + 4, metaY + (isSmall ? 11 : 13.5));
-
-    doc.text(`Date: ${getTodayKey()}`, pageW - margin - 4, metaY + (isSmall ? 5.5 : 7), { align: "right" });
-    doc.text(`Time: ${timeStr}`, pageW - margin - 4, metaY + (isSmall ? 11 : 13.5), { align: "right" });
-
-    const endY = drawSimplePdfTable(
-      doc,
-      ["#", "Description / Item", "Qty", "Rate", "Amount"],
-      items.map((i, idx) => [idx + 1, i.name, i.qty, `Rs. ${i.rate.toFixed(2)}`, `Rs. ${i.total.toFixed(2)}`]),
-      metaY + (isSmall ? 18 : 23),
-      [0, 159, 227]
-    );
-
-    const finalY = endY + (isSmall ? 6 : 10);
-    const boxW = isSmall ? 52 : 72;
-    const boxX = pageW - margin - boxW;
-    doc.setFillColor(15, 23, 38);
-    doc.roundedRect(boxX, finalY, boxW, isSmall ? 14 : 18, 2, 2, "F");
-
-    doc.setTextColor(148, 163, 184);
-    doc.setFontSize(isSmall ? 7 : 8.5);
-    doc.text(`Total Qty: ${totalQty}`, boxX + 4, finalY + (isSmall ? 5 : 6.5));
-
-    doc.setTextColor(130, 195, 65);
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(isSmall ? 10 : 12.5);
-    doc.text(`Total: Rs. ${grandTotal.toFixed(2)}`, boxX + 4, finalY + (isSmall ? 11 : 13.5));
-
-    doc.setTextColor(100, 116, 139);
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(isSmall ? 7 : 8.5);
-    doc.text("Thank you for your business! | Powered by DiGi HuB", pageW / 2, pageH - (isSmall ? 6 : 10), { align: "center" });
-
-    doc.save(`${billNo}_DiGiHuB_${size.toUpperCase()}.pdf`);
+    y += isSmall ? 8 : 12;
+    if (y > pageH - 27) { doc.addPage(); y = 22; }
+    doc.setFont("helvetica", "normal"); doc.setFontSize(isSmall ? 7 : 9); doc.setTextColor(...muted);
+    doc.text(`Total Quantity: ${totalQty}`, margin, y);
+    doc.setFont("helvetica", "bold"); doc.setFontSize(isSmall ? 10 : 13); doc.setTextColor(...ink);
+    doc.text(`TOTAL  Rs. ${grandTotal.toFixed(2)}`, pageW - margin, y + (isSmall ? 7 : 9), { align: "right" });
+    const footerY = pageH - (isSmall ? 9 : 12);
+    doc.setDrawColor(...rule); doc.line(margin, footerY - 5, pageW - margin, footerY - 5);
+    doc.setFont("helvetica", "normal"); doc.setFontSize(isSmall ? 6 : 8); doc.setTextColor(...muted);
+    doc.text("Thank you for your business.", pageW / 2, footerY, { align: "center" });
+    doc.save(`${billNo}_DiGiHuB_${format.toUpperCase()}.pdf`);
   }
 
   // --- REPORTS ---
@@ -5646,21 +5646,18 @@ function reprintBillGroup(gkey) {
   var items = (g.items || []).map(function(it) {
     var qty = Number(it.qty || 1);
     var amt = Number(it.amount || it.total || 0);
-    return { name: String(it.name || it.cat || 'Item'), qty: qty, rate: qty > 0 ? amt / qty : amt, total: amt };
+    return { name: String(it.name || it.cat || "Item"), qty: qty, rate: qty > 0 ? amt / qty : amt, total: amt };
   });
-  var grand = items.reduce(function(s, i) { return s + i.total; }, 0);
-  var w = window.open('', '_blank', 'width=420,height=650');
-  if (!w) { downloadBillGroupPDF(gkey); return; }
-  w.document.open();
-  w.document.write('<html><head><title>Bill ' + (g.billNo || '') + '</title><style>body{font-family:sans-serif;padding:16px;width:76mm;margin:0 auto}h2{margin:0 0 4px;text-align:center}table{width:100%;border-collapse:collapse;margin-top:10px;font-size:12px}th,td{border-bottom:1px dashed #999;padding:5px 2px;text-align:left}th:last-child,td:last-child{text-align:right}.tot{font-size:15px;font-weight:bold;text-align:right;margin-top:10px}</style></head><body>' +
-    '<h2>DiGi HuB</h2><div style="text-align:center;font-size:11px;color:#444;">Digital Services & Retail Center</div>' +
-    '<div style="font-size:12px;margin-top:8px;"><b>Bill:</b> ' + (g.billNo || '-') + ' | <b>Date:</b> ' + (g.date || getTodayKey()) + '<br><b>Customer:</b> ' + (g.custName || 'Walk-in Customer') + '</div>' +
-    '<table><thead><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amt</th></tr></thead><tbody>' +
-    items.map(function(i){ return '<tr><td>'+i.name+'</td><td>'+i.qty+'</td><td>'+i.rate.toFixed(0)+'</td><td>'+i.total.toFixed(2)+'</td></tr>'; }).join('') +
-    '</tbody></table><div class="tot">TOTAL: ₹' + grand.toFixed(2) + '</div></body></html>');
-  w.document.close();
-  w.focus();
-  setTimeout(function(){ w.print(); }, 300);
+  var isReturn = String(g.items?.[0]?.cat || "").toLowerCase().includes("return");
+  generateInvoicePDF({
+    customer: g.custName || "Walk-in Customer",
+    mode: (g.items && g.items[0] && g.items[0].mode) || "Cash",
+    size: (document.getElementById("cartBillSize") && document.getElementById("cartBillSize").value) || "thermal",
+    title: isReturn ? "RETURN / REFUND" : "INVOICE",
+    billNo: g.billNo || undefined,
+    billDate: g.date || getTodayKey(),
+    items: items
+  });
 }
 
 function downloadBillGroupPDF(gkey) {
@@ -5676,6 +5673,9 @@ function downloadBillGroupPDF(gkey) {
     customer: g.custName || 'Walk-in Customer',
     mode: (g.items && g.items[0] && g.items[0].mode) || 'Cash',
     size: size,
+    title: 'INVOICE',
+    billNo: g.billNo || undefined,
+    billDate: g.date || getTodayKey(),
     items: items
   });
 }
@@ -6158,32 +6158,30 @@ function generateSupplierBillPDF(supplier, invoiceNo, dateStr, items) {
   if (!window.jspdf) return;
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
-  const pageW = doc.internal.pageSize.getWidth();
-  doc.setFillColor(15, 23, 38);
-  doc.rect(0, 0, pageW, 28, "F");
-  doc.setTextColor(255, 255, 255);
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(16);
-  doc.text("DiGi HuB - Purchase Bill", 14, 13);
-  doc.setFontSize(9);
-  doc.setFont("helvetica", "normal");
-  doc.setTextColor(130, 195, 65);
-  doc.text(`Supplier: ${supplier || "N/A"}`, 14, 20);
-  doc.setTextColor(255, 255, 255);
-  doc.text(`Invoice: ${invoiceNo}`, pageW - 14, 13, { align: "right" });
-  doc.text(`Date: ${dateStr}`, pageW - 14, 20, { align: "right" });
-
-  let y = 36;
-  const rows = items.map((it, i) => [i + 1, it.name, String(it.qty), `Rs.${it.buy}`, `Rs.${it.sell}`, `Rs.${it.total.toFixed(2)}`]);
-  if (typeof drawSimplePdfTable === "function") {
-    y = drawSimplePdfTable(doc, ["#", "Item", "Qty", "Buy Rate", "Sell Rate", "Total"], rows, y, [0, 159, 227]);
+  const pageW = doc.internal.pageSize.getWidth(), margin = 15;
+  const ink = [32,36,40], muted = [105,112,120], rule = [205,210,215];
+  let x = margin;
+  if (typeof customLogoData === "string" && customLogoData) {
+    try { doc.addImage(customLogoData, customLogoData.indexOf("image/png") >= 0 ? "PNG" : "JPEG", x, 12, 18, 18, undefined, "FAST"); x += 23; } catch (_) {}
   }
-  const grand = items.reduce((s, x) => s + (Number(x.total) || 0), 0);
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(12);
-  doc.setTextColor(15, 23, 42);
-  doc.text(`Grand Total: Rs. ${grand.toFixed(2)}`, pageW - 14, y + 10, { align: "right" });
-  doc.save(`DiGiHuB_Bill_${invoiceNo.replace(/[^a-zA-Z0-9_-]/g, "_")}.pdf`);
+  doc.setTextColor(...ink); doc.setFont("helvetica","bold"); doc.setFontSize(17); doc.text("DiGi HuB",x,20);
+  doc.setFont("helvetica","normal"); doc.setFontSize(8); doc.setTextColor(...muted); doc.text("DIGITAL SERVICES  |  PRINTING  |  RETAIL",x,25);
+  doc.setFont("helvetica","bold"); doc.setFontSize(10); doc.setTextColor(...ink); doc.text("PURCHASE BILL",pageW-margin,17,{align:"right"});
+  doc.setFont("helvetica","normal"); doc.setFontSize(8); doc.setTextColor(...muted);
+  doc.text(`Invoice: ${invoiceNo}`,pageW-margin,23,{align:"right"}); doc.text(`Date: ${dateStr}`,pageW-margin,28,{align:"right"});
+  doc.setDrawColor(...ink); doc.setLineWidth(.5); doc.line(margin,36,pageW-margin,36);
+  doc.setTextColor(...ink); doc.setFont("helvetica","bold"); doc.setFontSize(9); doc.text("SUPPLIER",margin,45);
+  doc.setFont("helvetica","normal"); doc.text(String(supplier||"N/A"),margin,52);
+  const rows=items.map((it,i)=>[i+1,it.name,String(it.qty),`Rs. ${Number(it.buy)||0}`,`Rs. ${Number(it.sell)||0}`,`Rs. ${(Number(it.total)||0).toFixed(2)}`]);
+  let y=62;
+  if(typeof drawSimplePdfTable==="function") y=drawSimplePdfTable(doc,["#","Item","Qty","Buy Rate","Sell Rate","Amount"],rows,y,[80,85,90]);
+  const grand=items.reduce((s,it)=>s+(Number(it.total)||0),0);
+  doc.setDrawColor(...rule); doc.line(margin,y+5,pageW-margin,y+5);
+  doc.setFont("helvetica","bold"); doc.setFontSize(13); doc.setTextColor(...ink);
+  doc.text(`TOTAL  Rs. ${grand.toFixed(2)}`,pageW-margin,y+15,{align:"right"});
+  doc.setFont("helvetica","normal"); doc.setFontSize(8); doc.setTextColor(...muted);
+  doc.text("Thank you.",pageW/2,285,{align:"center"});
+  doc.save(`DiGiHuB_Bill_${String(invoiceNo).replace(/[^a-zA-Z0-9_-]/g,"_")}.pdf`);
 }
 
 function printSupplierLetterheadBill(supplier, invoiceNo, dateStr, items) {
@@ -6191,13 +6189,13 @@ function printSupplierLetterheadBill(supplier, invoiceNo, dateStr, items) {
   const htmlDoc = `<!DOCTYPE html><html><head><title>Bill ${invoiceNo}</title>
   <style>
     body { font-family: Arial, sans-serif; padding: 24px; color: #0f172a; }
-    .hdr { display:flex; justify-content:space-between; align-items:center; border-bottom:3px solid #0284c7; padding-bottom:12px; margin-bottom:18px; }
-    .hdr h1 { margin:0; font-size:22px; color:#0284c7; }
-    .meta { display:flex; justify-content:space-between; background:#f1f5f9; padding:12px; border-radius:8px; margin-bottom:16px; font-size:14px; }
+    .hdr { display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #333; padding-bottom:12px; margin-bottom:18px; }
+    .hdr h1 { margin:0; font-size:22px; color:#222; }
+    .meta { display:flex; justify-content:space-between; background:#f7f7f7; padding:12px; border-radius:8px; margin-bottom:16px; font-size:14px; }
     table { width:100%; border-collapse:collapse; margin-top:8px; }
     th, td { border:1px solid #cbd5e1; padding:8px; text-align:left; font-size:13px; }
-    th { background:#0f172a; color:#fff; }
-    .tot { text-align:right; font-size:18px; font-weight:bold; margin-top:16px; color:#15803d; }
+    th { background:#f1f1f1; color:#111; }
+    .tot { text-align:right; font-size:18px; font-weight:bold; margin-top:16px; color:#111; }
   </style></head><body>
   <div class="hdr">
     <div><h1>DiGi HuB</h1><small>Purchase / Stock Inward Bill (Letterhead)</small></div>
@@ -6328,11 +6326,11 @@ function openBillPreviewModal() {
   const paper = document.getElementById("billPreviewPaper");
   if (!paper) return;
   paper.innerHTML = `
-    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:3px solid #0284c7; padding-bottom:14px; margin-bottom:18px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #333; padding-bottom:14px; margin-bottom:18px;">
       <div style="display:flex; align-items:center; gap:12px;">
         <img src="${logoSrc}" alt="DiGi HuB" style="width:54px; height:54px; border-radius:50%; object-fit:cover; border:2px solid #0284c7;" />
         <div>
-          <div style="font-size:22px; font-weight:900; color:#0284c7; line-height:1.1;">DiGi HuB</div>
+          <div style="font-size:22px; font-weight:900; color:#222; line-height:1.1;">DiGi HuB</div>
           <div style="font-size:12px; color:#475569;">Purchase / Stock Inward Bill (Letterhead Preview)</div>
         </div>
       </div>
@@ -6342,7 +6340,7 @@ function openBillPreviewModal() {
       </div>
     </div>
 
-    <div style="display:flex; justify-content:space-between; background:#f1f5f9; padding:10px 14px; border-radius:8px; margin-bottom:16px; font-size:14px;">
+    <div style="display:flex; justify-content:space-between; background:#f7f7f7; padding:10px 14px; border-radius:8px; margin-bottom:16px; font-size:14px;">
       <div><strong>Supplier:</strong> ${sup}</div>
       <div><strong>Total Items:</strong> ${itemsToShow.length}</div>
     </div>
@@ -7308,9 +7306,9 @@ window.openOcrBatchModal = function() { dhWizOpen(0); };
     const list = Array.isArray(cartItems) ? cartItems : [];
     const grand = list.reduce((s, x) => s + (Number(x.total) || (Number(x.qty||0) * Number(x.rate||0))), 0);
     paper.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #0284c7;padding-bottom:12px;margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #333;padding-bottom:12px;margin-bottom:14px;">
         <div>
-          <div style="font-size:21px;font-weight:900;color:#0284c7;">DiGi HuB</div>
+          <div style="font-size:21px;font-weight:900;color:#222;">DiGi HuB</div>
           <div style="font-size:12px;color:#475569;">Multi-Item Bill Summary Preview</div>
         </div>
         <div style="text-align:right;font-size:13px;">
@@ -7318,7 +7316,7 @@ window.openOcrBatchModal = function() { dhWizOpen(0); };
           <div><strong>Date:</strong> ${dt}</div>
         </div>
       </div>
-      <div style="background:#f1f5f9;padding:9px 12px;border-radius:8px;margin-bottom:12px;font-size:14px;">
+      <div style="background:#f7f7f7;padding:9px 12px;border-radius:8px;margin-bottom:12px;font-size:14px;">
         <strong>Party:</strong> ${cust} &nbsp;|&nbsp; <strong>Items:</strong> ${list.length}
       </div>
       <table style="width:100%;border-collapse:collapse;font-size:13px;color:#0f172a;">
@@ -8186,9 +8184,9 @@ window.openOcrBatchModal = function() { dhWizOpen(0); };
     const list = (typeof ocrParsedItems !== "undefined" && Array.isArray(ocrParsedItems)) ? ocrParsedItems : [];
     const subTotal = list.reduce((s, it) => s + ((parseFloat(it.qty) || 0) * (parseFloat(it.rate || it.buy || 0) || 0)), 0);
     paper.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #0284c7;padding-bottom:10px;margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #333;padding-bottom:10px;margin-bottom:12px;">
         <div>
-          <div style="font-size:20px;font-weight:900;color:#0284c7;">DiGi HuB</div>
+          <div style="font-size:20px;font-weight:900;color:#222;">DiGi HuB</div>
           <div style="font-size:12px;color:#475569;">Bill Items Preview</div>
         </div>
         <div style="text-align:right;font-size:12px;color:#334155;">
@@ -8639,9 +8637,9 @@ window.openOcrBatchModal = function() { dhWizOpen(0); };
     }
 
     paper.innerHTML = `
-      <div style="border-bottom:3px solid #0284c7;padding-bottom:10px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:flex-end;">
+      <div style="border-bottom:1px solid #333;padding-bottom:10px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:flex-end;">
         <div>
-          <div style="font-size:22px;font-weight:900;color:#0284c7;letter-spacing:0.5px;">DiGi HuB</div>
+          <div style="font-size:22px;font-weight:900;color:#222;letter-spacing:0.5px;">DiGi HuB</div>
           <div style="font-size:11.5px;color:#475569;font-weight:700;">${validList.length ? "LIVE BILL PREVIEW" : "BLANK BILL MODEL"}</div>
         </div>
         <div style="text-align:right;font-size:11.5px;color:#334155;">
@@ -8650,7 +8648,7 @@ window.openOcrBatchModal = function() { dhWizOpen(0); };
         </div>
       </div>
 
-      <div style="background:#f1f5f9;padding:8px 10px;border-radius:8px;margin-bottom:10px;font-size:12px;color:#0f172a;display:flex;justify-content:space-between;">
+      <div style="background:#f7f7f7;padding:8px 10px;border-radius:8px;margin-bottom:10px;font-size:12px;color:#0f172a;display:flex;justify-content:space-between;">
         <span><strong>Party:</strong> ${party}</span>
         <span><strong>Items:</strong> ${validList.length} | <strong>Qty:</strong> ${totalQty}</span>
       </div>
@@ -9203,7 +9201,7 @@ window.openOcrBatchModal = function() { dhWizOpen(0); };
           <td style="padding:8px 6px;border:1px solid #cbd5e1;text-align:center;">${i + 1}</td>
           <td style="padding:8px 8px;border:1px solid #cbd5e1;">
             <div style="font-weight:800;color:#0f172a;">${String(it.name || "").toUpperCase()}</div>
-            ${it.partNo ? `<div style="font-size:10.5px;color:#15803d;">Part: ${String(it.partNo).toUpperCase()}</div>` : ""}
+            ${it.partNo ? `<div style="font-size:10.5px;color:#111;">Part: ${String(it.partNo).toUpperCase()}</div>` : ""}
           </td>
           <td style="padding:8px 6px;border:1px solid #cbd5e1;text-align:center;font-weight:700;">${q}</td>
           <td style="padding:8px 6px;border:1px solid #cbd5e1;text-align:right;">₹${r.toFixed(2)}</td>
@@ -9223,7 +9221,7 @@ window.openOcrBatchModal = function() { dhWizOpen(0); };
     paper.innerHTML = `
       <div style="border-bottom:3px solid #16a34a;padding-bottom:10px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:flex-end;">
         <div>
-          <div style="font-size:22px;font-weight:900;color:#15803d;letter-spacing:0.5px;">DiGi HuB</div>
+          <div style="font-size:22px;font-weight:900;color:#111;letter-spacing:0.5px;">DiGi HuB</div>
           <div style="font-size:11.5px;color:#475569;font-weight:700;">${list.length ? "CUSTOMER BILL PREVIEW" : "BLANK CUSTOMER BILL"}</div>
         </div>
         <div style="text-align:right;font-size:11.5px;color:#334155;">
@@ -10684,16 +10682,27 @@ window.openOcrBatchModal = function() { dhWizOpen(0); };
     alert("Selected items loaded. Review the items and tap Save / Download to complete the return.");
   };
   window.dhPrintHistoryBill = function(i) {
-    const g=getHistoryGroup(i); if(!g)return;
-    const items=g.items.map(a=>{const x=itemInfo(a);return {name:x.name,qty:x.qty,rate:x.rate,total:x.amount};});
-    const w=window.open("","_blank","width=420,height=650"); if(!w){alert("Allow pop-ups to print this bill.");return;}
-    w.document.write(`<html><head><title>${esc(g.billNo)}</title><style>body{font:13px Arial;padding:16px}table{width:100%;border-collapse:collapse}td,th{padding:6px;border-bottom:1px dashed #aaa;text-align:left}</style></head><body><h2>DiGi HuB</h2><p>Bill: ${esc(g.billNo||"-")}<br>Date: ${esc(g.date)}<br>Party: ${esc(g.party||"Walk-in")}</p><table><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Total</th></tr>${items.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.qty}</td><td>${money(x.rate)}</td><td>${money(x.total)}</td></tr>`).join("")}</table><h3>Total: ${money(g.total)}</h3></body></html>`);
-    w.document.close();w.focus();setTimeout(()=>w.print(),250);
+    const g = getHistoryGroup(i); if (!g) return;
+    if (typeof generateInvoicePDF !== "function") return;
+    const items = g.items.map(a => {
+      const x = itemInfo(a);
+      return { name: x.name, qty: x.qty, rate: x.rate, total: x.amount };
+    });
+    generateInvoicePDF({
+      customer: g.party || "Walk-in Customer",
+      mode: g.items[0]?.mode || "Cash",
+      size: document.getElementById("cartBillSize")?.value || "thermal",
+      title: g.kind === "supplier" ? "SUPPLIER PURCHASE" : "INVOICE",
+      billNo: g.billNo || undefined,
+      billDate: g.date || getTodayKey(),
+      items
+    });
   };
+
   window.dhPdfHistoryBill = function(i) {
     const g=getHistoryGroup(i); if(!g)return;
     if (typeof generateInvoicePDF!=="function") {alert("PDF generator is not available.");return;}
-    generateInvoicePDF({customer:g.party||"Walk-in Customer",mode:g.items[0]?.mode||"Cash",size:document.getElementById("cartBillSize")?.value||"thermal",items:g.items.map(a=>{const x=itemInfo(a);return {name:x.name,qty:x.qty,rate:x.rate,total:x.amount};})});
+    generateInvoicePDF({customer:g.party||"Walk-in Customer",mode:g.items[0]?.mode||"Cash",size:document.getElementById("cartBillSize")?.value||"thermal",title:g.kind==="supplier"?"SUPPLIER PURCHASE":"INVOICE",billNo:g.billNo||undefined,billDate:g.date||getTodayKey(),items:g.items.map(a=>{const x=itemInfo(a);return {name:x.name,qty:x.qty,rate:x.rate,total:x.amount};})});
   };
   window.dhEditHistoryBill = function(i) {
     const g=getHistoryGroup(i); if(!g)return;
@@ -10733,7 +10742,7 @@ window.openOcrBatchModal = function() { dhWizOpen(0); };
     });
     saveLocalOnly();renderAll();syncToGoogle();closeModal("cartModal");
     const savedItems=cartItems.slice();
-    if(downloadPdf&&typeof generateInvoicePDF==="function")generateInvoicePDF({customer:"Supplier Return - "+(supplier||"Supplier"),mode:"Cash",size:document.getElementById("cartBillSize")?.value||"thermal",items:savedItems});
+    if(downloadPdf&&typeof generateInvoicePDF==="function")generateInvoicePDF({customer:"Supplier - "+(supplier||"Supplier"),mode:"Cash",size:document.getElementById("cartBillSize")?.value||"thermal",title:"SUPPLIER RETURN / REFUND",referenceBillNo:invoice||"",billDate:date,items:savedItems});
     cartItems=[];renderCart();
     alert("Supplier return saved. Stock and accounts updated.");
   };
@@ -10958,71 +10967,3 @@ window.openOcrBatchModal = function() { dhWizOpen(0); };
   new MutationObserver(inject).observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
-
-
-<script id="dh-live-cart-stock-display">
-(function () {
-  function currentStocks() {
-    try { return typeof stocks !== "undefined" && Array.isArray(stocks) ? stocks : []; }
-    catch (_) { return []; }
-  }
-  function update() {
-    const a = document.getElementById("cartAvailableStock");
-    const q = document.getElementById("cartEnteredQty");
-    const nameEl = document.getElementById("cartItemName");
-    const codeEl = document.getElementById("cartBarcode");
-    const qtyEl = document.getElementById("cartItemQty");
-    if (!a || !q || !qtyEl) return;
-    const name = (nameEl?.value || "").trim().toLowerCase();
-    const code = (codeEl?.value || "").trim().toLowerCase();
-    const item = currentStocks().find(s =>
-      (code && String(s.barcode || "").trim().toLowerCase() === code) ||
-      (name && String(s.name || "").trim().toLowerCase() === name)
-    );
-    q.textContent = "Bill quantity: " + (Number(qtyEl.value) || 0);
-    if (!item) {
-      a.textContent = "Available stock: —";
-      a.style.color = "var(--text-muted)";
-      return;
-    }
-    const available = Number(item.qty) || 0;
-    a.textContent = "Available stock: " + available + (item.unit ? " " + item.unit : "");
-    a.style.color = available > 0 ? "var(--income-bright)" : "var(--expense-bright)";
-  }
-  function attach() {
-    ["cartItemName", "cartItemQty", "cartQtyMode", "cartBarcode"].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) {
-        el.addEventListener("input", update);
-        el.addEventListener("change", update);
-      }
-    });
-    if (typeof window.handleCartBarcodeScan === "function" && !window.handleCartBarcodeScan.__dhStockWrapped) {
-      const original = window.handleCartBarcodeScan;
-      const wrapped = function () {
-        const result = original.apply(this, arguments);
-        update();
-        setTimeout(update, 0);
-        return result;
-      };
-      wrapped.__dhStockWrapped = true;
-      window.handleCartBarcodeScan = wrapped;
-    }
-    if (typeof window.openCartModal === "function" && !window.openCartModal.__dhStockWrapped) {
-      const originalOpen = window.openCartModal;
-      const wrappedOpen = function () {
-        const result = originalOpen.apply(this, arguments);
-        setTimeout(update, 0);
-        return result;
-      };
-      wrappedOpen.__dhStockWrapped = true;
-      window.openCartModal = wrappedOpen;
-    }
-    update();
-  }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", attach);
-  else attach();
-  window.dhUpdateCartStockInfo = update;
-})();
-</script>
-

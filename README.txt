@@ -1,18 +1,12 @@
-DiGi HuB corrected complete package
+DiGi HuB – Professional Bills Update
 
-The previous package accidentally inserted the stock-display script at the first literal
-</body> text inside an existing JavaScript template string. That caused JavaScript source
-to appear as visible text in the app. This package fixes that by appending the stock display
-script after the final existing script block.
+- Clean, professional, mostly monochrome invoice design used for sales, customer returns,
+  supplier returns, saved-bill PDF reprints and supplier purchase PDFs.
+- Paper size selection remains available: Thermal 80mm, A6, A5 and A4.
+- Uploaded app logo is embedded in generated PDF bills when available.
+- Return documents are titled CUSTOMER RETURN / REFUND or SUPPLIER RETURN / REFUND.
+- Original bill reference is shown on return documents when supplied by the app.
+- Existing accounting/stock logic and Apps Script endpoint are retained.
+- Code.gs is included unchanged. This PDF/layout update does not require a new Apps Script deployment.
 
-Included:
-- index.html (corrected; Multi-Item Bill shows available stock and bill quantity)
-- Code.gs (Apps Script included; no backend change required for this UI display)
-- sw.js (cache version bumped)
-- manifest.json
-- icon-192.png
-- icon-512.png
-
-Code.gs is included for completeness. Since the stock count display uses the `stocks` data
-already supplied by doGet(), no Apps Script deployment change is required for this UI feature.
-Keep your Apps Script Web App URL unchanged.
+Please back up app data before replacing files. If an old version remains visible, reload/clear the PWA cache.
