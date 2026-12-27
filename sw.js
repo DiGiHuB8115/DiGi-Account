@@ -1,4 +1,4 @@
-const CACHE_NAME = "digihub-v81-live-cart-stock";
+const CACHE_NAME = "digihub-v82-cart-stock-display-fix";
 const ASSETS = ["./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(ASSETS)).catch(() => {}));

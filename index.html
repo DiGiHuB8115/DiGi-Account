@@ -4131,84 +4131,6 @@
       <table><thead><tr><th>#</th><th>Item</th><th>Barcode</th><th>Qty</th><th>Buy Price</th><th>Sell Price</th><th>Profit/Unit</th></tr></thead>
       <tbody>${list.map((s, i) => `<tr class="${s.qty <= threshold ? 'low' : ''}"><td>${i+1}</td><td>${s.name}</td><td>${s.barcode || '-'}</td><td>${s.qty}</td><td>Rs.${s.buy}</td><td>Rs.${s.sell}</td><td>Rs.${(s.sell-s.buy).toFixed(2)}</td></tr>`).join("")}</tbody></table>
 
-
-<script>
-/* DiGi HuB: show current stock and bill quantity in Multi-Item Bill */
-(function () {
-  function getStocksSafely() {
-    try { return typeof stocks !== "undefined" && Array.isArray(stocks) ? stocks : []; }
-    catch (_) { return []; }
-  }
-
-  function updateCartStockInfo() {
-    const availableEl = document.getElementById("cartAvailableStock");
-    const billQtyEl = document.getElementById("cartEnteredQty");
-    const nameEl = document.getElementById("cartItemName");
-    const barcodeEl = document.getElementById("cartBarcode");
-    const qtyEl = document.getElementById("cartItemQty");
-    if (!availableEl || !billQtyEl || !qtyEl) return;
-
-    const name = (nameEl && nameEl.value || "").trim().toLowerCase();
-    const barcode = (barcodeEl && barcodeEl.value || "").trim().toLowerCase();
-    const item = getStocksSafely().find(function (s) {
-      return (barcode && String(s.barcode || "").trim().toLowerCase() === barcode) ||
-             (name && String(s.name || "").trim().toLowerCase() === name);
-    });
-    const qty = Number(qtyEl.value) || 0;
-    billQtyEl.textContent = "Bill quantity: " + qty;
-
-    if (!item) {
-      availableEl.textContent = "Available stock: —";
-      availableEl.style.color = "var(--text-muted)";
-      return;
-    }
-    const available = Number(item.qty) || 0;
-    availableEl.textContent = "Available stock: " + available + (item.unit ? " " + item.unit : "");
-    availableEl.style.color = available > 0 ? "var(--income-bright)" : "var(--expense-bright)";
-  }
-
-  function attach() {
-    ["cartItemName", "cartItemQty", "cartQtyMode", "cartBarcode"].forEach(function (id) {
-      const el = document.getElementById(id);
-      if (el) {
-        el.addEventListener("input", updateCartStockInfo);
-        el.addEventListener("change", updateCartStockInfo);
-      }
-    });
-
-    // Barcode scan handler may fill product name and quantity programmatically.
-    if (typeof window.handleCartBarcodeScan === "function" && !window.handleCartBarcodeScan.__dhStockWrapped) {
-      const original = window.handleCartBarcodeScan;
-      const wrapped = function () {
-        const result = original.apply(this, arguments);
-        updateCartStockInfo();
-        setTimeout(updateCartStockInfo, 0);
-        return result;
-      };
-      wrapped.__dhStockWrapped = true;
-      window.handleCartBarcodeScan = wrapped;
-    }
-
-    if (typeof window.openCartModal === "function" && !window.openCartModal.__dhStockWrapped) {
-      const originalOpen = window.openCartModal;
-      const wrappedOpen = function () {
-        const result = originalOpen.apply(this, arguments);
-        setTimeout(updateCartStockInfo, 0);
-        return result;
-      };
-      wrappedOpen.__dhStockWrapped = true;
-      window.openCartModal = wrappedOpen;
-    }
-
-    updateCartStockInfo();
-  }
-
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", attach);
-  else attach();
-  window.dhUpdateCartStockInfo = updateCartStockInfo;
-})();
-</script>
-
 </body></html>`;
     const win = window.open("", "_blank", "width=850,height=650");
     if (win) {
@@ -11036,3 +10958,71 @@ window.openOcrBatchModal = function() { dhWizOpen(0); };
   new MutationObserver(inject).observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
+
+
+<script id="dh-live-cart-stock-display">
+(function () {
+  function currentStocks() {
+    try { return typeof stocks !== "undefined" && Array.isArray(stocks) ? stocks : []; }
+    catch (_) { return []; }
+  }
+  function update() {
+    const a = document.getElementById("cartAvailableStock");
+    const q = document.getElementById("cartEnteredQty");
+    const nameEl = document.getElementById("cartItemName");
+    const codeEl = document.getElementById("cartBarcode");
+    const qtyEl = document.getElementById("cartItemQty");
+    if (!a || !q || !qtyEl) return;
+    const name = (nameEl?.value || "").trim().toLowerCase();
+    const code = (codeEl?.value || "").trim().toLowerCase();
+    const item = currentStocks().find(s =>
+      (code && String(s.barcode || "").trim().toLowerCase() === code) ||
+      (name && String(s.name || "").trim().toLowerCase() === name)
+    );
+    q.textContent = "Bill quantity: " + (Number(qtyEl.value) || 0);
+    if (!item) {
+      a.textContent = "Available stock: —";
+      a.style.color = "var(--text-muted)";
+      return;
+    }
+    const available = Number(item.qty) || 0;
+    a.textContent = "Available stock: " + available + (item.unit ? " " + item.unit : "");
+    a.style.color = available > 0 ? "var(--income-bright)" : "var(--expense-bright)";
+  }
+  function attach() {
+    ["cartItemName", "cartItemQty", "cartQtyMode", "cartBarcode"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener("input", update);
+        el.addEventListener("change", update);
+      }
+    });
+    if (typeof window.handleCartBarcodeScan === "function" && !window.handleCartBarcodeScan.__dhStockWrapped) {
+      const original = window.handleCartBarcodeScan;
+      const wrapped = function () {
+        const result = original.apply(this, arguments);
+        update();
+        setTimeout(update, 0);
+        return result;
+      };
+      wrapped.__dhStockWrapped = true;
+      window.handleCartBarcodeScan = wrapped;
+    }
+    if (typeof window.openCartModal === "function" && !window.openCartModal.__dhStockWrapped) {
+      const originalOpen = window.openCartModal;
+      const wrappedOpen = function () {
+        const result = originalOpen.apply(this, arguments);
+        setTimeout(update, 0);
+        return result;
+      };
+      wrappedOpen.__dhStockWrapped = true;
+      window.openCartModal = wrappedOpen;
+    }
+    update();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", attach);
+  else attach();
+  window.dhUpdateCartStockInfo = update;
+})();
+</script>
+
