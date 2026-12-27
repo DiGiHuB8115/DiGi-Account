@@ -1,4 +1,4 @@
-const CACHE_NAME = "digihub-v72-bulk-folder-view";
+const CACHE_NAME = "digihub-v77-3d-icons-hd-png";
 const ASSETS = ["./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (e) => {

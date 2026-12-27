@@ -447,6 +447,48 @@
   
     .si-photo-inline .cam-scan-btn { width: auto !important; flex-shrink: 0 !important; }
 
+  
+    /* 3D Borderless Payment Buttons (Cash / QR / Split + 3D QR Icon) */
+    .pay-combo-row { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
+    .pay-combo-row .autocomplete-wrapper { flex:1; min-width:140px; }
+    .pay-combo-row .mode-btn {
+      border:none !important;
+      background:linear-gradient(145deg, #1e3a5f, #0f172a) !important;
+      color:#f8fafc !important;
+      padding:11px 18px !important;
+      border-radius:16px !important;
+      font-size:1.02rem !important;
+      font-weight:800 !important;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.45), inset 0 1px 1px rgba(255,255,255,0.28) !important;
+      transition: transform 0.14s ease, box-shadow 0.14s ease !important;
+      min-height:48px;
+    }
+    .pay-combo-row .mode-btn:active { transform:translateY(2px) scale(0.97) !important; box-shadow:0 2px 6px rgba(0,0,0,0.5) !important; }
+    .pay-combo-row .mode-btn.active {
+      background:linear-gradient(145deg, #0ea5e9, #0369a1) !important;
+      box-shadow: 0 6px 16px rgba(14,165,233,0.45), inset 0 1px 2px rgba(255,255,255,0.45) !important;
+    }
+    .pay-combo-row .mode-btn.active-green {
+      background:linear-gradient(145deg, #22c55e, #15803d) !important;
+      box-shadow: 0 6px 16px rgba(34,197,94,0.45), inset 0 1px 2px rgba(255,255,255,0.45) !important;
+    }
+    .pay-combo-row .mode-btn.active-warn {
+      background:linear-gradient(145deg, #f59e0b, #b45309) !important;
+      box-shadow: 0 6px 16px rgba(245,158,11,0.45), inset 0 1px 2px rgba(255,255,255,0.45) !important;
+    }
+    .pay-qr-3d-btn {
+      border:none !important;
+      background:transparent !important;
+      padding:2px !important;
+      width:52px; height:52px;
+      display:inline-flex; align-items:center; justify-content:center;
+      cursor:pointer; flex-shrink:0;
+      filter:drop-shadow(0 6px 10px rgba(0,0,0,0.5));
+      transition: transform 0.16s ease, filter 0.16s ease;
+    }
+    .pay-qr-3d-btn:hover { transform:scale(1.08); filter:drop-shadow(0 8px 14px rgba(34,197,94,0.55)); }
+    .pay-qr-3d-btn:active { transform:scale(0.94); }
+
   </style>
 </head>
 <body>
@@ -1069,7 +1111,7 @@
                  oninput="filterPayApps('mPayApp', 'mPayAppList')" onfocus="filterPayApps('mPayApp', 'mPayAppList')" />
           <div id="mPayAppList" class="autocomplete-list"></div>
         </div>
-        <button type="button" class="mode-btn active-green" onclick="openUpiQrModal(document.getElementById('mAmount').value)" title="Show QR">📱 QR</button>
+        <button type="button" class="pay-qr-3d-btn" onclick="openUpiQrModal(document.getElementById('mAmount').value)" title="Show UPI QR" aria-label="Show QR"><svg viewBox="0 0 64 64" width="46" height="46" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="qrBg3d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#34d399"/><stop offset="55%" stop-color="#059669"/><stop offset="100%" stop-color="#064e3b"/></linearGradient></defs><rect x="6" y="6" width="52" height="52" rx="14" fill="url(#qrBg3d)" stroke="#d1fae5" stroke-width="2"/><rect x="14" y="14" width="14" height="14" rx="2.5" fill="none" stroke="#fff" stroke-width="3"/><rect x="18.5" y="18.5" width="5" height="5" rx="1" fill="#fff"/><rect x="36" y="14" width="14" height="14" rx="2.5" fill="none" stroke="#fff" stroke-width="3"/><rect x="40.5" y="18.5" width="5" height="5" rx="1" fill="#fff"/><rect x="14" y="36" width="14" height="14" rx="2.5" fill="none" stroke="#fff" stroke-width="3"/><rect x="18.5" y="40.5" width="5" height="5" rx="1" fill="#fff"/><rect x="36" y="36" width="5" height="5" rx="1" fill="#fef08a"/><rect x="44" y="36" width="6" height="5" rx="1" fill="#fff"/><rect x="36" y="44" width="6" height="6" rx="1" fill="#fff"/><rect x="45" y="44" width="5" height="6" rx="1" fill="#fef08a"/></svg></button>
       </div>
 
       <!-- Split Payment Panel -->
@@ -1189,7 +1231,7 @@
                  oninput="filterPayApps('pPayApp', 'pPayAppList')" onfocus="filterPayApps('pPayApp', 'pPayAppList')" />
           <div id="pPayAppList" class="autocomplete-list"></div>
         </div>
-        <button type="button" class="mode-btn active-green" onclick="openUpiQrModal(document.getElementById('pCustAmt').value)" title="Show QR">📱 QR</button>
+        <button type="button" class="pay-qr-3d-btn" onclick="openUpiQrModal(document.getElementById('pCustAmt').value)" title="Show UPI QR" aria-label="Show QR"><svg viewBox="0 0 64 64" width="46" height="46" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="qrBg3d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#34d399"/><stop offset="55%" stop-color="#059669"/><stop offset="100%" stop-color="#064e3b"/></linearGradient></defs><rect x="6" y="6" width="52" height="52" rx="14" fill="url(#qrBg3d)" stroke="#d1fae5" stroke-width="2"/><rect x="14" y="14" width="14" height="14" rx="2.5" fill="none" stroke="#fff" stroke-width="3"/><rect x="18.5" y="18.5" width="5" height="5" rx="1" fill="#fff"/><rect x="36" y="14" width="14" height="14" rx="2.5" fill="none" stroke="#fff" stroke-width="3"/><rect x="40.5" y="18.5" width="5" height="5" rx="1" fill="#fff"/><rect x="14" y="36" width="14" height="14" rx="2.5" fill="none" stroke="#fff" stroke-width="3"/><rect x="18.5" y="40.5" width="5" height="5" rx="1" fill="#fff"/><rect x="36" y="36" width="5" height="5" rx="1" fill="#fef08a"/><rect x="44" y="36" width="6" height="5" rx="1" fill="#fff"/><rect x="36" y="44" width="6" height="6" rx="1" fill="#fff"/><rect x="45" y="44" width="5" height="6" rx="1" fill="#fef08a"/></svg></button>
       </div>
 
       <div id="partnerSplitPanel" class="split-panel">
@@ -1311,7 +1353,7 @@
         </div>
         <div style="margin-top:6px; display:flex; align-items:center; gap:8px;"><button type="button" id="cartViewSavedPhotoBtn" class="btn-secondary" style="padding:6px 12px; font-size:0.84rem; display:none;" onclick="previewStockPhotoByInput('cartItemName')" title="Google Drive-ൽ സേവ് ചെയ്ത ഫോട്ടോ കാണുക">🖼️ പ്രോഡക്റ്റ് ഫോട്ടോ കാണുക</button><span id="cartPhotoStatus" style="font-size:0.8rem; color:var(--income-bright); cursor:pointer; text-decoration:underline;" onclick="previewStockPhotoByInput('cartItemName')"></span></div>
       </div>
-      <div><label>Quantity</label><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><input type="number" id="cartItemQty" value="1" min="0.01" step="any" aria-label="Enter quantity" placeholder="Enter quantity" style="flex:1;min-width:75px" /><select id="cartQtyMode" aria-label="Select unit" style="max-width:125px;min-width:112px"><option value="Piece">Piece</option><option value="Carton">Carton</option><option value="Dozen">Dozen</option><option value="Kg">Kg</option><option value="Gram">Gram</option><option value="Litre">Litre</option><option value="ml">ml</option><option value="Box">Box</option><option value="Pack">Pack</option><option value="Set">Set</option></select></div></div>
+      <div><label>Quantity</label><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><input type="number" id="cartItemQty" value="1" min="0.01" step="any" aria-label="Enter quantity" placeholder="Enter quantity" style="flex:1;min-width:75px" oninput="onCartQtyInputSync()" onchange="onCartQtyInputSync()" /><select id="cartQtyMode" aria-label="Select unit" style="max-width:125px;min-width:112px"><option value="Piece">Piece</option><option value="Carton">Carton</option><option value="Dozen">Dozen</option><option value="Kg">Kg</option><option value="Gram">Gram</option><option value="Litre">Litre</option><option value="ml">ml</option><option value="Box">Box</option><option value="Pack">Pack</option><option value="Set">Set</option></select></div></div>
       <div><label>വില / Rate (₹)</label><input type="number" id="cartItemRate" placeholder="₹0" step="0.01" /></div>
     </div>
     <button type="button" class="btn-action btn-primary" style="margin-bottom:14px; padding:11px;" onclick="addToCart()">➕ ബില്ലിലേക്ക് ചേർക്കുക (Add to Bill)</button>
@@ -1331,12 +1373,24 @@
         <label id="cartPartyLabel" style="margin:0;">👤 കസ്റ്റമർ (Search / Select)</label>
         <div style="display:inline-flex; gap:4px; background:rgba(15,23,42,0.7); padding:3px; border-radius:8px; border:1px solid rgba(148,163,184,0.25);">
           <button type="button" id="cartPartyBtnCustomer" class="btn-primary" style="padding:4px 10px; font-size:0.78rem; border-radius:6px;" onclick="setCartPartyMode('Customer')">Customer</button>
+          <button type="button" id="cartPartyBtnCustomerReturn" class="btn-secondary" style="padding:4px 10px; font-size:0.78rem; border-radius:6px;" onclick="setCartPartyMode('CustomerReturn')">Customer Return</button>
           <button type="button" id="cartPartyBtnSupplier" class="btn-secondary" style="padding:4px 10px; font-size:0.78rem; border-radius:6px;" onclick="setCartPartyMode('Supplier')">Supplier (Return)</button>
         </div>
       </div>
       <input type="text" id="cartCustomer" list="customerDatalist" placeholder="കസ്റ്റമർ പേര് സെർച്ച് / ടൈപ്പ്..." autocomplete="off" />
       <datalist id="customerDatalist"></datalist>
       <input type="text" id="cartSupplier" list="supplierDatalist" placeholder="സപ്ലയർ പേര് സെർച്ച് / ടൈപ്പ്..." autocomplete="off" style="display:none;" />
+      <div id="custReturnLookupWrap" style="display:none; margin-top:8px; padding:10px; border-radius:12px; background:rgba(245,158,11,0.1); border:1px dashed var(--warn);">
+        <label style="font-size:0.82rem; color:var(--warn); margin-bottom:6px;">↩️ തീയതി / ബില്ല് നമ്പർ തിരഞ്ഞെടുക്കുക (Date or Bill No)</label>
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-bottom:6px;">
+          <input type="date" id="custReturnDate" onchange="populateCustomerReturnBillsByDate(this.value)" onclick="populateCustomerReturnBillsByDate(this.value)" style="flex:1; min-width:135px; padding:7px 9px; font-size:0.85rem;" />
+          <input type="text" id="custReturnBillNo" list="custReturnBillList" placeholder="ബില്ല് നമ്പർ (ഉദാ: DH-0001)" onfocus="populateCustomerReturnBillsByDate(document.getElementById('custReturnDate').value)" onclick="populateCustomerReturnBillsByDate(document.getElementById('custReturnDate').value)" oninput="loadCustomerReturnBillItems(this.value)" onchange="loadCustomerReturnBillItems(this.value)" style="flex:1.2; min-width:140px; padding:8px 10px; font-size:0.86rem;" />
+          <datalist id="custReturnBillList"></datalist>
+          <button type="button" class="btn-secondary" style="padding:7px 10px; font-size:0.8rem;" onclick="openDateBillsPopup(document.getElementById('custReturnDate').value)">📋 Bills</button>
+        </div>
+        <div id="custReturnDateBillsList" style="max-height:125px; overflow-y:auto; margin-bottom:6px;"></div>
+        <div id="custReturnItemsPicker" style="margin-top:4px; max-height:190px; overflow-y:auto;"></div>
+      </div>
     </div>
       <div><label>🧾 Invoice No</label><input type="text" id="cartInvoiceNo" placeholder="INV-001" /></div>
       <div><label>📅 Date (Auto / Manual)</label><input type="date" id="cartDate" /></div>
@@ -1359,7 +1413,7 @@
                oninput="filterPayApps('cartPayApp', 'cartPayAppList')" onfocus="filterPayApps('cartPayApp', 'cartPayAppList')" />
         <div id="cartPayAppList" class="autocomplete-list"></div>
       </div>
-      <button type="button" class="mode-btn active-green" onclick="openUpiQrModal(cartItems.reduce((s,i)=>s+i.qty*i.rate,0))" title="Show QR">📱 QR</button>
+      <button type="button" class="pay-qr-3d-btn" onclick="openUpiQrModal(cartItems.reduce((s,i)=>s+i.qty*i.rate,0))" title="Show UPI QR" aria-label="Show QR"><svg viewBox="0 0 64 64" width="46" height="46" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="qrBg3d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#34d399"/><stop offset="55%" stop-color="#059669"/><stop offset="100%" stop-color="#064e3b"/></linearGradient></defs><rect x="6" y="6" width="52" height="52" rx="14" fill="url(#qrBg3d)" stroke="#d1fae5" stroke-width="2"/><rect x="14" y="14" width="14" height="14" rx="2.5" fill="none" stroke="#fff" stroke-width="3"/><rect x="18.5" y="18.5" width="5" height="5" rx="1" fill="#fff"/><rect x="36" y="14" width="14" height="14" rx="2.5" fill="none" stroke="#fff" stroke-width="3"/><rect x="40.5" y="18.5" width="5" height="5" rx="1" fill="#fff"/><rect x="14" y="36" width="14" height="14" rx="2.5" fill="none" stroke="#fff" stroke-width="3"/><rect x="18.5" y="40.5" width="5" height="5" rx="1" fill="#fff"/><rect x="36" y="36" width="5" height="5" rx="1" fill="#fef08a"/><rect x="44" y="36" width="6" height="5" rx="1" fill="#fff"/><rect x="36" y="44" width="6" height="6" rx="1" fill="#fff"/><rect x="45" y="44" width="5" height="6" rx="1" fill="#fef08a"/></svg></button>
     </div>
 
     <div id="cartSplitPanel" class="split-panel">
@@ -1783,6 +1837,21 @@
 </div>
 
 <!-- MODAL 17: Stock Drafts (3D Folder List) -->
+
+<div class="modal-overlay" id="dateBillsPopupModal">
+  <div class="modal-box" style="max-width: 500px;">
+    <div class="modal-header">
+      <h3 id="dateBillsPopupTitle">📅 Bills by Date</h3>
+      <button type="button" class="close-btn" onclick="closeModal('dateBillsPopupModal')">✕</button>
+    </div>
+    <div style="display:flex; gap:8px; margin-bottom:10px;">
+      <input type="date" id="dateBillsPopupInput" onchange="renderDateBillsPopupList(this.value)" style="flex:1;" />
+      <button type="button" class="btn-secondary" onclick="renderDateBillsPopupList('')">All</button>
+    </div>
+    <div id="dateBillsPopupList" style="max-height:320px; overflow-y:auto;"></div>
+  </div>
+</div>
+
 <div class="modal-overlay" id="draftsModal">
   <div class="modal-box wide">
     <div class="modal-header">
@@ -3366,19 +3435,45 @@
     }
   }
 
+  let _lastScannedCartStockId = null;
+  function onCartQtyInputSync() {
+    const qtyEl = document.getElementById("cartItemQty");
+    const nameVal = (document.getElementById("cartItemName")?.value || "").trim().toLowerCase();
+    const newQty = parseFloat(qtyEl?.value) || 0;
+    if (!newQty || newQty <= 0 || !nameVal) return;
+    const existing = cartItems.find(ci => (_lastScannedCartStockId && ci.stockId === _lastScannedCartStockId) || ci.name.toLowerCase() === nameVal);
+    if (existing) {
+      const st = existing.stockId ? stocks.find(s => s.id === existing.stockId) : null;
+      if (st && window.cartPartyMode !== 'CustomerReturn' && newQty > st.qty) {
+        alert(`സ്റ്റോക്കിൽ ${st.qty} എണ്ണമേ ഉള്ളൂ!`);
+        qtyEl.value = st.qty;
+        existing.qty = st.qty;
+      } else {
+        existing.qty = newQty;
+      }
+      existing.total = +(existing.qty * existing.rate).toFixed(2);
+      renderCart();
+      syncSplitFromTotal("cart");
+    }
+  }
+
   function handleCartBarcodeScan(code) {
     const c = (code || "").trim().toLowerCase();
     if (!c) return;
     const item = stocks.find(s => (s.barcode && String(s.barcode).toLowerCase() === c) || s.name.toLowerCase() === c);
     if (item) {
-      if (item.qty < 1) { alert(`സ്റ്റോക്കിൽ ${item.name} ലഭ്യമല്ല!`); return; }
+      if (window.cartPartyMode !== 'CustomerReturn' && item.qty < 1) { alert(`സ്റ്റോക്കിൽ ${item.name} ലഭ്യമല്ല!`); return; }
       const existing = cartItems.find(ci => ci.stockId === item.id);
       if (existing) {
         existing.qty += 1;
-        existing.total = existing.qty * existing.rate;
+        existing.total = +(existing.qty * existing.rate).toFixed(2);
+        document.getElementById("cartItemQty").value = existing.qty;
       } else {
-        cartItems.push({ name: item.name, qty: 1, rate: item.sell, total: item.sell, buy: item.buy, stockId: item.id });
+        const unit = document.getElementById("cartQtyMode")?.value || "Piece";
+        cartItems.push({ name: item.name, qty: 1, unit, rate: item.sell, total: item.sell, buy: item.buy, stockId: item.id });
+        document.getElementById("cartItemQty").value = 1;
       }
+      _lastScannedCartStockId = item.id;
       renderCart();
       syncSplitFromTotal("cart");
       document.getElementById("cartBarcode").value = "";
@@ -4207,12 +4302,21 @@
     }
 
     const unit = document.getElementById("cartQtyMode")?.value || "Piece";
-    cartItems.push({
-      name, qty, unit, rate,
-      total: qty * rate,
-      buy: stockItem ? stockItem.buy : 0,
-      stockId: stockItem ? stockItem.id : null
-    });
+    const existingCartItem = cartItems.find(ci => (stockItem && ci.stockId === stockItem.id) || ci.name.toLowerCase() === name.toLowerCase());
+    if (existingCartItem) {
+      existingCartItem.qty = qty;
+      existingCartItem.unit = unit;
+      existingCartItem.rate = rate;
+      existingCartItem.total = +(qty * rate).toFixed(2);
+    } else {
+      cartItems.push({
+        name, qty, unit, rate,
+        total: +(qty * rate).toFixed(2),
+        buy: stockItem ? stockItem.buy : 0,
+        stockId: stockItem ? stockItem.id : null
+      });
+    }
+    _lastScannedCartStockId = null;
     document.getElementById("cartItemName").value = "";
     document.getElementById("cartItemQty").value = 1;
     if (document.getElementById("cartQtyMode")) document.getElementById("cartQtyMode").value = "Piece";
@@ -4261,10 +4365,14 @@
     const grand = cartItems.reduce((s, i) => s + i.total, 0);
     const splitObj = parseSplitAmounts(mode, grand);
 
+    const isCustReturn = (window.cartPartyMode === 'CustomerReturn');
     cartItems.forEach(c => {
       if (c.stockId) {
         const st = stocks.find(s => s.id === c.stockId);
-        if (st && st.qty >= c.qty) st.qty -= c.qty;
+        if (st) {
+          if (isCustReturn) st.qty += c.qty;
+          else if (st.qty >= c.qty) st.qty -= c.qty;
+        }
       }
       let itemMode = mode;
       if (splitObj && grand > 0) {
@@ -4273,7 +4381,11 @@
         const iq = +(c.total - ic).toFixed(2);
         itemMode = `Split (Cash:${ic} | QR:${iq})`;
       }
-      addAccountRecord("Income", `${c.name} (x${c.qty})`, note, itemMode, c.total, (c.rate - c.buy) * c.qty, false);
+      if (isCustReturn) {
+        addAccountRecord("Expense", `Return: ${c.name} (x${c.qty})`, note, itemMode, c.total, 0, false);
+      } else {
+        addAccountRecord("Income", `${c.name} (x${c.qty})`, note, itemMode, c.total, (c.rate - c.buy) * c.qty, false);
+      }
     });
 
     syncToGoogle();
@@ -5204,31 +5316,475 @@
 
 
 <script>
+
 window.cartPartyMode = 'Customer';
+function sortAndPopulatePartyLists() {
+  var list = Array.isArray(contacts) ? contacts.slice() : [];
+  list.sort(function(a, b) {
+    return String(a.name || '').localeCompare(String(b.name || ''), 'en', { sensitivity: 'base' });
+  });
+  var dlCus = document.getElementById('customerDatalist');
+  var dlSup = document.getElementById('supplierDatalist');
+  if (dlCus) {
+    dlCus.innerHTML = list.filter(function(c) { return c.type === 'Customer'; })
+      .map(function(c) {
+        var ph = c.phone ? ' (' + c.phone + ')' : '';
+        return '<option value="' + String(c.name || '').replace(/"/g, '&quot;') + '">' + ph + '</option>';
+      }).join('');
+  }
+  if (dlSup) {
+    dlSup.innerHTML = list.filter(function(c) { return c.type === 'Supplier'; })
+      .map(function(c) {
+        var ph = c.phone ? ' (' + c.phone + ')' : '';
+        return '<option value="' + String(c.name || '').replace(/"/g, '&quot;') + '">' + ph + '</option>';
+      }).join('');
+  }
+}
+
+function autoPickPartyByQuery(query, expectedType) {
+  var q = String(query || '').trim().toLowerCase();
+  if (!q || !Array.isArray(contacts)) return null;
+  var digits = q.replace(/\D+/g, '');
+  var match = null;
+  if (digits.length >= 4) {
+    match = contacts.find(function(c) {
+      if (expectedType && c.type !== expectedType) return false;
+      var cDig = String(c.phone || '').replace(/\D+/g, '');
+      return cDig && (cDig === digits || cDig.endsWith(digits) || digits.endsWith(cDig));
+    });
+  }
+  if (!match) {
+    match = contacts.find(function(c) {
+      if (expectedType && c.type !== expectedType) return false;
+      return String(c.name || '').toLowerCase() === q;
+    });
+  }
+  return match || null;
+}
+
+function wireCartPartyAutoPick() {
+  var cInp = document.getElementById('cartCustomer');
+  var sInp = document.getElementById('cartSupplier');
+  if (cInp && !cInp.dataset.wired) {
+    cInp.dataset.wired = '1';
+    cInp.addEventListener('input', function() {
+      sortAndPopulatePartyLists();
+      var found = autoPickPartyByQuery(cInp.value, 'Customer');
+      if (found && cInp.value !== found.name && /\d/.test(cInp.value)) {
+        cInp.value = found.name;
+      }
+    });
+  }
+  if (sInp && !sInp.dataset.wired) {
+    sInp.dataset.wired = '1';
+    sInp.addEventListener('input', function() {
+      sortAndPopulatePartyLists();
+      var found = autoPickPartyByQuery(sInp.value, 'Supplier');
+      if (found && sInp.value !== found.name && /\d/.test(sInp.value)) {
+        sInp.value = found.name;
+      }
+    });
+  }
+}
+
 function setCartPartyMode(mode) {
   window.cartPartyMode = mode;
   // Refresh saved Customer/Supplier suggestions before showing the selected field.
-  if (typeof renderContacts === "function") renderContacts();
+  if (typeof renderContacts === "function") renderContacts(); if (typeof sortAndPopulatePartyLists === "function") sortAndPopulatePartyLists(); if (typeof wireCartPartyAutoPick === "function") wireCartPartyAutoPick();
   var lbl = document.getElementById('cartPartyLabel');
   var cInp = document.getElementById('cartCustomer');
   var sInp = document.getElementById('cartSupplier');
   var cBtn = document.getElementById('cartPartyBtnCustomer');
+  var crBtn = document.getElementById('cartPartyBtnCustomerReturn');
   var sBtn = document.getElementById('cartPartyBtnSupplier');
+  var crWrap = document.getElementById('custReturnLookupWrap');
   if (!lbl || !cInp || !sInp) return;
+  if (cBtn) cBtn.className = (mode === 'Customer') ? 'btn-primary' : 'btn-secondary';
+  if (crBtn) crBtn.className = (mode === 'CustomerReturn') ? 'btn-primary' : 'btn-secondary';
+  if (sBtn) sBtn.className = (mode === 'Supplier') ? 'btn-primary' : 'btn-secondary';
   if (mode === 'Supplier') {
     lbl.textContent = '🏢 സപ്ലയർ (Return / Search)';
     cInp.style.display = 'none';
     sInp.style.display = '';
-    if (cBtn) cBtn.className = 'btn-secondary';
-    if (sBtn) sBtn.className = 'btn-primary';
+    if (crWrap) crWrap.style.display = 'none';
+  } else if (mode === 'CustomerReturn') {
+    lbl.textContent = '↩️ കസ്റ്റമർ റിട്ടേൺ (Customer Return)';
+    sInp.style.display = 'none';
+    cInp.style.display = '';
+    if (crWrap) {
+      crWrap.style.display = 'block';
+      populateCustomerReturnBillList();
+    }
   } else {
     lbl.textContent = '👤 കസ്റ്റമർ (Search / Select)';
     sInp.style.display = 'none';
     cInp.style.display = '';
-    if (sBtn) sBtn.className = 'btn-secondary';
-    if (cBtn) cBtn.className = 'btn-primary';
+    if (crWrap) crWrap.style.display = 'none';
   }
 }
+
+function populateCustomerReturnBillList() {
+  var dEl = document.getElementById('custReturnDate');
+  if (dEl && !dEl.value && typeof ddmmyyyyToIso === 'function' && typeof getTodayKey === 'function') {
+    dEl.value = ddmmyyyyToIso(getTodayKey());
+  }
+  populateCustomerReturnBillsByDate(dEl ? dEl.value : '');
+}
+
+function getBillGroupKey(a) {
+  var note = String(a.note || '');
+  var m = note.match(/Inv:([^\s|]+)/i);
+  if (m && m[1]) return m[1];
+  return (a.date || '') + '__' + String(note.split('[')[0].trim() || 'Walk-in');
+}
+
+function populateCustomerReturnBillsByDate(isoDate) {
+  var dl = document.getElementById('custReturnBillList');
+  var box = document.getElementById('custReturnDateBillsList');
+  var targetKey = isoDate ? (typeof isoToDdmmyyyy === 'function' ? isoToDdmmyyyy(isoDate) : isoDate) : '';
+  var groups = {};
+  var order = [];
+
+  (accounts || []).forEach(function(a) {
+    if (a.type !== 'Income') return;
+    var aDate = (typeof normalizeDateKey === 'function') ? normalizeDateKey(a.date) : String(a.date || '');
+    if (targetKey && aDate !== targetKey) return;
+    var note = String(a.note || '');
+    var invMatch = note.match(/Inv:([^\s|]+)/i);
+    var billNo = (invMatch && invMatch[1]) ? invMatch[1] : '';
+    var custName = note.replace(/Inv:[^\s|]+/ig, '').replace(/Sup:[^\s|]+/ig, '').replace(/Dt:[^\s|]+/ig, '').replace(/\[.*?\]/g, '').replace(/[|\-]+/g, ' ').trim();
+    var gKey = billNo || (aDate + '_' + (custName || 'Walk-in'));
+    if (!groups[gKey]) {
+      groups[gKey] = { key: gKey, billNo: billNo, custName: custName, date: aDate, total: 0, items: [] };
+      order.push(gKey);
+    }
+    groups[gKey].total += Number(a.amount || 0);
+    groups[gKey].items.push(a);
+  });
+
+  if (dl) {
+    dl.innerHTML = order.map(function(k) {
+      var g = groups[k];
+      var lbl = (g.billNo || g.custName || g.date) + ' - ₹' + g.total.toFixed(2);
+      return '<option value="' + (g.billNo || g.custName || g.date) + '">' + lbl + '</option>';
+    }).join('');
+  }
+
+  window._crDateGroups = groups;
+  if (!box) return;
+  if (!order.length) {
+    box.innerHTML = '<small style="color:var(--text-muted); display:block; padding:4px;">ഈ തീയതിയിൽ ബില്ലുകൾ ഒന്നും കണ്ടെത്തിയില്ല.</small>';
+    return;
+  }
+  box.innerHTML = '<div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:4px;">' + (targetKey || 'All') + ' - ' + order.length + ' ബില്ലുകൾ (തിരഞ്ഞെടുക്കാൻ ക്ലിക്ക് ചെയ്യുക):</div>' +
+    order.map(function(k) {
+      var g = groups[k];
+      var title = (g.billNo ? '🧾 ' + g.billNo : '🧾 Bill') + (g.custName ? ' • ' + g.custName : '');
+      return '<button type="button" data-gkey="' + String(k).replace(/&/g, "&amp;").replace(/"/g, "&quot;") + '" onclick="openCustomerReturnGroup(this.getAttribute('data-gkey'))" style="width:100%; display:flex; justify-content:space-between; align-items:center; padding:6px 9px; margin-bottom:4px; border-radius:9px; border:1px solid rgba(245,158,11,0.35); background:rgba(15,23,42,0.75); color:var(--text-main); cursor:pointer; font-size:0.83rem; text-align:left;">' +
+        '<span><strong>' + title + '</strong> <small style="color:var(--text-muted);">(' + g.items.length + ' items)</small></span>' +
+        '<strong style="color:var(--income-bright);">₹' + g.total.toFixed(2) + '</strong>' +
+      '</button>';
+    }).join('');
+}
+
+function openCustomerReturnGroup(groupKey) {
+  var g = (window._crDateGroups || {})[groupKey];
+  if (!g) return;
+  var inp = document.getElementById('custReturnBillNo');
+  if (inp) inp.value = g.billNo || g.custName || g.date;
+  var cInp = document.getElementById('cartCustomer');
+  if (cInp && g.custName) cInp.value = g.custName;
+  renderCustomerReturnItemsEditor(g.items, g.billNo || '');
+}
+
+function loadCustomerReturnBillItems(billNo) {
+  var q = String(billNo || '').trim().toLowerCase();
+  var box = document.getElementById('custReturnItemsPicker');
+  if (!box) return;
+  if (!q) { box.innerHTML = ''; return; }
+  var matches = (accounts || []).filter(function(a) {
+    if (a.type !== 'Income') return false;
+    var hay = ((a.note || '') + ' ' + (a.cat || '')).toLowerCase();
+    return hay.includes('inv:' + q) || hay.includes(q);
+  });
+  renderCustomerReturnItemsEditor(matches, billNo);
+}
+
+function renderCustomerReturnItemsEditor(matches, billNoLabel) {
+  var box = document.getElementById('custReturnItemsPicker');
+  if (!box) return;
+  if (!matches || !matches.length) {
+    box.innerHTML = '<small style="color:var(--text-muted);">ഈ ബില്ലിൽ ഐറ്റംസ് കണ്ടെത്തിയില്ല.</small>';
+    return;
+  }
+  box.innerHTML =
+    '<div style="display:flex; justify-content:space-between; align-items:center; gap:6px; padding:4px 0 6px; border-bottom:1px solid rgba(245,158,11,0.3); margin-bottom:4px;">' +
+      '<label style="display:flex; align-items:center; gap:6px; margin:0; font-size:0.8rem; color:var(--warn); cursor:pointer;">' +
+        '<input type="checkbox" id="crSelectAllChk" checked onchange="toggleAllCustReturnChk(this.checked)" /> Select All (' + matches.length + ')' +
+      '</label>' +
+      '<button type="button" class="btn-primary" style="padding:4px 12px; font-size:0.78rem; border-radius:8px;" onclick="applySelectedCustReturnToCart()">✅ OK / Add Return</button>' +
+    '</div>' +
+    matches.map(function(m, idx) {
+      var cat = String(m.cat || '');
+      var qm = cat.match(/\(x([\d.]+)\)/i);
+      var parsedQty = qm ? parseFloat(qm[1]) : 1;
+      var cleanName = cat.replace(/\s*\(x[\d.]+\)\s*/i, '').trim();
+      var rate = parsedQty > 0 ? +(Number(m.amount || 0) / parsedQty).toFixed(2) : Number(m.amount || 0);
+      return '<div class="cr-item-row" style="display:flex; align-items:center; gap:8px; padding:5px 4px; border-bottom:1px solid rgba(148,163,184,0.16); font-size:0.83rem;">' +
+        '<input type="checkbox" class="cr-item-chk" checked data-name="' + cleanName.replace(/"/g, '&quot;') + '" data-qty="' + parsedQty + '" data-rate="' + rate + '" onchange="updateCrSelectAllState()" />' +
+        '<span style="flex:1;"><strong>' + cleanName + '</strong> <small>(x' + parsedQty + ' @ ₹' + rate + ')</small></span>' +
+        '<strong style="color:var(--income-bright);">₹' + Number(m.amount || 0).toFixed(2) + '</strong>' +
+        '<button type="button" class="del-btn" style="padding:2px 6px; font-size:0.72rem;" title="ഒഴിവാക്കുക" onclick="this.parentElement.remove(); updateCrSelectAllState();">✕</button>' +
+      '</div>';
+    }).join('');
+  window._pendingCrBillNo = billNoLabel || '';
+}
+
+function toggleAllCustReturnChk(checked) {
+  document.querySelectorAll('.cr-item-chk').forEach(function(cb) { cb.checked = !!checked; });
+}
+
+function updateCrSelectAllState() {
+  var all = Array.from(document.querySelectorAll('.cr-item-chk'));
+  var master = document.getElementById('crSelectAllChk');
+  if (!master) return;
+  master.checked = all.length > 0 && all.every(function(cb) { return cb.checked; });
+}
+
+function applySelectedCustReturnToCart() {
+  var chks = document.querySelectorAll('.cr-item-chk:checked');
+  if (!chks.length) { alert('റിട്ടേൺ ചെയ്യാനുള്ള കുറഞ്ഞത് ഒരു ഐറ്റം എങ്കിലും തിരഞ്ഞെടുക്കുക.'); return; }
+  cartItems = [];
+  chks.forEach(function(cb) {
+    var name = cb.getAttribute('data-name') || '';
+    var qty = parseFloat(cb.getAttribute('data-qty')) || 1;
+    var rate = parseFloat(cb.getAttribute('data-rate')) || 0;
+    var st = (stocks || []).find(function(s) { return s.name.toLowerCase() === name.toLowerCase(); });
+    cartItems.push({
+      name: name,
+      qty: qty,
+      unit: (st && st.unit) ? st.unit : 'Piece',
+      rate: rate,
+      total: +(qty * rate).toFixed(2),
+      buy: st ? st.buy : 0,
+      stockId: st ? st.id : null
+    });
+  });
+  var bNo = (window._pendingCrBillNo || document.getElementById('custReturnBillNo')?.value || '').trim();
+  if (bNo) {
+    var invEl = document.getElementById('cartInvoiceNo');
+    if (invEl) invEl.value = bNo;
+  }
+  renderCart();
+  syncSplitFromTotal('cart');
+}
+
+
+function openDateBillsPopup(isoDate) {
+  var inp = document.getElementById('dateBillsPopupInput');
+  var val = isoDate || (document.getElementById('custReturnDate') && document.getElementById('custReturnDate').value) || (typeof ddmmyyyyToIso === 'function' ? ddmmyyyyToIso(getTodayKey()) : '');
+  if (inp) inp.value = val;
+  renderDateBillsPopupList(val);
+  var m = document.getElementById('dateBillsPopupModal');
+  if (m) m.classList.add('open');
+}
+function renderDateBillsPopupList(isoDate) {
+  if (typeof populateCustomerReturnBillsByDate === 'function') populateCustomerReturnBillsByDate(isoDate);
+  var box = document.getElementById('dateBillsPopupList');
+  var title = document.getElementById('dateBillsPopupTitle');
+  var key = isoDate ? (typeof isoToDdmmyyyy === 'function' ? isoToDdmmyyyy(isoDate) : isoDate) : 'All Dates';
+  if (title) title.textContent = '📅 Bills (' + key + ')';
+  if (!box) return;
+  var groups = window._crDateGroups || {};
+  var keys = Object.keys(groups);
+  if (!keys.length) {
+    box.innerHTML = '<p style="color:var(--text-muted); text-align:center; padding:12px;">ഈ തീയതിയിൽ ബില്ലുകൾ ഇല്ല.</p>';
+    return;
+  }
+  box.innerHTML = keys.map(function(k) {
+    var g = groups[k];
+    var safeK = String(k).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    var label = (g.billNo ? '🧾 ' + g.billNo : '🧾 Bill') + (g.custName ? ' • ' + g.custName : '');
+    return '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 12px; margin-bottom:8px; border-radius:14px; border:1px solid rgba(0,159,227,0.35); background:rgba(15,23,42,0.88); color:var(--text-main);">' +
+      '<div style="flex:1; min-width:0; cursor:pointer;" data-gkey="' + safeK + '" onclick="openCustomerReturnGroup(this.getAttribute(\'data-gkey\')); closeModal(\'dateBillsPopupModal\');">' +
+        '<div style="font-weight:800; font-size:0.93rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + label + '</div>' +
+        '<div style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;">' + (g.date || '') + ' • ' + (g.items ? g.items.length : 0) + ' items • <strong style="color:var(--income-bright);">₹' + Number(g.total || 0).toFixed(2) + '</strong></div>' +
+      '</div>' +
+      '<div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">' +
+        '<button type="button" title="Edit Bill" aria-label="Edit Bill" data-gkey="' + safeK + '" onclick="editBillGroupInCart(this.getAttribute(\'data-gkey\'))" style="width:36px;height:36px;border:none;background:transparent;cursor:pointer;padding:0;filter:drop-shadow(0 3px 6px rgba(56,189,248,0.5));"><svg viewBox="0 0 64 64" width="34" height="34"><defs><linearGradient id="ed3d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0369a1"/></linearGradient></defs><circle cx="32" cy="32" r="28" fill="url(#ed3d)"/><path d="M22 42 L25 31 L39 17 L47 25 L33 39 Z" fill="#ffffff"/><path d="M22 42 L25 31 L33 39 Z" fill="#fef08a"/></svg></button>' +
+        '<button type="button" title="Reprint Bill" aria-label="Reprint Bill" data-gkey="' + safeK + '" onclick="reprintBillGroup(this.getAttribute(\'data-gkey\'))" style="width:36px;height:36px;border:none;background:transparent;cursor:pointer;padding:0;filter:drop-shadow(0 3px 6px rgba(74,222,128,0.5));"><svg viewBox="0 0 64 64" width="34" height="34"><rect x="16" y="10" width="32" height="14" rx="2" fill="#f8fafc"/><rect x="8" y="22" width="48" height="22" rx="6" fill="#16a34a" stroke="#bbf7d0" stroke-width="2"/><circle cx="46" cy="29" r="3" fill="#fef08a"/><rect x="16" y="36" width="32" height="18" rx="2" fill="#f8fafc"/><line x1="22" y1="43" x2="42" y2="43" stroke="#15803d" stroke-width="2.5"/><line x1="22" y1="48" x2="36" y2="48" stroke="#0284c7" stroke-width="2.5"/></svg></button>' +
+        '<button type="button" title="Download PDF" aria-label="Download PDF" data-gkey="' + safeK + '" onclick="downloadBillGroupPDF(this.getAttribute(\'data-gkey\'))" style="width:36px;height:36px;border:none;background:transparent;cursor:pointer;padding:0;filter:drop-shadow(0 3px 6px rgba(239,68,68,0.5));"><svg viewBox="0 0 64 64" width="34" height="34"><path d="M12 6 L40 6 L52 18 L52 56 C52 58, 50 60, 48 60 L12 60 C10 60, 8 58, 8 56 L8 10 C8 8, 10 6, 12 6 Z" fill="#dc2626" stroke="#fecaca" stroke-width="1.5"/><path d="M40 6 L40 18 L52 18 Z" fill="#991b1b"/><rect x="12" y="28" width="36" height="18" rx="4" fill="#fff"/><text x="30" y="41" font-family="Arial,sans-serif" font-weight="900" font-size="13" fill="#dc2626" text-anchor="middle">PDF</text></svg></button>' +
+        '<button type="button" title="Download HD PNG" aria-label="Download HD PNG" data-gkey="' + safeK + '" onclick="downloadBillGroupPNG(this.getAttribute(\'data-gkey\'))" style="width:36px;height:36px;border:none;background:transparent;cursor:pointer;padding:0;filter:drop-shadow(0 3px 6px rgba(168,85,247,0.55));"><svg viewBox="0 0 64 64" width="34" height="34"><defs><linearGradient id="png3d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#c084fc"/><stop offset="100%" stop-color="#6b21a8"/></linearGradient></defs><rect x="6" y="8" width="52" height="48" rx="10" fill="url(#png3d)" stroke="#f3e8ff" stroke-width="2"/><circle cx="22" cy="24" r="6" fill="#fef08a"/><path d="M12 46 L26 30 L36 40 L44 32 L52 46 Z" fill="#f8fafc"/><text x="32" y="24" font-family="Arial,sans-serif" font-weight="900" font-size="11" fill="#ffffff" text-anchor="middle">PNG</text></svg></button>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+function getBillGroupData(gkey) {
+  var groups = window._crDateGroups || {};
+  return groups[gkey] || null;
+}
+
+function editBillGroupInCart(gkey) {
+  var g = getBillGroupData(gkey);
+  if (!g) return;
+  if (typeof openCustomerReturnGroup === 'function') {
+    openCustomerReturnGroup(gkey);
+  }
+  if (document.getElementById('cartCustomer') && g.custName) {
+    document.getElementById('cartCustomer').value = g.custName;
+  }
+  if (document.getElementById('cartInvoiceNo') && g.billNo) {
+    document.getElementById('cartInvoiceNo').value = g.billNo;
+  }
+  closeModal('dateBillsPopupModal');
+}
+
+function reprintBillGroup(gkey) {
+  var g = getBillGroupData(gkey);
+  if (!g) return;
+  var items = (g.items || []).map(function(it) {
+    var qty = Number(it.qty || 1);
+    var amt = Number(it.amount || it.total || 0);
+    return { name: String(it.name || it.cat || 'Item'), qty: qty, rate: qty > 0 ? amt / qty : amt, total: amt };
+  });
+  var grand = items.reduce(function(s, i) { return s + i.total; }, 0);
+  var w = window.open('', '_blank', 'width=420,height=650');
+  if (!w) { downloadBillGroupPDF(gkey); return; }
+  w.document.open();
+  w.document.write('<html><head><title>Bill ' + (g.billNo || '') + '</title><style>body{font-family:sans-serif;padding:16px;width:76mm;margin:0 auto}h2{margin:0 0 4px;text-align:center}table{width:100%;border-collapse:collapse;margin-top:10px;font-size:12px}th,td{border-bottom:1px dashed #999;padding:5px 2px;text-align:left}th:last-child,td:last-child{text-align:right}.tot{font-size:15px;font-weight:bold;text-align:right;margin-top:10px}</style></head><body>' +
+    '<h2>DiGi HuB</h2><div style="text-align:center;font-size:11px;color:#444;">Digital Services & Retail Center</div>' +
+    '<div style="font-size:12px;margin-top:8px;"><b>Bill:</b> ' + (g.billNo || '-') + ' | <b>Date:</b> ' + (g.date || getTodayKey()) + '<br><b>Customer:</b> ' + (g.custName || 'Walk-in Customer') + '</div>' +
+    '<table><thead><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amt</th></tr></thead><tbody>' +
+    items.map(function(i){ return '<tr><td>'+i.name+'</td><td>'+i.qty+'</td><td>'+i.rate.toFixed(0)+'</td><td>'+i.total.toFixed(2)+'</td></tr>'; }).join('') +
+    '</tbody></table><div class="tot">TOTAL: ₹' + grand.toFixed(2) + '</div></body></html>');
+  w.document.close();
+  w.focus();
+  setTimeout(function(){ w.print(); }, 300);
+}
+
+function downloadBillGroupPDF(gkey) {
+  var g = getBillGroupData(gkey);
+  if (!g || typeof generateInvoicePDF !== 'function') return;
+  var items = (g.items || []).map(function(it) {
+    var qty = Number(it.qty || 1);
+    var amt = Number(it.amount || it.total || 0);
+    return { name: String(it.name || it.cat || 'Item'), qty: qty, rate: qty > 0 ? amt / qty : amt, total: amt };
+  });
+  var size = (document.getElementById('cartBillSize') && document.getElementById('cartBillSize').value) || 'thermal';
+  generateInvoicePDF({
+    customer: g.custName || 'Walk-in Customer',
+    mode: (g.items && g.items[0] && g.items[0].mode) || 'Cash',
+    size: size,
+    items: items
+  });
+}
+
+function downloadBillGroupPNG(gkey) {
+  var g = getBillGroupData(gkey);
+  if (!g) return;
+  var items = (g.items || []).map(function(it) {
+    var qty = Number(it.qty || 1);
+    var amt = Number(it.amount || it.total || 0);
+    return { name: String(it.name || it.cat || 'Item'), qty: qty, rate: qty > 0 ? amt / qty : amt, total: amt };
+  });
+  var grand = items.reduce(function(s, i) { return s + i.total; }, 0);
+  var scale = 3; // High quality 3x resolution
+  var W = 420;
+  var H = Math.max(460, 230 + items.length * 38);
+  var canvas = document.createElement('canvas');
+  canvas.width = W * scale;
+  canvas.height = H * scale;
+  var ctx = canvas.getContext('2d');
+  ctx.scale(scale, scale);
+
+  // White crisp receipt background
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, W, H);
+
+  // Header bar
+  ctx.fillStyle = '#0f1726';
+  ctx.fillRect(0, 0, W, 82);
+  ctx.fillStyle = '#009fe3';
+  ctx.beginPath();
+  ctx.arc(46, 41, 22, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 16px Arial, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('DG', 46, 47);
+
+  ctx.textAlign = 'left';
+  ctx.font = 'bold 26px Arial, sans-serif';
+  ctx.fillText('DiGi HuB', 80, 40);
+  ctx.fillStyle = '#82c341';
+  ctx.font = '600 12px Arial, sans-serif';
+  ctx.fillText('Digital Services & Retail Center', 80, 60);
+
+  // Meta info
+  ctx.fillStyle = '#0f172a';
+  ctx.font = 'bold 13px Arial, sans-serif';
+  ctx.fillText('Bill No: ' + (g.billNo || '-'), 22, 108);
+  ctx.textAlign = 'right';
+  ctx.font = '13px Arial, sans-serif';
+  ctx.fillText('Date: ' + (g.date || getTodayKey()), W - 22, 108);
+  ctx.textAlign = 'left';
+  ctx.fillText('Customer: ' + (g.custName || 'Walk-in Customer'), 22, 130);
+
+  // Table header
+  ctx.fillStyle = '#009fe3';
+  ctx.fillRect(20, 148, W - 40, 28);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 12px Arial, sans-serif';
+  ctx.fillText('Item', 28, 166);
+  ctx.fillText('Qty', 238, 166);
+  ctx.fillText('Rate', 290, 166);
+  ctx.textAlign = 'right';
+  ctx.fillText('Amount', W - 28, 166);
+
+  // Table rows
+  var y = 198;
+  ctx.font = '13px Arial, sans-serif';
+  items.forEach(function(it, idx) {
+    if (idx % 2 === 1) {
+      ctx.fillStyle = '#f1f5f9';
+      ctx.fillRect(20, y - 16, W - 40, 32);
+    }
+    ctx.fillStyle = '#0f172a';
+    ctx.textAlign = 'left';
+    ctx.fillText(String(it.name).slice(0, 24), 28, y);
+    ctx.fillText(String(it.qty), 240, y);
+    ctx.fillText(it.rate.toFixed(0), 290, y);
+    ctx.textAlign = 'right';
+    ctx.fillText('₹' + it.total.toFixed(2), W - 28, y);
+    y += 34;
+  });
+
+  // Total bar
+  ctx.strokeStyle = '#cbd5e1';
+  ctx.beginPath();
+  ctx.moveTo(20, y - 6);
+  ctx.lineTo(W - 20, y - 6);
+  ctx.stroke();
+
+  ctx.fillStyle = '#0f1726';
+  ctx.fillRect(20, y + 6, W - 40, 44);
+  ctx.fillStyle = '#82c341';
+  ctx.font = 'bold 18px Arial, sans-serif';
+  ctx.textAlign = 'right';
+  ctx.fillText('GRAND TOTAL: ₹' + grand.toFixed(2), W - 32, y + 34);
+
+  ctx.fillStyle = '#64748b';
+  ctx.font = '12px Arial, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('Thank you for visiting DiGi HuB!', W / 2, H - 20);
+
+  var a = document.createElement('a');
+  a.href = canvas.toDataURL('image/png', 1.0);
+  a.download = (g.billNo || 'DiGiHuB_Bill') + '_HD.png';
+  a.click();
+}
+
 </script>
 
 
