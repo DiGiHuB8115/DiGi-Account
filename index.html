@@ -5480,7 +5480,7 @@ function populateCustomerReturnBillsByDate(isoDate) {
     order.map(function(k) {
       var g = groups[k];
       var title = (g.billNo ? '🧾 ' + g.billNo : '🧾 Bill') + (g.custName ? ' • ' + g.custName : '');
-      return '<button type="button" data-gkey="' + String(k).replace(/&/g, "&amp;").replace(/"/g, "&quot;") + '" onclick="openCustomerReturnGroup(this.getAttribute('data-gkey'))" style="width:100%; display:flex; justify-content:space-between; align-items:center; padding:6px 9px; margin-bottom:4px; border-radius:9px; border:1px solid rgba(245,158,11,0.35); background:rgba(15,23,42,0.75); color:var(--text-main); cursor:pointer; font-size:0.83rem; text-align:left;">' +
+      return '<button type="button" data-gkey="' + String(k).replace(/&/g, "&amp;").replace(/"/g, "&quot;") + '" onclick="openCustomerReturnGroup(this.getAttribute(\'data-gkey\'))" style="width:100%; display:flex; justify-content:space-between; align-items:center; padding:6px 9px; margin-bottom:4px; border-radius:9px; border:1px solid rgba(245,158,11,0.35); background:rgba(15,23,42,0.75); color:var(--text-main); cursor:pointer; font-size:0.83rem; text-align:left;">' +
         '<span><strong>' + title + '</strong> <small style="color:var(--text-muted);">(' + g.items.length + ' items)</small></span>' +
         '<strong style="color:var(--income-bright);">₹' + g.total.toFixed(2) + '</strong>' +
       '</button>';
@@ -7346,7 +7346,8 @@ window.openOcrBatchModal = function() { dhWizOpen(0); };
               <td style="padding:7px;border:1px solid #cbd5e1;text-align:right;">₹${Number(it.rate||0).toFixed(2)}</td>
               <td style="padding:7px;border:1px solid #cbd5e1;text-align:right;font-weight:700;">₹${t.toFixed(2)}</td>
             </tr>`;
-          }).join("") : `<tr><td colspan="5" style="padding:20px;text-align:center;color:#64748b;border:1px solid #cbd5e1;">ബില്ലിൽ ഐറ്റംസ് ഇല്ല</td></tr>`}
+          }).join("");
+          })()}
         </tbody>
       </table>
       <div style="margin-top:14px;display:flex;justify-content:flex-end;">
@@ -8449,7 +8450,7 @@ window.openOcrBatchModal = function() { dhWizOpen(0); };
           </tr>
         </thead>
         <tbody>
-          ${list.length ? list.map((it, i) => {
+          ${list.map((it, i) => {
             const q = parseFloat(it.qty) || 0;
             const r = parseFloat(it.rate || it.buy || 0) || 0;
             const amt = q * r;
@@ -8463,8 +8464,7 @@ window.openOcrBatchModal = function() { dhWizOpen(0); };
               <td style="padding:7px 6px;border:1px solid #cbd5e1;text-align:right;">₹${r.toFixed(2)}</td>
               <td style="padding:7px 8px;border:1px solid #cbd5e1;text-align:right;font-weight:800;">₹${amt.toFixed(2)}</td>
             </tr>`;
-          }).join("");
-          })()}
+          }).join("")}
         </tbody>
       </table>
 
@@ -10550,3 +10550,411 @@ window.openOcrBatchModal = function() { dhWizOpen(0); };
     display: none !important;
   }
 </style>
+
+
+<script id="dh-v78-bill-history-return-fix">
+(function () {
+  "use strict";
+  const esc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const money = v => "₹" + (Number(v) || 0).toLocaleString("en-IN", {minimumFractionDigits:2, maximumFractionDigits:2});
+  const isoDate = v => {
+    if (!v) return "";
+    if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
+    if (typeof ddmmyyyyToIso === "function") return ddmmyyyyToIso(v);
+    return "";
+  };
+  function parseMeta(a) {
+    const note = String(a.note || "");
+    const inv = (note.match(/Inv:([^\s|]+)/i) || [,""])[1];
+    const sup = (note.match(/Sup:([^|]+?)(?:\s*\||$)/i) || [,""])[1].trim();
+    const clean = note.replace(/Inv:[^\s|]+/ig,"").replace(/Sup:[^|]+/ig,"").replace(/Dt:[^\s|]+/ig,"").replace(/\[[^\]]*\]/g,"").replace(/[|\-]+/g," ").trim();
+    return {inv, party: sup || clean, date: String(a.date || ""), type: a.type};
+  }
+  function buildGroups(kind, filters) {
+    const wanted = kind === "supplier" ? "Expense" : "Income";
+    const out = {};
+    (Array.isArray(accounts) ? accounts : []).forEach(a => {
+      if (a.type !== wanted) return;
+      const m = parseMeta(a);
+      if (kind === "supplier" && !/Sup:/i.test(String(a.note || ""))) return;
+      const date = typeof normalizeDateKey === "function" ? normalizeDateKey(m.date) : m.date;
+      if (filters.date && isoDate(date) !== filters.date) return;
+      if (filters.invoice && !m.inv.toLowerCase().includes(filters.invoice.toLowerCase())) return;
+      if (filters.party && !m.party.toLowerCase().includes(filters.party.toLowerCase())) return;
+      const key = m.inv ? kind + "|" + m.inv : kind + "|" + date + "|" + m.party;
+      if (!out[key]) out[key] = {key, billNo:m.inv, party:m.party, date, items:[], total:0, kind};
+      out[key].items.push(a);
+      out[key].total += Number(a.amount) || 0;
+    });
+    return Object.values(out).sort((a,b) => String(b.date).localeCompare(String(a.date)));
+  }
+  function itemInfo(a) {
+    const cat = String(a.cat || "Item");
+    const qm = cat.match(/\(x([\d.]+)\)/i);
+    const qty = qm ? Math.max(0.001, Number(qm[1])) : 1;
+    const name = cat.replace(/\s*\(x[\d.]+\)\s*/i,"").replace(/^Return:\s*/i,"").trim();
+    return {name, qty, rate:(Number(a.amount)||0)/qty, amount:Number(a.amount)||0};
+  }
+  let selectedGroup = null;
+  function ensureModal() {
+    if (document.getElementById("dhBillHistoryModal")) return;
+    const modal = document.createElement("div");
+    modal.id = "dhBillHistoryModal";
+    modal.className = "modal-overlay";
+    modal.style.cssText = "display:none;z-index:100000;align-items:center;justify-content:center;padding:10px;";
+    modal.innerHTML = `<div class="modal-box" style="width:min(960px,100%);max-height:94dvh;overflow:auto;background:linear-gradient(145deg,#10251f,#0b1724);border:1px solid rgba(110,231,183,.4);border-radius:20px;padding:16px;color:#f8fafc;box-shadow:0 25px 70px #000b;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;"><h3 style="margin:0;color:#d1fae5;">🧾 Previous Bills / Returns</h3><button type="button" onclick="dhCloseBillHistory()" class="close-btn">✕</button></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px;margin:14px 0;">
+        <label>Bill Type<select id="dhHistKind" onchange="dhRenderBillHistory()" style="width:100%;"><option value="customer">Customer Bills</option><option value="supplier">Supplier Purchase Bills</option></select></label>
+        <label>Customer / Supplier<input id="dhHistParty" placeholder="Type name..." oninput="dhRenderBillHistory()" style="width:100%;"></label>
+        <label>Invoice Number<input id="dhHistInvoice" placeholder="Invoice no..." oninput="dhRenderBillHistory()" style="width:100%;"></label>
+        <label>Date<input id="dhHistDate" type="date" onchange="dhRenderBillHistory()" style="width:100%;"></label>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;"><button type="button" onclick="document.getElementById('dhHistDate').value='';document.getElementById('dhHistParty').value='';document.getElementById('dhHistInvoice').value='';dhRenderBillHistory();">Clear Filters</button><span id="dhHistCount" style="align-self:center;color:#a7f3d0;"></span></div>
+      <div id="dhHistResults"></div>
+    </div>`;
+    document.body.appendChild(modal);
+  }
+  window.dhOpenBillHistory = function(kind) {
+    ensureModal();
+    document.getElementById("dhHistKind").value = kind || "customer";
+    document.getElementById("dhHistParty").value = "";
+    document.getElementById("dhHistInvoice").value = "";
+    document.getElementById("dhHistDate").value = "";
+    dhRenderBillHistory();
+    const m = document.getElementById("dhBillHistoryModal");
+    m.style.display = "flex"; m.classList.add("open");
+  };
+  window.dhCloseBillHistory = function() {
+    const m = document.getElementById("dhBillHistoryModal");
+    if (m) {m.classList.remove("open");m.style.display="none";}
+  };
+  window.dhRenderBillHistory = function() {
+    const kind = document.getElementById("dhHistKind").value;
+    const groups = buildGroups(kind, {
+      party:document.getElementById("dhHistParty").value.trim(),
+      invoice:document.getElementById("dhHistInvoice").value.trim(),
+      date:document.getElementById("dhHistDate").value
+    });
+    document.getElementById("dhHistCount").textContent = groups.length + " bills found";
+    const box = document.getElementById("dhHistResults");
+    if (!groups.length) {box.innerHTML='<p style="padding:18px;text-align:center;color:#94a3b8;">No matching bills found. Try clearing filters or choose another date.</p>';return;}
+    box.innerHTML = groups.map((g,i) => `<div style="display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap;padding:11px;margin:7px 0;border:1px solid rgba(110,231,183,.2);border-radius:13px;background:#0b1b20;">
+      <div style="flex:1;min-width:180px;"><b>${esc(g.billNo || "Bill without invoice no.")}</b> · ${esc(g.party || "Walk-in")}<div style="font-size:.8rem;color:#aab8c5;margin-top:3px;">${esc(g.date)} · ${g.items.length} items · <b style="color:#86efac;">${money(g.total)}</b></div></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" title="View / Select items" onclick="dhSelectHistoryBill(${i})">☑️ Select Items</button>
+        <button type="button" title="Print" onclick="dhPrintHistoryBill(${i})">🖨️ Print</button>
+        <button type="button" title="Download PDF" onclick="dhPdfHistoryBill(${i})">📄 PDF</button>
+        <button type="button" title="Edit bill" onclick="dhEditHistoryBill(${i})">✏️ Edit</button>
+      </div></div>`).join("");
+    window._dhHistoryGroups = groups;
+  };
+  function getHistoryGroup(i) { return (window._dhHistoryGroups || [])[i]; }
+  window.dhSelectHistoryBill = function(i) {
+    const g = getHistoryGroup(i); if (!g) return;
+    selectedGroup = g;
+    const lines = g.items.map((a,j) => {const x=itemInfo(a);return `<label style="display:flex;align-items:center;gap:8px;padding:8px;border-bottom:1px solid #ffffff18;"><input type="checkbox" class="dhHistItem" data-index="${j}" checked><span style="flex:1;">${esc(x.name)} · Qty ${x.qty}</span><b>${money(x.amount)}</b></label>`;}).join("");
+    const box = document.getElementById("dhHistResults");
+    box.innerHTML = `<div style="margin-bottom:10px;"><b>${esc(g.billNo || "Bill")} · ${esc(g.party || "Walk-in")}</b><div style="color:#a7f3d0;">${esc(g.date)} · Total ${money(g.total)}</div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;"><button type="button" onclick="document.querySelectorAll('.dhHistItem').forEach(x=>x.checked=true)">Select All</button><button type="button" onclick="document.querySelectorAll('.dhHistItem').forEach(x=>x.checked=false)">Clear All</button></div>
+      <div style="max-height:48vh;overflow:auto;border:1px solid #ffffff22;border-radius:12px;">${lines}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;"><button type="button" class="btn-primary" onclick="dhAddSelectedReturn()">↩️ Return Selected Items</button><button type="button" onclick="dhRenderBillHistory()">⬅ Back to Bills</button></div>`;
+  };
+  window.dhAddSelectedReturn = function() {
+    if (!selectedGroup) return;
+    const checks = Array.from(document.querySelectorAll(".dhHistItem:checked"));
+    if (!checks.length) {alert("Select at least one item.");return;}
+    cartItems = checks.map(ch => {
+      const a = selectedGroup.items[Number(ch.dataset.index)], x=itemInfo(a);
+      const st = (stocks || []).find(z => String(z.name||"").toLowerCase() === x.name.toLowerCase());
+      return {name:x.name,qty:x.qty,unit:st?.unit || "Piece",rate:x.rate,total:x.amount,buy:st?.buy || 0,stockId:st?.id || null};
+    });
+    const customerEl=document.getElementById("cartCustomer"), supplierEl=document.getElementById("cartSupplier"), invEl=document.getElementById("cartInvoiceNo");
+    if (selectedGroup.kind === "supplier") {
+      window.cartPartyMode="Supplier";
+      if (supplierEl) supplierEl.value=selectedGroup.party || "";
+    } else {
+      window.cartPartyMode="CustomerReturn";
+      if (customerEl) customerEl.value=selectedGroup.party || "";
+    }
+    if (invEl) invEl.value=selectedGroup.billNo || "";
+    if (typeof setCartPartyMode === "function") setCartPartyMode(selectedGroup.kind === "supplier" ? "Supplier" : "CustomerReturn");
+    renderCart(); if (typeof syncSplitFromTotal==="function") syncSplitFromTotal("cart");
+    dhCloseBillHistory();
+    alert("Selected items loaded. Review the items and tap Save / Download to complete the return.");
+  };
+  window.dhPrintHistoryBill = function(i) {
+    const g=getHistoryGroup(i); if(!g)return;
+    const items=g.items.map(a=>{const x=itemInfo(a);return {name:x.name,qty:x.qty,rate:x.rate,total:x.amount};});
+    const w=window.open("","_blank","width=420,height=650"); if(!w){alert("Allow pop-ups to print this bill.");return;}
+    w.document.write(`<html><head><title>${esc(g.billNo)}</title><style>body{font:13px Arial;padding:16px}table{width:100%;border-collapse:collapse}td,th{padding:6px;border-bottom:1px dashed #aaa;text-align:left}</style></head><body><h2>DiGi HuB</h2><p>Bill: ${esc(g.billNo||"-")}<br>Date: ${esc(g.date)}<br>Party: ${esc(g.party||"Walk-in")}</p><table><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Total</th></tr>${items.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.qty}</td><td>${money(x.rate)}</td><td>${money(x.total)}</td></tr>`).join("")}</table><h3>Total: ${money(g.total)}</h3></body></html>`);
+    w.document.close();w.focus();setTimeout(()=>w.print(),250);
+  };
+  window.dhPdfHistoryBill = function(i) {
+    const g=getHistoryGroup(i); if(!g)return;
+    if (typeof generateInvoicePDF!=="function") {alert("PDF generator is not available.");return;}
+    generateInvoicePDF({customer:g.party||"Walk-in Customer",mode:g.items[0]?.mode||"Cash",size:document.getElementById("cartBillSize")?.value||"thermal",items:g.items.map(a=>{const x=itemInfo(a);return {name:x.name,qty:x.qty,rate:x.rate,total:x.amount};})});
+  };
+  window.dhEditHistoryBill = function(i) {
+    const g=getHistoryGroup(i); if(!g)return;
+    if(g.kind==="supplier"){alert("Supplier purchase bills can be selected for return. Editing supplier purchase records directly is not supported here.");return;}
+    window._dhEditingBillGroup = g;
+    cartItems=g.items.map(a=>{const x=itemInfo(a);const st=(stocks||[]).find(z=>String(z.name||"").toLowerCase()===x.name.toLowerCase());return {name:x.name,qty:x.qty,unit:st?.unit||"Piece",rate:x.rate,total:x.amount,buy:st?.buy||0,stockId:st?.id||null};});
+    document.getElementById("cartCustomer").value=g.party||"";
+    setCartPartyMode("Customer");
+    document.getElementById("cartInvoiceNo").value=g.billNo||"";
+    renderCart();dhCloseBillHistory();
+    const modal=document.getElementById("cartModal");if(modal)modal.classList.add("open");
+    alert("Edit mode: update the items, then Save. The original bill entries will be replaced.");
+  };
+  // Supplier return reverses a supplier purchase: decrease stock and record an IN entry.
+  const originalCheckoutCart = window.checkoutCart || checkoutCart;
+  window.checkoutCart = function(downloadPdf) {
+    if (window.cartPartyMode !== "Supplier") {
+      const editing = window._dhEditingBillGroup;
+      originalCheckoutCart(downloadPdf);
+      if (editing && editing.kind === "customer") {
+        const ids = new Set((editing.items || []).map(a => a.id));
+        accounts = (accounts || []).filter(a => !ids.has(a.id));
+        window._dhEditingBillGroup = null;
+        saveLocalOnly(); renderAll(); syncToGoogle();
+      }
+      return;
+    }
+    if (!cartItems || !cartItems.length) {alert("ആദ്യം റിട്ടേൺ ചെയ്യേണ്ട സാധനങ്ങൾ തിരഞ്ഞെടുക്കുക.");return;}
+    const supplier=(document.getElementById("cartSupplier")?.value||"").trim();
+    const invoice=(document.getElementById("cartInvoiceNo")?.value||"").trim();
+    const dateVal=document.getElementById("cartDate")?.value||"";
+    const date=dateVal&&typeof isoToDdmmyyyy==="function"?isoToDdmmyyyy(dateVal):getTodayKey();
+    const note=[supplier?`Sup:${supplier}`:"",invoice?`Inv:${invoice}`:"", "Supplier Return"].filter(Boolean).join(" | ");
+    cartItems.forEach(c=>{
+      if(c.stockId){const st=(stocks||[]).find(x=>x.id===c.stockId);if(st)st.qty=Math.max(0,(Number(st.qty)||0)-(Number(c.qty)||0));}
+      accounts.unshift({id:Date.now()+Math.random(),date,type:"Income",cat:`Supplier Return: ${c.name} (x${c.qty})`,note,mode:"Cash",amount:Number(c.total)||0,profit:0});
+    });
+    saveLocalOnly();renderAll();syncToGoogle();closeModal("cartModal");
+    const savedItems=cartItems.slice();
+    if(downloadPdf&&typeof generateInvoicePDF==="function")generateInvoicePDF({customer:"Supplier Return - "+(supplier||"Supplier"),mode:"Cash",size:document.getElementById("cartBillSize")?.value||"thermal",items:savedItems});
+    cartItems=[];renderCart();
+    alert("Supplier return saved. Stock and accounts updated.");
+  };
+  // Add an easy-access history launcher inside the existing bill modal without changing other screens.
+  function injectLauncher() {
+    const modal=document.getElementById("cartModal");
+    if(!modal || document.getElementById("dhOpenBillHistoryBtn"))return;
+    const anchor=document.getElementById("cartPartyBtnSupplier");
+    if(!anchor)return;
+    const b=document.createElement("button");
+    b.id="dhOpenBillHistoryBtn";b.type="button";b.innerHTML="🧾 Previous Bills / Search";
+    b.style.cssText="margin:8px 0;padding:9px 13px;border-radius:12px;background:linear-gradient(145deg,#0e7490,#164e63);color:white;font-weight:800;box-shadow:0 4px 0 #083344,0 8px 14px #0006;";
+    b.onclick=()=>dhOpenBillHistory("customer");
+    anchor.parentElement.parentElement.appendChild(b);
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",injectLauncher);else injectLauncher();
+  const observer=new MutationObserver(injectLauncher);
+  observer.observe(document.documentElement,{childList:true,subtree:true});
+  if(typeof wireCartPartyAutoPick==="function")setTimeout(wireCartPartyAutoPick,0);
+})();
+</script>
+
+
+
+<script id="dh-v79-stock-supplier-history">
+(function(){
+  "use strict";
+  const KEY="dh_supplier_purchase_history_v1";
+  const RETURN_KEY="dh_supplier_return_history_v1";
+  const read=(k)=>{try{return JSON.parse(localStorage.getItem(k)||"[]")}catch(e){return []}};
+  const write=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+  const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const cash=v=>"₹"+(Number(v)||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+  const asIso=v=>{
+    if(!v)return "";
+    if(/^\d{4}-\d{2}-\d{2}$/.test(v))return v;
+    return typeof ddmmyyyyToIso==="function"?ddmmyyyyToIso(v):"";
+  };
+  function getBills(){
+    const saved=read(KEY);
+    const map=new Map();
+    saved.forEach(b=>map.set(String(b.id),b));
+    // Recover what is still represented on current stock records for older purchases.
+    (stocks||[]).forEach(st=>{
+      const supplier=String(st.partyName||"").trim(), inv=String(st.invoiceNo||"").trim(), date=String(st.stockDate||"");
+      if(!supplier&&!inv&&!date)return;
+      const id="legacy|"+supplier.toLowerCase()+"|"+inv.toLowerCase()+"|"+date;
+      if(!map.has(id))map.set(id,{id, supplier, invoiceNo:inv, date, items:[], legacy:true});
+      const bill=map.get(id);
+      if(!bill.items.some(x=>String(x.stockId)===String(st.id))){
+        bill.items.push({stockId:st.id,name:st.name,qty:Number(st.qty)||0,buy:Number(st.buy)||0,sell:Number(st.sell)||0,total:(Number(st.qty)||0)*(Number(st.buy)||0)});
+      }
+    });
+    return Array.from(map.values()).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  }
+  function ensureModal(){
+    if(document.getElementById("dhSupplierHistoryModal"))return;
+    const m=document.createElement("div");m.id="dhSupplierHistoryModal";m.className="modal-overlay";
+    m.style.cssText="display:none;z-index:100001;align-items:center;justify-content:center;padding:10px;";
+    m.innerHTML=`<div class="modal-box" style="width:min(980px,100%);max-height:94dvh;overflow:auto;background:linear-gradient(145deg,#10251f,#0b1724);border:1px solid rgba(110,231,183,.4);border-radius:20px;padding:16px;color:#f8fafc;box-shadow:0 25px 70px #000b;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><h3 style="margin:0;color:#d1fae5;">🏭 Supplier Purchase History & Return</h3><button type="button" onclick="dhCloseSupplierHistory()">✕</button></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin:14px 0;">
+       <label>Supplier<input id="dhSupName" placeholder="Search supplier..." oninput="dhRenderSupplierHistory()" style="width:100%"></label>
+       <label>Invoice Number<input id="dhSupInvoice" placeholder="Invoice no..." oninput="dhRenderSupplierHistory()" style="width:100%"></label>
+       <label>Date<input id="dhSupDate" type="date" onchange="dhRenderSupplierHistory()" style="width:100%"></label>
+      </div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;"><button type="button" onclick="document.getElementById('dhSupName').value='';document.getElementById('dhSupInvoice').value='';document.getElementById('dhSupDate').value='';dhRenderSupplierHistory()">Clear Filters</button><span id="dhSupCount" style="color:#a7f3d0"></span></div>
+      <div id="dhSupResults"></div>
+    </div>`;
+    document.body.appendChild(m);
+  }
+  let currentBill=null;
+  window.dhOpenSupplierHistory=function(){
+    ensureModal();["dhSupName","dhSupInvoice","dhSupDate"].forEach(id=>document.getElementById(id).value="");
+    dhRenderSupplierHistory();const m=document.getElementById("dhSupplierHistoryModal");m.style.display="flex";m.classList.add("open");
+  };
+  window.dhCloseSupplierHistory=function(){const m=document.getElementById("dhSupplierHistoryModal");if(m){m.style.display="none";m.classList.remove("open");}};
+  window.dhRenderSupplierHistory=function(){
+    const name=document.getElementById("dhSupName").value.trim().toLowerCase(),inv=document.getElementById("dhSupInvoice").value.trim().toLowerCase(),date=document.getElementById("dhSupDate").value;
+    const bills=getBills().filter(b=>(!name||String(b.supplier||"").toLowerCase().includes(name))&&(!inv||String(b.invoiceNo||"").toLowerCase().includes(inv))&&(!date||asIso(b.date)===date));
+    document.getElementById("dhSupCount").textContent=bills.length+" bills found";
+    window._dhSupplierBills=bills;const box=document.getElementById("dhSupResults");
+    if(!bills.length){box.innerHTML='<p style="padding:18px;text-align:center;color:#aab8c5;">No supplier bills found. New purchase bills will appear here after saving.</p>';return;}
+    box.innerHTML=bills.map((b,i)=>{const total=(b.items||[]).reduce((s,x)=>s+(Number(x.total)||((Number(x.qty)||0)*(Number(x.buy)||0))),0);
+      return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:11px;margin:7px 0;border:1px solid rgba(110,231,183,.2);border-radius:13px;background:#0b1b20;"><div style="flex:1;min-width:180px;"><b>${esc(b.invoiceNo||"No invoice number")}</b> · ${esc(b.supplier||"Supplier not recorded")}<div style="font-size:.8rem;color:#aab8c5;margin-top:3px;">${esc(b.date||"")} · ${(b.items||[]).length} items · <b style="color:#86efac">${cash(total)}</b>${b.legacy?' · Recovered from current stock':''}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" onclick="dhOpenSupplierBill(${i})">☑️ View / Return</button><button type="button" onclick="dhPrintSupplierBill(${i})">🖨️ Print</button><button type="button" onclick="dhPdfSupplierBill(${i})">📄 PDF</button></div></div>`;
+    }).join("");
+  };
+  function getBill(i){return (window._dhSupplierBills||[])[i];}
+  window.dhOpenSupplierBill=function(i){
+    currentBill=getBill(i);if(!currentBill)return;
+    const box=document.getElementById("dhSupResults");
+    box.innerHTML=`<div style="margin-bottom:10px;"><b>${esc(currentBill.invoiceNo||"Purchase Bill")} · ${esc(currentBill.supplier||"Supplier")}</b><div style="color:#a7f3d0">${esc(currentBill.date||"")}</div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;"><button type="button" onclick="document.querySelectorAll('.dhSupItem').forEach(x=>x.checked=true)">Select All</button><button type="button" onclick="document.querySelectorAll('.dhSupItem').forEach(x=>x.checked=false)">Clear All</button></div>
+      <div style="max-height:48vh;overflow:auto;border:1px solid #ffffff22;border-radius:12px;">${(currentBill.items||[]).map((x,j)=>`<label style="display:flex;align-items:center;gap:8px;padding:8px;border-bottom:1px solid #ffffff18;"><input type="checkbox" class="dhSupItem" data-index="${j}" checked><span style="flex:1">${esc(x.name)} · Qty ${Number(x.qty)||0}</span><b>${cash(x.total||((Number(x.qty)||0)*(Number(x.buy)||0)))}</b></label>`).join("")}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;"><button type="button" class="btn-primary" onclick="dhProcessSupplierReturn()">↩️ Return Selected to Supplier</button><button type="button" onclick="dhRenderSupplierHistory()">⬅ Back</button></div>`;
+  };
+  window.dhProcessSupplierReturn=function(){
+    if(!currentBill)return;
+    const selected=Array.from(document.querySelectorAll(".dhSupItem:checked"));
+    if(!selected.length){alert("Select at least one item.");return;}
+    const returned=[];
+    selected.forEach(cb=>{
+      const x=currentBill.items[Number(cb.dataset.index)];if(!x)return;
+      const st=(stocks||[]).find(z=>(x.stockId!=null&&String(z.id)===String(x.stockId))||String(z.name||"").toLowerCase()===String(x.name||"").toLowerCase());
+      const qty=Number(x.qty)||0;
+      if(!st){returned.push({name:x.name,qty,warning:"Stock item not found"});return;}
+      if((Number(st.qty)||0)<qty){returned.push({name:x.name,qty,warning:"Insufficient stock to return"});return;}
+      st.qty=(Number(st.qty)||0)-qty;
+      returned.push({name:x.name,qty,stockId:st.id});
+    });
+    const done=returned.filter(x=>!x.warning);
+    if(!done.length){alert("No items were returned. Check stock quantities.");return;}
+    const history=read(RETURN_KEY);history.unshift({id:"SR-"+Date.now(),supplier:currentBill.supplier,invoiceNo:currentBill.invoiceNo,date:currentBill.date,returnedAt:new Date().toISOString(),items:done});write(RETURN_KEY,history);
+    saveLocalOnly();renderAll();syncToGoogle();
+    const warnings=returned.filter(x=>x.warning).map(x=>x.name+": "+x.warning).join("\n");
+    alert("Supplier return completed for "+done.length+" item(s). Stock quantity updated."+ (warnings?"\nNot returned:\n"+warnings:""));
+    dhRenderSupplierHistory();
+  };
+  function printSupplier(i){
+    const b=getBill(i);if(!b)return;
+    const w=window.open("","_blank","width=440,height=650");if(!w){alert("Allow pop-ups to print.");return;}
+    const rows=(b.items||[]).map(x=>`<tr><td>${esc(x.name)}</td><td>${Number(x.qty)||0}</td><td>${cash(x.buy)}</td><td>${cash(x.total||((Number(x.qty)||0)*(Number(x.buy)||0)))}</td></tr>`).join("");
+    w.document.write(`<html><head><title>Supplier ${esc(b.invoiceNo)}</title></head><body style="font:13px Arial;padding:16px"><h2>DiGi HuB - Purchase Bill</h2><p>Supplier: ${esc(b.supplier)}<br>Invoice: ${esc(b.invoiceNo)}<br>Date: ${esc(b.date)}</p><table style="width:100%;border-collapse:collapse" border="1" cellpadding="6"><tr><th>Item</th><th>Qty</th><th>Buy Rate</th><th>Total</th></tr>${rows}</table></body></html>`);w.document.close();w.focus();setTimeout(()=>w.print(),250);
+  }
+  window.dhPrintSupplierBill=printSupplier;
+  window.dhPdfSupplierBill=function(i){const b=getBill(i);if(!b)return;if(typeof generateSupplierBillPDF!=="function"){alert("Purchase PDF generator unavailable.");return;}generateSupplierBillPDF(b.supplier||"",b.invoiceNo||"",b.date||"",b.items||[]);};
+  // Persist a copy of each newly saved supplier purchase before the original form clears it.
+  const originalSave=window.saveAndSubmitStockBill;
+  if(typeof originalSave==="function"){
+    window.saveAndSubmitStockBill=function(actionType){
+      const pending=(document.getElementById("siName")?.value||"").trim(),qty=Number(document.getElementById("siQty")?.value)||0;
+      if(pending&&qty>0&&typeof addCurrentItemToStockBill==="function")addCurrentItemToStockBill();
+      const items=(currentBillItems||[]).map(x=>({...x}));
+      const supplier=(document.getElementById("siPartyName")?.value||"").trim();
+      const invoice=(document.getElementById("siInvoiceNo")?.value||"").trim()||("INV-"+Date.now().toString().slice(-4));
+      const date=(document.getElementById("siDate")?.value&&typeof isoToDdmmyyyy==="function")?isoToDdmmyyyy(document.getElementById("siDate").value):getTodayKey();
+      if(items.length){
+        const result=originalSave(actionType);
+        const history=read(KEY);history.unshift({id:"PUR-"+Date.now(),supplier,invoiceNo:invoice,date,items});write(KEY,history.slice(0,500));
+        return result;
+      }
+      return originalSave(actionType);
+    };
+  }
+  // Place supplier history/search in the Stock toolbar beside supplier invoice entry.
+  function addStockButton(){
+    const bar=document.querySelector("#stock .stock-toolbar-row");
+    if(!bar||document.getElementById("dhStockSupplierHistoryBtn"))return;
+    const b=document.createElement("button");b.id="dhStockSupplierHistoryBtn";b.type="button";b.title="Previous supplier purchase bills, search and return";b.setAttribute("aria-label",b.title);
+    b.innerHTML=`<svg viewBox="0 0 64 64" width="38" height="38"><defs><linearGradient id="dhSupHistG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#b45309"/></linearGradient></defs><path d="M9 17Q9 12 14 12H27L33 18H50Q55 18 55 23V49Q55 54 50 54H14Q9 54 9 49Z" fill="url(#dhSupHistG)" stroke="#fef3c7" stroke-width="2"/><circle cx="29" cy="34" r="10" fill="#fff7ed" stroke="#78350f" stroke-width="3"/><path d="M36 41L45 50" stroke="#78350f" stroke-width="5" stroke-linecap="round"/></svg>`;
+    b.style.cssText="flex:1 1 0;max-width:48px;height:42px;border:0;background:transparent;cursor:pointer;padding:0;display:inline-flex;align-items:center;justify-content:center;filter:drop-shadow(0 3px 7px rgba(245,158,11,.5));";
+    b.onclick=dhOpenSupplierHistory;bar.insertBefore(b,bar.children[1]||null);
+  }
+  function removeSupplierFromSales(){
+    const b=document.getElementById("cartPartyBtnSupplier");
+    if(b){b.style.display="none";b.setAttribute("aria-hidden","true");}
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>{addStockButton();removeSupplierFromSales();});
+  else {addStockButton();removeSupplierFromSales();}
+  new MutationObserver(()=>{addStockButton();removeSupplierFromSales();}).observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
+
+
+<script id="dh-v80-return-password-and-history-access">
+(function(){
+  "use strict";
+  // A fresh password check is required for every return transaction; it does not use the timed unlock session.
+  async function dhVerifyPasswordForEachReturn(){
+    const pass=prompt("Return സ്ഥിരീകരിക്കാൻ Admin Password നൽകുക:");
+    if(pass===null||pass==="")return false;
+    if(typeof GOOGLE_SHEET_URL!=="undefined"&&GOOGLE_SHEET_URL){
+      try{
+        const res=await fetch(GOOGLE_SHEET_URL,{method:"POST",redirect:"follow",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"verifyPass",password:pass})});
+        const data=await res.json();
+        if(data&&data.status==="success")return true;
+        alert("❌ തെറ്റായ Admin Password!");return false;
+      }catch(e){
+        alert("Password പരിശോധിക്കാൻ സെർവറുമായി ബന്ധപ്പെടാനായില്ല. വീണ്ടും ശ്രമിക്കുക.");return false;
+      }
+    }
+    if(typeof FALLBACK_ADMIN_PASS!=="undefined"&&pass===FALLBACK_ADMIN_PASS)return true;
+    alert("❌ തെറ്റായ Admin Password!");return false;
+  }
+
+  // Protect the final Customer Return submission. Viewing/searching/reprinting old bills remains open.
+  const previousCheckout=window.checkoutCart;
+  if(typeof previousCheckout==="function"){
+    window.checkoutCart=async function(downloadPdf){
+      if(window.cartPartyMode==="CustomerReturn"){
+        const ok=await dhVerifyPasswordForEachReturn();
+        if(!ok)return;
+      }
+      return previousCheckout(downloadPdf);
+    };
+  }
+
+  // Protect Supplier Return at the moment the selected return is committed.
+  const previousSupplierReturn=window.dhProcessSupplierReturn;
+  if(typeof previousSupplierReturn==="function"){
+    window.dhProcessSupplierReturn=async function(){
+      const ok=await dhVerifyPasswordForEachReturn();
+      if(!ok)return;
+      return previousSupplierReturn();
+    };
+  }
+
+  // Add a Previous Customer Bills button directly inside the Customer Return bill lookup panel.
+  function addCustomerReturnHistoryButton(){
+    const wrap=document.getElementById("custReturnLookupWrap");
+    if(!wrap||document.getElementById("dhCustomerReturnHistoryBtn"))return;
+    const row=document.createElement("div");
+    row.style.cssText="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;";
+    const btn=document.createElement("button");
+    btn.id="dhCustomerReturnHistoryBtn";btn.type="button";btn.className="btn-secondary";
+    btn.innerHTML="🧾 Previous Customer Bills / Search";
+    btn.style.cssText="border-radius:10px;padding:8px 12px;box-shadow:0 3px 0 rgba(0,0,0,.25);";
+    btn.addEventListener("click",function(){if(typeof window.dhOpenBillHistory==="function")window.dhOpenBillHistory("customer");});
+    row.appendChild(btn);wrap.appendChild(row);
+  }
+  function inject(){addCustomerReturnHistoryButton();}
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",inject);else inject();
+  new MutationObserver(inject).observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
