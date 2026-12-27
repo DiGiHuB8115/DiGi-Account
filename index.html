@@ -838,6 +838,15 @@
           
 
         </div>
+        <div id="purchaseStockPreview" style="display:none;margin:8px 0 12px;padding:12px;border:1px solid rgba(52,211,153,.35);border-radius:12px;background:rgba(16,185,129,.08);font-size:.88rem">
+          <strong style="display:block;margin-bottom:7px">📦 സ്റ്റോക്ക് & വാങ്ങൽ വിലയുടെ കണക്ക്</strong>
+          <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>നിലവിലെ സ്റ്റോക്ക്</span><b id="purchaseCurrentQty">—</b></div>
+          <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:4px"><span>പുതുതായി ചേർക്കുന്നത്</span><b id="purchaseAddingQty">—</b></div>
+          <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:4px;color:#34d399"><span>ചേർത്താൽ ആകെ സ്റ്റോക്ക്</span><b id="purchaseExpectedQty">—</b></div>
+          <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px"><span>നിലവിലെ സ്റ്റോക്കിന്റെ വാങ്ങൽ മൂല്യം</span><b id="purchaseCurrentValue">₹0.00</b></div>
+          <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:4px"><span>ചേർത്താൽ ആകെ വാങ്ങൽ മൂല്യം</span><b id="purchaseExpectedValue">₹0.00</b></div>
+          <div id="purchasePriceCompare" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(148,163,184,.25)">പഴയ വാങ്ങൽ വില പരിശോധിക്കുന്നു…</div>
+        </div>
         <div class="gst-toggle-bar" style="margin-top:8px;">
           <div class="gst-toggle-left">
             <strong>🧾 Stock GST (<span id="siGstStatusLabel">OFF</span>)</strong>
@@ -1355,6 +1364,11 @@
       </div>
       <div><label>Quantity</label><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><input type="number" id="cartItemQty" value="1" min="0.01" step="any" aria-label="Enter quantity" placeholder="Enter quantity" style="flex:1;min-width:75px" oninput="onCartQtyInputSync()" onchange="onCartQtyInputSync()" /><select id="cartQtyMode" aria-label="Select unit" style="max-width:125px;min-width:112px"><option value="Piece">Piece</option><option value="Carton">Carton</option><option value="Dozen">Dozen</option><option value="Kg">Kg</option><option value="Gram">Gram</option><option value="Litre">Litre</option><option value="ml">ml</option><option value="Box">Box</option><option value="Pack">Pack</option><option value="Set">Set</option></select></div></div>
       <div><label>വില / Rate (₹)</label><input type="number" id="cartItemRate" placeholder="₹0" step="0.01" /></div>
+      <div id="cartStockBalancePreview" style="grid-column:1/-1;margin-top:4px;padding:10px 12px;border:1px solid rgba(52,211,153,.35);border-radius:12px;background:rgba(16,185,129,.08);font-size:.9rem;display:none">
+        <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>📦 നിലവിലെ സ്റ്റോക്ക്</span><strong id="cartStockCurrent">—</strong></div>
+        <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:5px"><span>🧾 ബില്ലിൽ നൽകുന്നത്</span><strong id="cartStockOutgoing">—</strong></div>
+        <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:5px;color:#34d399"><span>✅ ബാക്കി സ്റ്റോക്ക് (Expected Balance)</span><strong id="cartStockRemaining">—</strong></div>
+      </div>
     </div>
     <button type="button" class="btn-action btn-primary" style="margin-bottom:14px; padding:11px;" onclick="addToCart()">➕ ബില്ലിലേക്ക് ചേർക്കുക (Add to Bill)</button>
 
@@ -4131,6 +4145,9 @@
       <table><thead><tr><th>#</th><th>Item</th><th>Barcode</th><th>Qty</th><th>Buy Price</th><th>Sell Price</th><th>Profit/Unit</th></tr></thead>
       <tbody>${list.map((s, i) => `<tr class="${s.qty <= threshold ? 'low' : ''}"><td>${i+1}</td><td>${s.name}</td><td>${s.barcode || '-'}</td><td>${s.qty}</td><td>Rs.${s.buy}</td><td>Rs.${s.sell}</td><td>Rs.${(s.sell-s.buy).toFixed(2)}</td></tr>`).join("")}</tbody></table>
 
+
+
+
 </body></html>`;
     const win = window.open("", "_blank", "width=850,height=650");
     if (win) {
@@ -4308,6 +4325,7 @@
       existingCartItem.unit = unit;
       existingCartItem.rate = rate;
       existingCartItem.total = +(qty * rate).toFixed(2);
+      if (stockItem) existingCartItem.buy = Number(stockItem.buy) || 0;
     } else {
       cartItems.push({
         name, qty, unit, rate,
@@ -4339,16 +4357,34 @@
       document.getElementById("cartGrandTotal").textContent = "₹0";
       return;
     }
-    box.innerHTML = cartItems.map((c, idx) => `
-      <div class="cart-row">
-        <div><strong>${c.name}</strong> <small>(${c.qty} ${c.unit || "Piece"} @ ${formatINR(c.rate)})</small></div>
-        <div style="display:flex; align-items:center; gap:8px;">
+    box.innerHTML = cartItems.map((c, idx) => {
+      const buyRate = Number(c.buy) || 0;
+      const buyTotal = buyRate * (Number(c.qty) || 0);
+      const costVisible = c.showBuyCost === true;
+      return `
+      <div class="cart-row" style="align-items:flex-start;">
+        <div style="min-width:0;flex:1;">
+          <strong>${c.name}</strong> <small>(${c.qty} ${c.unit || "Piece"} @ ${formatINR(c.rate)})</small>
+          <div style="margin-top:7px;display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+            <button type="button" class="btn-secondary" style="padding:5px 9px;font-size:.78rem;border-radius:9px;" onclick="toggleCartBuyCost(${idx})" aria-expanded="${costVisible ? 'true' : 'false'}">${costVisible ? '🙈 Hide Cost' : '👁️ Cost (വാങ്ങിയ വില)'}</button>
+            ${costVisible ? `<span style="font-size:.82rem;color:var(--text-muted);">വാങ്ങിയ വില: <strong style="color:#fbbf24;">${formatINR(buyRate)} / ${c.unit || 'Piece'}</strong> · മൊത്തം Cost: <strong style="color:#fbbf24;">${formatINR(buyTotal)}</strong></span>` : ''}
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
           <strong style="color:var(--primary)">${formatINR(c.total)}</strong>
           <button type="button" class="del-btn" style="padding:3px 7px;" onclick="removeCartItem(${idx})">✕</button>
         </div>
-      </div>`).join("");
+      </div>`;
+    }).join("");
     document.getElementById("cartCount").textContent = cartItems.length;
     document.getElementById("cartGrandTotal").textContent = formatINR(cartItems.reduce((s, i) => s + i.total, 0));
+  }
+
+  // Admin-only purchase-cost reveal; customer PDF/print templates remain unchanged.
+  function toggleCartBuyCost(idx) {
+    if (!cartItems[idx]) return;
+    cartItems[idx].showBuyCost = cartItems[idx].showBuyCost !== true;
+    renderCart();
   }
 
   function checkoutCart(downloadPdf) {
@@ -10864,7 +10900,8 @@ window.openOcrBatchModal = function() { dhWizOpen(0); };
     const b=getBill(i);if(!b)return;
     const w=window.open("","_blank","width=440,height=650");if(!w){alert("Allow pop-ups to print.");return;}
     const rows=(b.items||[]).map(x=>`<tr><td>${esc(x.name)}</td><td>${Number(x.qty)||0}</td><td>${cash(x.buy)}</td><td>${cash(x.total||((Number(x.qty)||0)*(Number(x.buy)||0)))}</td></tr>`).join("");
-    w.document.write(`<html><head><title>Supplier ${esc(b.invoiceNo)}</title></head><body style="font:13px Arial;padding:16px"><h2>DiGi HuB - Purchase Bill</h2><p>Supplier: ${esc(b.supplier)}<br>Invoice: ${esc(b.invoiceNo)}<br>Date: ${esc(b.date)}</p><table style="width:100%;border-collapse:collapse" border="1" cellpadding="6"><tr><th>Item</th><th>Qty</th><th>Buy Rate</th><th>Total</th></tr>${rows}</table></body></html>`);w.document.close();w.focus();setTimeout(()=>w.print(),250);
+    w.document.write(`<html><head><title>Supplier ${esc(b.invoiceNo)}</title></head><body style="font:13px Arial;padding:16px"><h2>DiGi HuB - Purchase Bill</h2><p>Supplier: ${esc(b.supplier)}<br>Invoice: ${esc(b.invoiceNo)}<br>Date: ${esc(b.date)}</p><table style="width:100%;border-collapse:collapse" border="1" cellpadding="6"><tr><th>Item</th><th>Qty</th><th>Buy Rate</th><th>Total</th></tr>${rows}</table>
+</body></html>`);w.document.close();w.focus();setTimeout(()=>w.print(),250);
   }
   window.dhPrintSupplierBill=printSupplier;
   window.dhPdfSupplierBill=function(i){const b=getBill(i);if(!b)return;if(typeof generateSupplierBillPDF!=="function"){alert("Purchase PDF generator unavailable.");return;}generateSupplierBillPDF(b.supplier||"",b.invoiceNo||"",b.date||"",b.items||[]);};
@@ -10965,5 +11002,71 @@ window.openOcrBatchModal = function() { dhWizOpen(0); };
   function inject(){addCustomerReturnHistoryButton();}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",inject);else inject();
   new MutationObserver(inject).observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
+
+<script>
+/* DiGi HuB v86: live stock balance, purchase comparison and admin-only cost reveal */
+(function(){
+  const $ = id => document.getElementById(id);
+  const n = v => Number(v) || 0;
+  const money = v => '₹' + n(v).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+  function findStock(name){
+    const q=(name||'').trim().toLowerCase();
+    return q && Array.isArray(window.stocks) ? window.stocks.find(x=>(x.name||'').trim().toLowerCase()===q) : null;
+  }
+  function updateCartStockBalancePreview(){
+    const item=findStock($('cartItemName')?.value||''), panel=$('cartStockBalancePreview');
+    if(!panel)return;
+    if(!item){panel.style.display='none';return;}
+    const qty=n($('cartItemQty')?.value);
+    const mode=$('cartQtyMode')?.value||item.unit||'Piece';
+    const isReturn=window.cartPartyMode==='CustomerReturn';
+    const remaining=n(item.qty)+(isReturn?qty:-qty);
+    $('cartStockCurrent').textContent=`${n(item.qty)} ${item.unit||mode}`;
+    $('cartStockOutgoing').textContent=`${isReturn?'+':''}${qty} ${mode}`;
+    $('cartStockRemaining').textContent=`${remaining} ${item.unit||mode}`;
+    $('cartStockRemaining').style.color=remaining<0?'#f87171':'#34d399';
+    panel.style.display='block';
+  }
+  function updatePurchaseStockPreview(){
+    const name=$('siName')?.value||'', item=findStock(name), qty=n($('siQty')?.value);
+    const panel=$('purchaseStockPreview'); if(!panel)return;
+    if(!name.trim()){panel.style.display='none';return;}
+    const buy=typeof window.getEffectiveUnitBuyPrice==='function'?n(window.getEffectiveUnitBuyPrice()):n($('siPurchasePrice')?.value);
+    const current=item?n(item.qty):0, oldBuy=item?n(item.buy):0;
+    const expected=current+qty, currentValue=current*oldBuy, expectedValue=currentValue+qty*buy;
+    const unit=(item?.unit)||(typeof window.stockSelectedUnit!=='undefined'?window.stockSelectedUnit:'Piece');
+    $('purchaseCurrentQty').textContent=`${current} ${unit}`;
+    $('purchaseAddingQty').textContent=`${qty} ${unit}`;
+    $('purchaseExpectedQty').textContent=`${expected} ${unit}`;
+    $('purchaseCurrentValue').textContent=money(currentValue);
+    $('purchaseExpectedValue').textContent=money(expectedValue);
+    const cmp=$('purchasePriceCompare');
+    if(item){
+      const diff=buy-oldBuy, sign=diff>0?'കൂടി':diff<0?'കുറഞ്ഞു':'മാറ്റമില്ല';
+      cmp.innerHTML=`മുമ്പത്തെ വാങ്ങൽ വില: <b>${money(oldBuy)}</b> / Unit &nbsp; | &nbsp; ഇപ്പോഴത്തെ വില: <b>${money(buy)}</b><br><span style="color:${diff>0?'#fbbf24':diff<0?'#34d399':'#cbd5e1'}">വില ${sign}: ${money(Math.abs(diff))} / Unit</span>`;
+    } else cmp.textContent='പഴയ വാങ്ങൽ വില: പുതിയ സാധനം (മുൻ വാങ്ങൽ രേഖയില്ല)';
+    panel.style.display='block';
+  }
+  function wrap(name, after){
+    const old=window[name];
+    if(typeof old!=='function'||old.__dhPreviewWrapped)return;
+    const wrapped=function(){const result=old.apply(this,arguments);try{after();}catch(e){}return result;};
+    wrapped.__dhPreviewWrapped=true;window[name]=wrapped;
+  }
+  function init(){
+    ['cartItemName','cartItemQty','cartQtyMode'].forEach(id=>$(id)?.addEventListener('input',updateCartStockBalancePreview));
+    ['siName','siQty','siPurchasePrice'].forEach(id=>$(id)?.addEventListener('input',updatePurchaseStockPreview));
+    wrap('onCartQtyInputSync',updateCartStockBalancePreview);
+    wrap('handleCartBarcodeScan',updateCartStockBalancePreview);
+    wrap('renderCart',updateCartStockBalancePreview);
+    wrap('addToCart',updateCartStockBalancePreview);
+    wrap('calcStockAddProfit',updatePurchaseStockPreview);
+    wrap('addCurrentItemToStockBill',updatePurchaseStockPreview);
+    wrap('renderCurrentBillItems',updatePurchaseStockPreview);
+    updateCartStockBalancePreview();updatePurchaseStockPreview();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
