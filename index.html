@@ -489,6 +489,88 @@
     .pay-qr-3d-btn:hover { transform:scale(1.08); filter:drop-shadow(0 8px 14px rgba(34,197,94,0.55)); }
     .pay-qr-3d-btn:active { transform:scale(0.94); }
 
+  
+    /* 3D Stock List Toolbar & Collapsible Summary Bar */
+    .stock-3d-controls {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+      padding: 12px 14px; border-radius: 18px;
+      background: linear-gradient(145deg, rgba(15, 23, 42, 0.78), rgba(8, 13, 24, 0.88));
+      border: 1.5px solid var(--glass-border);
+      box-shadow: inset 0 1px 1px rgba(255,255,255,0.14), 0 8px 20px rgba(0,0,0,0.35);
+      margin-bottom: 12px;
+    }
+    [data-theme="light"] .stock-3d-controls {
+      background: linear-gradient(145deg, rgba(255,255,255,0.92), rgba(226,232,240,0.85));
+      box-shadow: inset 0 1px 1px rgba(255,255,255,0.9), 0 6px 16px rgba(15,23,42,0.1);
+    }
+    .stock-3d-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 12px; border-radius: 14px;
+      background: linear-gradient(145deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95));
+      border: 1px solid rgba(255,255,255,0.14);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.35), inset 0 1px 1px rgba(255,255,255,0.18);
+      font-size: 0.86rem; font-weight: 700; color: var(--text-main);
+    }
+    [data-theme="light"] .stock-3d-pill {
+      background: linear-gradient(145deg, #ffffff, #e2e8f0);
+      border-color: rgba(15,23,42,0.14);
+      box-shadow: 0 3px 8px rgba(15,23,42,0.12), inset 0 1px 1px #ffffff;
+    }
+    .stock-3d-pill input[type="number"] {
+      width: 58px; padding: 4px 6px; font-size: 0.86rem; text-align: center;
+      border-radius: 9px; border: 1px solid var(--glass-border);
+    }
+    .stock-3d-search {
+      flex: 1 1 160px; min-width: 140px; max-width: 240px;
+      padding: 9px 13px !important; font-size: 0.9rem !important;
+      border-radius: 14px !important;
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.35), 0 2px 8px rgba(0,159,227,0.15);
+    }
+    .stock-3d-actions {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+      margin-bottom: 12px;
+    }
+    .stock-3d-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 9px 14px; border-radius: 15px; border: none;
+      background: linear-gradient(145deg, #1e3a5f, #0f172a);
+      color: #f8fafc; font-weight: 800; font-size: 0.86rem;
+      cursor: pointer; white-space: nowrap;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.42), inset 0 1px 1px rgba(255,255,255,0.28);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .stock-3d-btn:hover { transform: translateY(-2px); box-shadow: 0 9px 18px rgba(0,0,0,0.5), inset 0 1px 2px rgba(255,255,255,0.38); }
+    .stock-3d-btn:active { transform: translateY(1px) scale(0.97); box-shadow: 0 2px 6px rgba(0,0,0,0.45); }
+    .stock-3d-btn svg { width: 22px; height: 22px; flex-shrink: 0; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.45)); }
+    .stock-3d-btn.btn-show-list { background: linear-gradient(145deg, #0ea5e9, #0369a1); }
+    .stock-3d-btn.btn-show-list.open { background: linear-gradient(145deg, #16a34a, #15803d); }
+    .stock-3d-btn.btn-admin-tot { background: linear-gradient(145deg, #82c341, #15803d); color: #052e16; }
+    .stock-3d-btn.btn-admin-tot span { color: #ffffff; text-shadow: 0 1px 2px rgba(0,0,0,0.35); }
+    .stock-3d-btn.btn-pdf-3d { background: linear-gradient(145deg, #ef4444, #991b1b); }
+    .stock-3d-btn.btn-cust-3d { background: linear-gradient(145deg, #334155, #1e293b); }
+    .stock-summary-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px; margin: 12px 0 14px;
+    }
+    .stock-summary-card {
+      padding: 12px 14px; border-radius: 16px;
+      background: linear-gradient(145deg, rgba(22, 33, 52, 0.92), rgba(10, 17, 30, 0.92));
+      border: 1.5px solid var(--glass-border);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.32), inset 0 1px 1px rgba(255,255,255,0.14);
+      text-align: center;
+    }
+    [data-theme="light"] .stock-summary-card {
+      background: linear-gradient(145deg, #ffffff, #f1f5f9);
+      box-shadow: 0 4px 12px rgba(15,23,42,0.08);
+    }
+    .stock-summary-card span {
+      display: block; font-size: 0.76rem; color: var(--text-muted);
+      font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px;
+    }
+    .stock-summary-card strong {
+      display: block; font-size: 1.25rem; font-weight: 800; margin-top: 4px;
+    }
+
   </style>
 </head>
 <body>
@@ -930,23 +1012,104 @@
     </div>
 
     <div class="glass">
-      <div class="panel-title">
-        <span>📋 സ്റ്റോക്ക് ലിസ്റ്റ്</span>
-        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-          <label style="display:flex; align-items:center; gap:6px; margin:0; cursor:pointer; font-size:0.88rem;">
-            <input type="checkbox" id="filterLowStock" onchange="renderStocks()" /> 🔴 Low Stock &le;
-          </label>
-          <input type="number" id="lowStockLimit" value="5" min="0" oninput="renderStocks()" title="Low Stock Limit" style="width:64px; padding:6px 8px; font-size:0.88rem; text-align:center;" />
-          <input type="text" id="stockSearch" placeholder="🔍 Search..." oninput="renderStocks()" style="max-width: 150px; padding: 7px 11px; font-size: 0.88rem;" />
-          <button class="btn-secondary" onclick="printStockList(false)">🖨️ Admin Print</button><button class="btn-secondary" onclick="printStockList(true)">🧾 Customer Bill Print</button>
-          <button class="btn-secondary" onclick="exportStockPDF()">📄 PDF</button>
-        </div>
+      <div class="panel-title" style="margin-bottom:12px;">
+        <span style="display:inline-flex; align-items:center; gap:8px;">
+          📋 Stock List
+          <span id="stockListCountBadge" class="badge badge-transfer">0 Items</span>
+        </span>
       </div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Photo</th><th>Item</th><th>Stock</th><th>MRP</th><th>വാങ്ങിയ വില</th><th>വിൽക്കുന്ന വില</th><th>ലാഭം/Unit</th><th>Actions</th></tr></thead>
-          <tbody id="stockTableBody"></tbody>
-        </table>
+
+      <!-- 3D Search & Low Stock Filter Bar -->
+      <div class="stock-3d-controls">
+        <label class="stock-3d-pill" style="cursor:pointer; margin:0;">
+          <input type="checkbox" id="filterLowStock" onchange="onStockFilterChange()" />
+          <span>🔴 Low Stock &le;</span>
+          <input type="number" id="lowStockLimit" value="5" min="0" oninput="onStockFilterChange()" title="Low Stock Limit" />
+        </label>
+        <input type="text" id="stockSearch" class="stock-3d-search" placeholder="🔍 Search stock item..." oninput="onStockFilterChange()" />
+      </div>
+
+      <!-- 3D Action Buttons Bar -->
+      <div class="stock-3d-actions">
+        <button type="button" id="toggleStockListBtn" class="stock-3d-btn btn-show-list" onclick="toggleStockListPanel()" title="Show or hide full stock list and editing controls">
+          <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+            <rect x="8" y="10" width="48" height="44" rx="10" fill="#e0f2fe" stroke="#38bdf8" stroke-width="3"/>
+            <rect x="16" y="19" width="32" height="5" rx="2.5" fill="#0284c7"/>
+            <rect x="16" y="29.5" width="32" height="5" rx="2.5" fill="#0369a1"/>
+            <rect x="16" y="40" width="22" height="5" rx="2.5" fill="#16a34a"/>
+          </svg>
+          <span id="toggleStockListBtnText">Show Stock List</span>
+        </button>
+
+        <button type="button" class="stock-3d-btn" onclick="printStockList(false, false)" title="Admin Print - Stock List Only">
+          <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+            <rect x="16" y="8" width="32" height="15" rx="2" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+            <rect x="6" y="21" width="52" height="23" rx="6" fill="#475569" stroke="#cbd5e1" stroke-width="1.5"/>
+            <circle cx="49" cy="28" r="3" fill="#38bdf8"/>
+            <rect x="16" y="36" width="32" height="20" rx="2" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+            <line x1="22" y1="43" x2="42" y2="43" stroke="#0284c7" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="22" y1="49" x2="36" y2="49" stroke="#64748b" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+          <span>Admin Print</span>
+        </button>
+
+        <button type="button" class="stock-3d-btn btn-admin-tot" onclick="printStockList(false, true)" title="Admin Print - Stock List with Total Fund, Profit & Value">
+          <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+            <rect x="10" y="8" width="44" height="48" rx="8" fill="#f8fafc" stroke="#bbf7d0" stroke-width="2"/>
+            <rect x="17" y="34" width="7" height="14" rx="2" fill="#0284c7"/>
+            <rect x="28.5" y="24" width="7" height="24" rx="2" fill="#16a34a"/>
+            <rect x="40" y="16" width="7" height="32" rx="2" fill="#f59e0b"/>
+          </svg>
+          <span>Admin Print + Totals</span>
+        </button>
+
+        <button type="button" class="stock-3d-btn btn-cust-3d" onclick="printStockList(true, false)" title="Customer Price List Print">
+          <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+            <path d="M14 8 H50 V56 L43 51 L37 56 L32 51 L27 56 L21 51 L14 56 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+            <line x1="21" y1="20" x2="43" y2="20" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/>
+            <line x1="21" y1="30" x2="43" y2="30" stroke="#0284c7" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="21" y1="39" x2="35" y2="39" stroke="#16a34a" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+          <span>Customer Print</span>
+        </button>
+
+        <button type="button" class="stock-3d-btn btn-pdf-3d" onclick="openStockPdfOptionsModal()" title="Download Stock PDF (Stock Only or With Totals)">
+          <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 6 L40 6 L52 18 L52 56 C52 58, 50 60, 48 60 L12 60 C10 60, 8 58, 8 56 L8 10 C8 8, 10 6, 12 6 Z" fill="#dc2626" stroke="#fecaca" stroke-width="1.8"/>
+            <path d="M40 6 L40 18 L52 18 Z" fill="#991b1b"/>
+            <rect x="13" y="28" width="34" height="18" rx="4" fill="#ffffff"/>
+            <text x="30" y="41" font-family="Arial,sans-serif" font-weight="900" font-size="13" fill="#dc2626" text-anchor="middle">PDF</text>
+          </svg>
+          <span>PDF Download</span>
+        </button>
+      </div>
+
+      <!-- Collapsible Stock Summary & Full Table (Hidden by default for fast loading) -->
+      <div id="stockListCollapsiblePanel" style="display:none;">
+        <div class="stock-summary-grid">
+          <div class="stock-summary-card" style="border-top:3px solid var(--primary);">
+            <span>Total Items / Stock Qty</span>
+            <strong id="stSumItemsQty" style="color:var(--primary);">0 (0 Qty)</strong>
+          </div>
+          <div class="stock-summary-card" style="border-top:3px solid var(--warn);">
+            <span>Total Fund (Buy Value)</span>
+            <strong id="stSumBuyVal" style="color:var(--warn);">₹0</strong>
+          </div>
+          <div class="stock-summary-card" style="border-top:3px solid var(--income-bright);">
+            <span>Total Expected Profit</span>
+            <strong id="stSumProfit" style="color:var(--income-bright);">₹0</strong>
+          </div>
+          <div class="stock-summary-card" style="border-top:3px solid var(--accent-green);">
+            <span>Total Selling Value</span>
+            <strong id="stSumSellVal" style="color:var(--accent-green);">₹0</strong>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Photo</th><th>Item</th><th>Stock</th><th>MRP</th><th>Buy Price</th><th>Sell Price</th><th>Profit/Unit</th><th>Actions</th></tr></thead>
+            <tbody id="stockTableBody"></tbody>
+          </table>
+        </div>
       </div>
     </div>
   </section>
@@ -1889,6 +2052,30 @@
     <div style="margin-top:14px; display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;">
       <button type="button" class="btn-secondary" onclick="startNewStockFormFromDrafts()">➕ പുതിയ ബിൽ തുടങ്ങുക</button>
       <button type="button" class="btn-action btn-primary" style="width:auto; padding:10px 20px;" onclick="closeModal('draftsModal')">✅ Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 20: Stock PDF Download Options (Stock Only vs Stock + Total Summary) -->
+<div class="modal-overlay" id="stockPdfOptionsModal">
+  <div class="modal-box" style="max-width: 440px; text-align:center;">
+    <div class="modal-header">
+      <h3>📄 Stock PDF Download</h3>
+      <button type="button" class="close-btn" onclick="closeModal('stockPdfOptionsModal')">✕</button>
+    </div>
+    <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:16px; line-height:1.45;">
+      Select the report format you want to download:
+    </p>
+    <div style="display:flex; flex-direction:column; gap:12px;">
+      <button type="button" class="btn-action btn-primary" onclick="closeModal('stockPdfOptionsModal'); exportStockPDF(false);">
+        📄 Stock List Only (Standard PDF)
+      </button>
+      <button type="button" class="btn-action btn-income" onclick="closeModal('stockPdfOptionsModal'); exportStockPDF(true);">
+        📊 Stock List + Total Summary (Fund, Profit &amp; Value)
+      </button>
+      <button type="button" class="btn-secondary" style="padding:11px;" onclick="closeModal('stockPdfOptionsModal')">
+        ✕ Cancel
+      </button>
     </div>
   </div>
 </div>
@@ -4113,13 +4300,75 @@
     });
   }
 
+  let stockListExpanded = false;
+
+  function computeStockSummary(list) {
+    let totalQty = 0, totalBuy = 0, totalSell = 0, totalProfit = 0;
+    list.forEach(s => {
+      const q = Number(s.qty) || 0;
+      const b = Number(s.buy) || 0;
+      const sl = Number(s.sell) || 0;
+      totalQty += q;
+      totalBuy += q * b;
+      totalSell += q * sl;
+      totalProfit += (sl - b) * q;
+    });
+    return {
+      itemCount: list.length,
+      totalQty,
+      totalBuy,
+      totalSell,
+      totalProfit
+    };
+  }
+
+  function toggleStockListPanel(forceState) {
+    stockListExpanded = typeof forceState === "boolean" ? forceState : !stockListExpanded;
+    const panel = document.getElementById("stockListCollapsiblePanel");
+    const btn = document.getElementById("toggleStockListBtn");
+    const txt = document.getElementById("toggleStockListBtnText");
+    if (panel) panel.style.display = stockListExpanded ? "block" : "none";
+    if (btn) btn.classList.toggle("open", stockListExpanded);
+    if (txt) txt.textContent = stockListExpanded ? "Hide Stock List" : "Show Stock List";
+    if (stockListExpanded) renderStocks();
+  }
+
+  function onStockFilterChange() {
+    const q = (document.getElementById("stockSearch")?.value || "").trim();
+    const onlyLow = !!document.getElementById("filterLowStock")?.checked;
+    if ((q || onlyLow) && !stockListExpanded) {
+      toggleStockListPanel(true);
+      return;
+    }
+    renderStocks();
+  }
+
+  function openStockPdfOptionsModal() {
+    document.getElementById("stockPdfOptionsModal").classList.add("open");
+  }
+
   function renderStocks() {
     const list = getFilteredStocks();
+    const badge = document.getElementById("stockListCountBadge");
+    if (badge) badge.textContent = `${list.length} Items`;
+
+    if (!stockListExpanded) return;
+
+    const sum = computeStockSummary(list);
+    const elItems = document.getElementById("stSumItemsQty");
+    const elBuy = document.getElementById("stSumBuyVal");
+    const elProf = document.getElementById("stSumProfit");
+    const elSell = document.getElementById("stSumSellVal");
+    if (elItems) elItems.textContent = `${sum.itemCount} (${sum.totalQty} Qty)`;
+    if (elBuy) elBuy.textContent = formatINR(sum.totalBuy);
+    if (elProf) elProf.textContent = formatINR(sum.totalProfit);
+    if (elSell) elSell.textContent = formatINR(sum.totalSell);
+
     const limit = parseInt(document.getElementById("lowStockLimit")?.value, 10);
     const threshold = isNaN(limit) ? 5 : limit;
     document.getElementById("stockTableBody").innerHTML = list.map(s => {
       const photoBtnHtml = s.photoUrl
-        ? `<button type="button" class="btn-secondary" style="padding:5px 9px; font-size:0.8rem;" onclick="showPhotoPopup('${s.name.replace(/'/g, "\'")}', '${s.photoUrl}')" title="ഫോട്ടോ കാണാൻ ക്ലിക്ക് ചെയ്യുക">🖼️ View</button>`
+        ? `<button type="button" class="btn-secondary" style="padding:5px 9px; font-size:0.8rem;" onclick="showPhotoPopup('${s.name.replace(/'/g, "\'")}', '${s.photoUrl}')" title="View photo">🖼️ View</button>`
         : `<span style="color:var(--text-muted); font-size:0.78rem;">-</span>`;
       return `
       <tr class="${s.qty <= threshold ? 'low-stock-row' : ''}">
@@ -4137,29 +4386,53 @@
           <button class="del-btn" onclick="deleteStock(${s.id})">✕</button>
         </td>
       </tr>`;
-    }).join("") || `<tr><td colspan="7" style="text-align:center;color:var(--text-muted)">സ്റ്റോക്ക് ഇല്ല</td></tr>`;
+    }).join("") || `<tr><td colspan="8" style="text-align:center;color:var(--text-muted)">No stock items found</td></tr>`;
   }
 
-    function printStockList(customerOnly = false) {
+  function printStockList(customerOnly = false, includeTotals = false) {
     const list = getFilteredStocks();
+    const sum = computeStockSummary(list);
     const limit = parseInt(document.getElementById("lowStockLimit")?.value, 10);
     const threshold = isNaN(limit) ? 5 : limit;
-    const htmlContent = `<html><head><title>DiGi HuB Stock List</title>
+    const summaryHtml = (!customerOnly && includeTotals) ? `
+      <div class="sum-grid">
+        <div class="sum-box"><span>Total Items / Qty</span><strong>${sum.itemCount} Items (${sum.totalQty} Qty)</strong></div>
+        <div class="sum-box"><span>Total Fund (Buy Value)</span><strong>Rs. ${sum.totalBuy.toFixed(2)}</strong></div>
+        <div class="sum-box"><span>Total Expected Profit</span><strong>Rs. ${sum.totalProfit.toFixed(2)}</strong></div>
+        <div class="sum-box"><span>Total Selling Value</span><strong>Rs. ${sum.totalSell.toFixed(2)}</strong></div>
+      </div>` : "";
+
+    const theadHtml = customerOnly
+      ? `<tr><th>#</th><th>Item</th><th>Barcode</th><th>Qty</th><th>MRP</th><th>Price</th></tr>`
+      : `<tr><th>#</th><th>Item</th><th>Barcode</th><th>Qty</th><th>Buy Price</th><th>Sell Price</th><th>Profit/Unit</th></tr>`;
+
+    const tbodyHtml = customerOnly
+      ? list.map((s, i) => `<tr><td>${i+1}</td><td>${s.name}</td><td>${s.barcode || '-'}</td><td>${s.qty}</td><td>Rs.${Number(s.mrp || s.sell || 0).toFixed(2)}</td><td>Rs.${Number(s.sell || 0).toFixed(2)}</td></tr>`).join("")
+      : list.map((s, i) => `<tr class="${s.qty <= threshold ? 'low' : ''}"><td>${i+1}</td><td>${s.name}</td><td>${s.barcode || '-'}</td><td>${s.qty}</td><td>Rs.${Number(s.buy || 0).toFixed(2)}</td><td>Rs.${Number(s.sell || 0).toFixed(2)}</td><td>Rs.${(Number(s.sell || 0) - Number(s.buy || 0)).toFixed(2)}</td></tr>`).join("");
+
+    const titleText = customerOnly
+      ? `DiGi HuB - Customer Price List (${getTodayKey()})`
+      : (includeTotals ? `DiGi HuB - Stock Valuation Report (${getTodayKey()})` : `DiGi HuB - Stock List (${getTodayKey()})`);
+
+    const htmlContent = `<html><head><title>${titleText}</title>
       <style>
-        body{font-family:sans-serif;padding:20px;}
-        table{width:100%;border-collapse:collapse;margin-top:12px}
-        th,td{border:1px solid #ccc;padding:8px;text-align:left}
+        body{font-family:sans-serif;padding:20px;color:#0f172a;}
+        h2{margin:0 0 12px;}
+        .sum-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0 16px;}
+        .sum-box{border:1px solid #cbd5e1;border-radius:8px;padding:10px;background:#f8fafc;text-align:center;}
+        .sum-box span{display:block;font-size:11px;color:#475569;text-transform:uppercase;font-weight:700;}
+        .sum-box strong{display:block;font-size:15px;margin-top:4px;color:#0f172a;}
+        table{width:100%;border-collapse:collapse;margin-top:10px}
+        th,td{border:1px solid #ccc;padding:8px;text-align:left;font-size:13px;}
         th{background:#0f172a;color:#fff}
         .low{background:#fee2e2}
       </style></head><body>
-      <h2>DiGi HuB - Stock List (${getTodayKey()})</h2>
-      <table><thead><tr><th>#</th><th>Item</th><th>Barcode</th><th>Qty</th><th>Buy Price</th><th>Sell Price</th><th>Profit/Unit</th></tr></thead>
-      <tbody>${list.map((s, i) => `<tr class="${s.qty <= threshold ? 'low' : ''}"><td>${i+1}</td><td>${s.name}</td><td>${s.barcode || '-'}</td><td>${s.qty}</td><td>Rs.${s.buy}</td><td>Rs.${s.sell}</td><td>Rs.${(s.sell-s.buy).toFixed(2)}</td></tr>`).join("")}</tbody></table>
-
-
-
-
-</body></html>`;
+      <h2>${titleText}</h2>
+      ${summaryHtml}
+      <table><thead>${theadHtml}</thead>
+      <tbody>${tbodyHtml}</tbody></table>
+      ${summaryHtml}
+    </body></html>`;
     const win = window.open("", "_blank", "width=850,height=650");
     if (win) {
       win.document.open();
@@ -4168,23 +4441,57 @@
       win.focus();
       setTimeout(() => { win.print(); }, 350);
     } else {
-      exportStockPDF();
+      exportStockPDF(includeTotals);
     }
   }
 
-  function exportStockPDF() {
+  function exportStockPDF(includeTotals = false) {
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF();
     const list = getFilteredStocks();
-    doc.setFontSize(15); doc.text(`DiGi HuB - Stock List (${getTodayKey()})`, 14, 18);
-    drawSimplePdfTable(
+    const sum = computeStockSummary(list);
+    const title = includeTotals
+      ? `DiGi HuB - Stock Valuation Report (${getTodayKey()})`
+      : `DiGi HuB - Stock List (${getTodayKey()})`;
+    doc.setFontSize(15);
+    doc.setTextColor(15, 23, 42);
+    doc.text(title, 14, 18);
+
+    const endY = drawSimplePdfTable(
       doc,
       ["#", "Item", "Stock Qty", "Buy Price", "Sell Price", "Profit/Unit"],
-      list.map((s, i) => [i + 1, s.name, s.qty, `Rs.${s.buy}`, `Rs.${s.sell}`, `Rs.${(s.sell - s.buy).toFixed(2)}`]),
+      list.map((s, i) => [i + 1, s.name, s.qty, `Rs.${Number(s.buy || 0).toFixed(2)}`, `Rs.${Number(s.sell || 0).toFixed(2)}`, `Rs.${(Number(s.sell || 0) - Number(s.buy || 0)).toFixed(2)}`]),
       25,
       [15, 23, 38]
     );
-    doc.save(`DiGiHuB_Stock_${getTodayKey().replace(/\//g, "-")}.pdf`);
+
+    if (includeTotals) {
+      const pageW = doc.internal.pageSize.getWidth();
+      const pageH = doc.internal.pageSize.getHeight();
+      let y = endY + 8;
+      if (y > pageH - 42) {
+        doc.addPage();
+        y = 18;
+      }
+      doc.setFillColor(240, 249, 255);
+      doc.setDrawColor(14, 165, 233);
+      doc.rect(12, y - 4, pageW - 24, 30, "FD");
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(10.5);
+      doc.setTextColor(15, 23, 42);
+      doc.text("STOCK TOTAL SUMMARY", 16, y + 2);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(9.5);
+      doc.text(`Total Items: ${sum.itemCount}   |   Total Stock Qty: ${sum.totalQty}`, 16, y + 10);
+      doc.text(`Total Fund (Buy Value): Rs. ${sum.totalBuy.toFixed(2)}`, 16, y + 17);
+      doc.text(`Total Expected Profit: Rs. ${sum.totalProfit.toFixed(2)}`, pageW / 2 + 4, y + 17);
+      doc.setFont("helvetica", "bold");
+      doc.setTextColor(2, 132, 199);
+      doc.text(`Total Selling Value (Fund + Profit): Rs. ${sum.totalSell.toFixed(2)}`, 16, y + 23);
+    }
+
+    const suffix = includeTotals ? "Stock_With_Totals" : "Stock_List";
+    doc.save(`DiGiHuB_${suffix}_${getTodayKey().replace(/\//g, "-")}.pdf`);
   }
 
   // --- QUICK STOCK SALE ---

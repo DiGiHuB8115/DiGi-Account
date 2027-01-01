@@ -1,12 +1,11 @@
-DiGi HuB – Complete Update v95
+DiGi HuB - Updated Code.gs
+==========================
 
-Files included: index.html, sw.js, manifest.json, icon-192.png, icon-512.png.
+എന്തൊക്കെ മാറ്റങ്ങളാണ് വരുത്തിയിരിക്കുന്നത്?
+1. Auto Name-Based Barcode: ഗൂഗിൾ ഷീറ്റിൽ നേരിട്ട് ചേർക്കുന്ന സാധനങ്ങൾക്ക് ബാർകോഡ് ഇല്ലെങ്കിൽ, സാധനത്തിന്റെ പേര് വെച്ച് ഓട്ടോമാറ്റിക് ആയി ബാർകോഡ് ക്രിയേറ്റ് ചെയ്ത് ഷീറ്റിൽ സേവ് ചെയ്യും.
+2. Zero Duplicates Fix: ഷീറ്റിൽ നേരിട്ട് ചേർക്കുന്ന സാധനങ്ങൾക്ക് ID ഇല്ലാത്തതിനാലാണ് ആപ്പ് തുറക്കുമ്പോൾ ഡബിൾ ആയി വന്നിരുന്നത്. ഇനി `ensureStockIdsAndBarcodes()` + `mergeStocksSafely()` വഴി എല്ലാ മാനുവൽ എൻട്രികൾക്കും സ്ഥിരമായ ID ലഭിക്കുകയും ഡ്യൂപ്ലിക്കേറ്റുകൾ പൂർണ്ണമായും ഒഴിവാകുകയും ചെയ്യും.
 
-Fixes included in v95:
-1. Fixed Premature "No Barcode" Popup When Selecting Suggested Item:
-   - Previously, tapping/clicking a suggested stock item after typing 2–3 letters triggered the input's `blur` event before the selection finished, causing a false "barcode not found" confirm dialog for those 3 letters.
-   - Suggestion items now select instantly on touch/pointer/mouse down, populating the full item name, barcode, MRP, purchase price, sell price, and green Stock badge in one tap without any false popup.
-   - The barcode prompt now waits safely and checks existing stock before ever asking.
-2. All v90–v94 Fixes Included:
-   - Instant single-green Stock Qty badge, 3D Trash Bin & Close X icons, empty MRP/Purchase/Sell fields (no default 0), duplicate/overwrite protection, desktop autocomplete, 30-min auto-backup, and Two-Way Sync.
-   - Code.gs (Apps Script) unchanged.
+എങ്ങനെ അപ്ഡേറ്റ് ചെയ്യാം?
+1. Google Sheet > Extensions > Apps Script തുറക്കുക.
+2. പഴയ Code.gs മുഴുവൻ മാറ്റി ഈ പുതിയ Code.gs പേസ്റ്റ് ചെയ്ത് Save ചെയ്യുക.
+3. Deploy > Manage deployments > Edit (പെൻസിൽ ഐക്കൺ) > Version: New version > Deploy ക്ലിക്ക് ചെയ്യുക.
