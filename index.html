@@ -1510,7 +1510,7 @@
         <div class="input-with-eye">
           <div class="autocomplete-wrapper">
             <input type="text" id="cartItemName" placeholder="സ്റ്റോക്ക് പേര് / നമ്പർ..." autocomplete="off"
-                   oninput="filterStock('cartItemName', 'cart-autocomplete-list', 'cartItemRate', null, 'cartPhotoBtn')" />
+                   oninput="filterStock('cartItemName', 'cart-autocomplete-list', 'cartItemRate', null, 'cartPhotoBtn'); onCartItemNameManualInput(this.value);" />
             <div id="cart-autocomplete-list" class="autocomplete-list"></div>
           </div>
           <button type="button" id="cartPhotoBtn" class="cam-scan-btn" onclick="handleCartPhotoButton()" title="ക്യാമറ ഉപയോഗിച്ച് പ്രോഡക്റ്റ് ഫോട്ടോ എടുക്കുക" aria-label="Take product photo">
@@ -1543,7 +1543,7 @@
         </div>
       </div>
     </div>
-    <button type="button" class="btn-action btn-primary" style="margin-bottom:14px; padding:11px;" onclick="addToCart()">➕ ബില്ലിലേക്ക് ചേർക്കുക (Add to Bill)</button>
+    <button type="button" id="cartAddToBillBtn" class="btn-action btn-primary" style="display:none; margin-bottom:14px; padding:11px;" onclick="addToCart()">➕ ബില്ലിലേക്ക് ചേർക്കുക (Add to Bill)</button>
 
     <div class="cart-list" id="cartItemsList">
       <p style="text-align:center; color:var(--text-muted); padding:10px;">ബില്ലിൽ ഐറ്റംസ് ഒന്നും ചേർത്തിട്ടില്ല</p>
@@ -3677,6 +3677,12 @@
       if (window.cartPartyMode !== 'CustomerReturn' && item.qty < 1) { alert(`സ്റ്റോക്കിൽ ${item.name} ലഭ്യമല്ല!`); return; }
       const existing = cartItems.find(ci => ci.stockId === item.id);
       if (existing) {
+        const ok = confirm(`"${item.name}" ഓൾറെഡി ബില്ലിൽ ഉണ്ട് (നിലവിലെ എണ്ണം: ${existing.qty}).\nഇതിലേക്ക് 1 ക്വാണ്ടിറ്റി കൂടി ആഡ് ചെയ്യണോ?`);
+        if (!ok) {
+          document.getElementById("cartBarcode").value = "";
+          setCartAddBtnVisible(false);
+          return;
+        }
         existing.qty += 1;
         existing.total = +(existing.qty * existing.rate).toFixed(2);
         document.getElementById("cartItemQty").value = existing.qty;
@@ -3689,8 +3695,11 @@
       renderCart();
       syncSplitFromTotal("cart");
       document.getElementById("cartBarcode").value = "";
+      window._dhCartBarcodeFilling = true;
       document.getElementById("cartItemName").value = item.name;
       document.getElementById("cartItemRate").value = item.sell;
+      window._dhCartBarcodeFilling = false;
+      setCartAddBtnVisible(false);
       updatePhotoEyeBtn("cartPhotoBtn", item);
       const vpBtn = document.getElementById("cartViewSavedPhotoBtn");
       const stEl = document.getElementById("cartPhotoStatus");
@@ -4618,9 +4627,20 @@
 
   
   // --- MULTI-ITEM BILL (CART) ---
+  function setCartAddBtnVisible(show) {
+    const btn = document.getElementById("cartAddToBillBtn");
+    if (btn) btn.style.display = show ? "block" : "none";
+  }
+
+  function onCartItemNameManualInput(val) {
+    if (window._dhCartBarcodeFilling) return;
+    setCartAddBtnVisible(String(val || "").trim().length > 0);
+  }
+
   function openCartModal() {
     cartItems = [];
     renderCart();
+    setCartAddBtnVisible(false);
     document.getElementById("cartCustomer").value = "";
     const cd = document.getElementById("cartDate"); if (cd) cd.value = ddmmyyyyToIso(getTodayKey());
     const cs = document.getElementById("cartSupplier"); if (cs) cs.value = "";
@@ -4644,10 +4664,22 @@
     const unit = document.getElementById("cartQtyMode")?.value || "Piece";
     const existingCartItem = cartItems.find(ci => (stockItem && ci.stockId === stockItem.id) || ci.name.toLowerCase() === name.toLowerCase());
     if (existingCartItem) {
-      existingCartItem.qty = qty;
+      const ok = confirm(`"${existingCartItem.name}" ഓൾറെഡി ബില്ലിൽ ഉണ്ട് (നിലവിലെ എണ്ണം: ${existingCartItem.qty}).\nഇതിലേക്ക് ${qty} ക്വാണ്ടിറ്റി കൂടി ആഡ് ചെയ്യണോ?`);
+      if (!ok) {
+        document.getElementById("cartItemName").value = "";
+        document.getElementById("cartItemQty").value = 1;
+        document.getElementById("cartItemRate").value = "";
+        setCartAddBtnVisible(false);
+        return;
+      }
+      const nextQty = (Number(existingCartItem.qty) || 0) + qty;
+      if (stockItem && stockItem.qty < nextQty) {
+        alert(`സ്റ്റോക്കിൽ ${stockItem.qty} എണ്ണമേ ഉള്ളൂ!`); return;
+      }
+      existingCartItem.qty = nextQty;
       existingCartItem.unit = unit;
       existingCartItem.rate = rate;
-      existingCartItem.total = +(qty * rate).toFixed(2);
+      existingCartItem.total = +(nextQty * rate).toFixed(2);
       if (stockItem) existingCartItem.buy = Number(stockItem.buy) || 0;
     } else {
       cartItems.push({
@@ -4662,6 +4694,7 @@
     document.getElementById("cartItemQty").value = 1;
     if (document.getElementById("cartQtyMode")) document.getElementById("cartQtyMode").value = "Piece";
     document.getElementById("cartItemRate").value = "";
+    setCartAddBtnVisible(false);
     renderCart();
     syncSplitFromTotal("cart");
   }
@@ -7993,6 +8026,13 @@ window.openOcrBatchModal = function() { dhWizOpen(0); };
       if (item) {
         const existing = cartItems.find(ci => (item.id && ci.stockId === item.id) || String(ci.name || "").toUpperCase() === String(item.name || "").toUpperCase());
         if (existing) {
+          const ok = confirm(`"${item.name}" ഓൾറെഡി ബില്ലിൽ ഉണ്ട് (നിലവിലെ എണ്ണം: ${existing.qty}).\nഇതിലേക്ക് 1 ക്വാണ്ടിറ്റി കൂടി ആഡ് ചെയ്യണോ?`);
+          if (!ok) {
+            const bcEl = document.getElementById("cartBarcode");
+            if (bcEl) bcEl.value = "";
+            if (typeof setCartAddBtnVisible === "function") setCartAddBtnVisible(false);
+            return;
+          }
           const nextQty = (Number(existing.qty) || 0) + 1;
           if (item.qty < nextQty) { alert(`സ്റ്റോക്കിൽ ${item.qty} എണ്ണമേ ഉള്ളൂ!`); return; }
           existing.qty = nextQty;
@@ -8001,6 +8041,7 @@ window.openOcrBatchModal = function() { dhWizOpen(0); };
           if (typeof syncSplitFromTotal === "function") syncSplitFromTotal("cart");
           const bcEl = document.getElementById("cartBarcode");
           if (bcEl) bcEl.value = "";
+          if (typeof setCartAddBtnVisible === "function") setCartAddBtnVisible(false);
           return;
         }
       }
@@ -8021,11 +8062,18 @@ window.openOcrBatchModal = function() { dhWizOpen(0); };
       const stockItem = stocks.find(s => String(s.name || "").toUpperCase() === name);
       const existing = cartItems.find(ci => String(ci.name || "").toUpperCase() === name && Math.abs((Number(ci.rate)||0) - rate) < 0.01);
       if (existing) {
+        const ok = confirm(`"${existing.name}" ഓൾറെഡി ബില്ലിൽ ഉണ്ട് (നിലവിലെ എണ്ണം: ${existing.qty}).\nഇതിലേക്ക് ${qty} ക്വാണ്ടിറ്റി കൂടി ആഡ് ചെയ്യണോ?`);
+        if (!ok) {
+          nameEl.value = ""; qtyEl.value = "1"; rateEl.value = "";
+          if (typeof setCartAddBtnVisible === "function") setCartAddBtnVisible(false);
+          return;
+        }
         const nextQty = (Number(existing.qty) || 0) + qty;
         if (stockItem && stockItem.qty < nextQty) { alert(`സ്റ്റോക്കിൽ ${stockItem.qty} എണ്ണമേ ഉള്ളൂ!`); return; }
         existing.qty = nextQty;
         existing.total = +(nextQty * existing.rate).toFixed(2);
         nameEl.value = ""; qtyEl.value = "1"; rateEl.value = "";
+        if (typeof setCartAddBtnVisible === "function") setCartAddBtnVisible(false);
         renderCart();
         if (typeof syncSplitFromTotal === "function") syncSplitFromTotal("cart");
         return;
@@ -8485,6 +8533,13 @@ window.openOcrBatchModal = function() { dhWizOpen(0); };
           if (item.qty < 1) { alert(`സ്റ്റോക്കിൽ ${item.name} ലഭ്യമല്ല!`); return; }
           const existing = cartItems.find(ci => ci.stockId === item.id);
           if (existing) {
+            const ok = confirm(`"${item.name}" ഓൾറെഡി ബില്ലിൽ ഉണ്ട് (നിലവിലെ എണ്ണം: ${existing.qty}).\nഇതിലേക്ക് 1 ക്വാണ്ടിറ്റി കൂടി ആഡ് ചെയ്യണോ?`);
+            if (!ok) {
+              const bcEl = document.getElementById("cartBarcode");
+              if (bcEl) bcEl.value = "";
+              if (typeof setCartAddBtnVisible === "function") setCartAddBtnVisible(false);
+              return;
+            }
             existing.qty = (Number(existing.qty) || 0) + 1;
             existing.total = +(existing.qty * existing.rate).toFixed(2);
           } else {
@@ -8494,6 +8549,7 @@ window.openOcrBatchModal = function() { dhWizOpen(0); };
           if (typeof syncSplitFromTotal === "function") syncSplitFromTotal("cart");
           const bcEl = document.getElementById("cartBarcode");
           if (bcEl) bcEl.value = "";
+          if (typeof setCartAddBtnVisible === "function") setCartAddBtnVisible(false);
         });
         return;
       }
