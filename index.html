@@ -1150,12 +1150,15 @@
     <div class="glass">
       <div class="panel-title">
         <span>📊 Daily / Monthly / Yearly Reports</span>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <select id="reportType" onchange="renderReportPreview()" style="width:auto; padding:8px 14px; font-size:0.92rem;">
-            <option value="daily">ഇന്നത്തെ റിപ്പോർട്ട് (Daily)</option>
-            <option value="monthly">ഈ മാസത്തെ റിപ്പോർട്ട് (Monthly)</option>
-            <option value="yearly">ഈ വർഷത്തെ റിപ്പോർട്ട് (Yearly)</option>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <select id="reportType" onchange="onReportTypeChange()" style="width:auto; padding:8px 14px; font-size:0.92rem;">
+            <option value="daily">ദിവസ റിപ്പോർട്ട് (Daily)</option>
+            <option value="monthly">മാസ റിപ്പോർട്ട് (Monthly)</option>
+            <option value="yearly">വർഷ റിപ്പോർട്ട് (Yearly)</option>
           </select>
+          <input type="date" id="reportDateInput" onchange="renderReportPreview()" style="width:auto; padding:7px 10px; font-size:0.9rem;" title="തീയതി തിരഞ്ഞെടുക്കുക" />
+          <input type="month" id="reportMonthInput" onchange="renderReportPreview()" style="width:auto; padding:7px 10px; font-size:0.9rem; display:none;" title="മാസം തിരഞ്ഞെടുക്കുക" />
+          <input type="number" id="reportYearInput" min="2000" max="2100" onchange="renderReportPreview()" oninput="renderReportPreview()" style="width:92px; padding:7px 10px; font-size:0.9rem; display:none;" title="വർഷം നൽകുക" />
           <button class="btn-secondary" onclick="printReport()">🖨️ Print</button>
           <button class="btn-secondary" onclick="exportReportPDF()">📄 PDF</button>
         </div>
@@ -3933,7 +3936,7 @@
 
       if (a.type === "Income") {
         totIn += amt;
-        const entryProfit = (a.profit !== undefined && a.profit !== null) ? prof : amt;
+        const entryProfit = getEntryProfitImpact(a);
         totProf += entryProfit;
         if (a.date === today) { tIn += amt; tProf += entryProfit; }
         if (splitObj) {
@@ -3946,8 +3949,9 @@
         }
       } else if (a.type === "Expense") {
         totOut += amt;
-        totProf -= amt;
-        if (a.date === today) { tOut += amt; tProf -= amt; }
+        const expProfImpact = getEntryProfitImpact(a);
+        totProf += expProfImpact;
+        if (a.date === today) { tOut += amt; tProf += expProfImpact; }
         if (splitObj) {
           walletBal -= splitObj.cash;
           bankBal -= splitObj.qr;
@@ -4003,7 +4007,7 @@
       if (a.type === "Income" || a.type === "Cash In") { badgeCls = "badge-in"; prefix = "+"; }
       else if (a.type === "Transfer") { badgeCls = "badge-transfer"; prefix = "⇄ "; }
 
-      const showProf = a.type === "Income" ? formatINR(a.profit || a.amount) : (a.type === "Expense" ? `-${formatINR(a.amount)}` : "-");
+      const _pImp = getEntryProfitImpact(a); const showProf = (a.type === "Income" || a.type === "Expense") ? (_pImp < 0 ? `-${formatINR(Math.abs(_pImp))}` : formatINR(_pImp)) : "-";
 
       return `
       <tr>
@@ -4774,7 +4778,8 @@
         itemMode = `Split (Cash:${ic} | QR:${iq})`;
       }
       if (isCustReturn) {
-        addAccountRecord("Expense", `Return: ${c.name} (x${c.qty})`, note, itemMode, c.total, 0, false);
+        const retProfitLoss = -((Number(c.rate) - Number(c.buy || 0)) * Number(c.qty));
+        addAccountRecord("Expense", `Return: ${c.name} (x${c.qty})`, note, itemMode, c.total, +retProfitLoss.toFixed(2), false);
       } else {
         addAccountRecord("Income", `${c.name} (x${c.qty})`, note, itemMode, c.total, (c.rate - c.buy) * c.qty, false);
       }
@@ -4954,66 +4959,229 @@
   }
 
   // --- REPORTS ---
-  function getReportData() {
+  function getEntryProfitImpact(a) {
+    if (!a) return 0;
+    const amt = Number(a.amount) || 0;
+    const prof = (a.profit !== undefined && a.profit !== null && a.profit !== "") ? Number(a.profit) : NaN;
+    if (a.type === "Income") {
+      return !isNaN(prof) ? prof : amt;
+    }
+    if (a.type === "Expense") {
+      const catStr = String(a.cat || "").trim();
+      if (catStr.toLowerCase().startsWith("return:")) {
+        if (!isNaN(prof) && prof !== 0) {
+          return prof > 0 ? -prof : prof;
+        }
+        const m = catStr.match(/^return:\s*(.+?)\s*\(x([\d.]+)\)\s*$/i);
+        if (m) {
+          const itemName = m[1].trim().toLowerCase();
+          const qty = parseFloat(m[2]) || 1;
+          const st = stocks.find(s => String(s.name || "").trim().toLowerCase() === itemName);
+          if (st) {
+            const unitSell = qty > 0 ? (amt / qty) : amt;
+            return +(-((unitSell - (Number(st.buy) || 0)) * qty)).toFixed(2);
+          }
+        }
+        return 0;
+      }
+      return -amt;
+    }
+    return 0;
+  }
+
+  function initReportFilters() {
+    const ist = getISTNowParts();
+    const dEl = document.getElementById("reportDateInput");
+    const mEl = document.getElementById("reportMonthInput");
+    const yEl = document.getElementById("reportYearInput");
+    if (dEl && !dEl.value) dEl.value = `${ist.year}-${ist.month}-${ist.day}`;
+    if (mEl && !mEl.value) mEl.value = `${ist.year}-${ist.month}`;
+    if (yEl && !yEl.value) yEl.value = ist.year;
+  }
+
+  function onReportTypeChange() {
+    initReportFilters();
     const type = document.getElementById("reportType").value;
-    const now = new Date();
-    const dStr = String(now.getDate()).padStart(2, "0");
-    const mStr = String(now.getMonth() + 1).padStart(2, "0");
-    const yStr = String(now.getFullYear());
+    const dEl = document.getElementById("reportDateInput");
+    const mEl = document.getElementById("reportMonthInput");
+    const yEl = document.getElementById("reportYearInput");
+    if (dEl) dEl.style.display = type === "daily" ? "inline-block" : "none";
+    if (mEl) mEl.style.display = type === "monthly" ? "inline-block" : "none";
+    if (yEl) yEl.style.display = type === "yearly" ? "inline-block" : "none";
+    renderReportPreview();
+  }
+
+  function getReportPeriodLabel() {
+    initReportFilters();
+    const type = document.getElementById("reportType").value;
+    if (type === "daily") {
+      const val = document.getElementById("reportDateInput")?.value || "";
+      return val ? isoToDdmmyyyy(val) : getTodayKey();
+    }
+    if (type === "monthly") {
+      const val = document.getElementById("reportMonthInput")?.value || "";
+      if (val && val.includes("-")) {
+        const [y, m] = val.split("-");
+        return `${m}/${y}`;
+      }
+      const ist = getISTNowParts();
+      return `${ist.month}/${ist.year}`;
+    }
+    const yVal = (document.getElementById("reportYearInput")?.value || "").trim();
+    return yVal || getISTNowParts().year;
+  }
+
+  function getReportData() {
+    initReportFilters();
+    const type = document.getElementById("reportType").value;
+    let targetDate = getTodayKey();
+    let targetMonth = getISTNowParts().month;
+    let targetYear = getISTNowParts().year;
+
+    if (type === "daily") {
+      const dVal = document.getElementById("reportDateInput")?.value || "";
+      if (dVal) targetDate = isoToDdmmyyyy(dVal);
+    } else if (type === "monthly") {
+      const mVal = document.getElementById("reportMonthInput")?.value || "";
+      if (mVal && mVal.includes("-")) {
+        const [y, m] = mVal.split("-");
+        targetYear = y;
+        targetMonth = m.padStart(2, "0");
+      }
+    } else {
+      const yVal = (document.getElementById("reportYearInput")?.value || "").trim();
+      if (yVal) targetYear = yVal;
+    }
+
     return accounts.filter(a => {
-      const parts = a.date.split("/");
+      const normDate = normalizeDateKey(a.date);
+      const parts = normDate.split("/");
       if (parts.length !== 3) return false;
-      if (type === "daily") return a.date === `${dStr}/${mStr}/${yStr}`;
-      if (type === "monthly") return parts[1] === mStr && parts[2] === yStr;
-      return parts[2] === yStr;
+      if (type === "daily") return normDate === targetDate;
+      if (type === "monthly") return parts[1] === targetMonth && parts[2] === targetYear;
+      return parts[2] === targetYear;
     });
   }
 
   function renderReportPreview() {
+    initReportFilters();
+    const type = document.getElementById("reportType")?.value || "daily";
+    const dEl = document.getElementById("reportDateInput");
+    const mEl = document.getElementById("reportMonthInput");
+    const yEl = document.getElementById("reportYearInput");
+    if (dEl) dEl.style.display = type === "daily" ? "inline-block" : "none";
+    if (mEl) mEl.style.display = type === "monthly" ? "inline-block" : "none";
+    if (yEl) yEl.style.display = type === "yearly" ? "inline-block" : "none";
+
     const list = getReportData();
     let rIn = 0, rOut = 0, rProf = 0;
     list.forEach(a => {
       const amt = Number(a.amount) || 0;
-      const prof = Number(a.profit) || 0;
       if (a.type === "Income") {
         rIn += amt;
-        rProf += (a.profit !== undefined && a.profit !== null) ? prof : amt;
+        rProf += getEntryProfitImpact(a);
       } else if (a.type === "Expense") {
         rOut += amt;
-        rProf -= amt;
+        rProf += getEntryProfitImpact(a);
       }
     });
     document.getElementById("repIn").textContent = formatINR(rIn);
     document.getElementById("repOut").textContent = formatINR(rOut);
     document.getElementById("repProfit").textContent = formatINR(rProf);
 
-    document.getElementById("reportTableBody").innerHTML = list.map(a => `
+    document.getElementById("reportTableBody").innerHTML = list.map(a => {
+      const pImp = getEntryProfitImpact(a);
+      const pText = (a.type === "Income" || a.type === "Expense")
+        ? (pImp < 0 ? `-${formatINR(Math.abs(pImp))}` : formatINR(pImp))
+        : "-";
+      return `
       <tr>
-        <td>${a.date}</td>
+        <td>${normalizeDateKey(a.date)}</td>
         <td><span class="badge ${a.type === 'Income' ? 'badge-in' : 'badge-out'}">${a.type}</span></td>
         <td><strong>${a.cat}</strong></td>
         <td>${a.note || "-"}</td>
         <td>${a.mode}</td>
         <td>${formatINR(a.amount)}</td>
-        <td style="color:${a.type === 'Expense' ? 'var(--expense-bright)' : 'var(--primary)'}">${a.type === 'Income' ? formatINR(a.profit || a.amount) : (a.type === 'Expense' ? `-${formatINR(a.amount)}` : '-')}</td>
-      </tr>`).join("") || `<tr><td colspan="7" style="text-align:center;color:var(--text-muted)">ഈ കാലയളവിൽ വിവരങ്ങൾ ഇല്ല</td></tr>`;
+        <td style="color:${pImp < 0 ? 'var(--expense-bright)' : 'var(--primary)'}">${pText}</td>
+      </tr>`;
+    }).join("") || `<tr><td colspan="7" style="text-align:center;color:var(--text-muted)">ഈ കാലയളവിൽ വിവരങ്ങൾ ഇല്ല</td></tr>`;
   }
 
-    function printReport() {
+  function printReport() {
     const list = getReportData();
     const title = document.getElementById("reportType").selectedOptions[0].text;
-    const htmlContent = `<html><head><title>DiGi HuB Report</title>
+    const periodLabel = getReportPeriodLabel();
+    let rIn = 0, rOut = 0, rProf = 0;
+    list.forEach(a => {
+      const amt = Number(a.amount) || 0;
+      if (a.type === "Income") { rIn += amt; rProf += getEntryProfitImpact(a); }
+      else if (a.type === "Expense") { rOut += amt; rProf += getEntryProfitImpact(a); }
+    });
+    const htmlContent = `<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>DiGi HuB Report - ${periodLabel}</title>
       <style>
-        body{font-family:sans-serif;padding:20px;}
-        table{width:100%;border-collapse:collapse;margin-top:12px}
-        th,td{border:1px solid #ccc;padding:8px;text-align:left}
-        th{background:#0f172a;color:#fff}
+        @page { size: A4 portrait; margin: 10mm; }
+        * { box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; margin: 0; padding: 12px; color: #0f172a; background: #fff; font-size: 11px; }
+        .rep-head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid #0f172a; padding-bottom: 6px; margin-bottom: 10px; }
+        .rep-head h2 { margin: 0; font-size: 15px; }
+        .rep-head span { font-size: 11px; color: #475569; font-weight: 600; }
+        .sum-row { display: flex; gap: 8px; margin-bottom: 10px; }
+        .sum-box { flex: 1; border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px 8px; background: #f8fafc; text-align: center; }
+        .sum-box small { display: block; font-size: 10px; color: #475569; text-transform: uppercase; font-weight: 700; }
+        .sum-box strong { display: block; font-size: 13px; margin-top: 2px; }
+        table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+        th, td { border: 1px solid #cbd5e1; padding: 5px 6px; text-align: left; vertical-align: top; word-wrap: break-word; overflow-wrap: break-word; font-size: 10.5px; }
+        th { background: #0f172a; color: #fff; font-weight: 700; }
+        tr:nth-child(even) td { background: #f8fafc; }
+        .col-date { width: 11%; }
+        .col-type { width: 9%; }
+        .col-cat { width: 28%; }
+        .col-note { width: 20%; }
+        .col-mode { width: 10%; }
+        .col-amt { width: 11%; text-align: right; }
+        .col-prof { width: 11%; text-align: right; }
+        @media print {
+          body { padding: 0; }
+          tr { page-break-inside: avoid; }
+        }
       </style></head><body>
-      <h2>DiGi HuB - ${title} (${getTodayKey()})</h2>
-      <table><thead><tr><th>Date</th><th>Type</th><th>Details</th><th>Note</th><th>Mode</th><th>Amount</th><th>Profit</th></tr></thead>
-      <tbody>${list.map(a => `<tr><td>${a.date}</td><td>${a.type}</td><td>${a.cat}</td><td>${a.note||'-'}</td><td>${a.mode}</td><td>Rs.${a.amount}</td><td>${a.type === 'Income' ? 'Rs.' + (a.profit || a.amount) : (a.type === 'Expense' ? '-Rs.' + a.amount : '-')}</td></tr>`).join("")}</tbody></table>
-</body></html>`;
-    const win = window.open("", "_blank", "width=850,height=650");
+      <div class="rep-head">
+        <h2>DiGi HuB - ${title}</h2>
+        <span>Period: ${periodLabel}</span>
+      </div>
+      <div class="sum-row">
+        <div class="sum-box"><small>Report IN</small><strong style="color:#15803d;">Rs.${rIn.toFixed(2)}</strong></div>
+        <div class="sum-box"><small>Report OUT</small><strong style="color:#b91c1c;">Rs.${rOut.toFixed(2)}</strong></div>
+        <div class="sum-box"><small>Report Profit</small><strong style="color:#0369a1;">Rs.${rProf.toFixed(2)}</strong></div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th class="col-date">Date</th>
+            <th class="col-type">Type</th>
+            <th class="col-cat">Details</th>
+            <th class="col-note">Note</th>
+            <th class="col-mode">Mode</th>
+            <th class="col-amt">Amount</th>
+            <th class="col-prof">Profit</th>
+          </tr>
+        </thead>
+        <tbody>${list.map(a => {
+          const pImp = getEntryProfitImpact(a);
+          const pStr = (a.type === 'Income' || a.type === 'Expense') ? (pImp < 0 ? `-Rs.${Math.abs(pImp).toFixed(2)}` : `Rs.${pImp.toFixed(2)}`) : '-';
+          return `<tr>
+            <td class="col-date">${normalizeDateKey(a.date)}</td>
+            <td class="col-type">${a.type}</td>
+            <td class="col-cat">${a.cat}</td>
+            <td class="col-note">${a.note || '-'}</td>
+            <td class="col-mode">${a.mode}</td>
+            <td class="col-amt">Rs.${Number(a.amount || 0).toFixed(2)}</td>
+            <td class="col-prof">${pStr}</td>
+          </tr>`;
+        }).join("") || `<tr><td colspan="7" style="text-align:center;">No records for this period</td></tr>`}</tbody>
+      </table>
+    </body></html>`;
+    const win = window.open("", "_blank", "width=900,height=700");
     if (win) {
       win.document.open();
       win.document.write(htmlContent);
@@ -5027,18 +5195,32 @@
 
   function exportReportPDF() {
     const { jsPDF } = window.jspdf;
-    const doc = new jsPDF();
+    const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
     const list = getReportData();
     const title = document.getElementById("reportType").value.toUpperCase();
-    doc.setFontSize(15); doc.text(`DiGi HuB - ${title} REPORT (${getTodayKey()})`, 14, 18);
+    const periodLabel = getReportPeriodLabel();
+    let rIn = 0, rOut = 0, rProf = 0;
+    list.forEach(a => {
+      const amt = Number(a.amount) || 0;
+      if (a.type === "Income") { rIn += amt; rProf += getEntryProfitImpact(a); }
+      else if (a.type === "Expense") { rOut += amt; rProf += getEntryProfitImpact(a); }
+    });
+    doc.setFontSize(14);
+    doc.text(`DiGi HuB - ${title} REPORT (${periodLabel})`, 12, 16);
+    doc.setFontSize(9.5);
+    doc.text(`IN: Rs.${rIn.toFixed(2)}   |   OUT: Rs.${rOut.toFixed(2)}   |   PROFIT: Rs.${rProf.toFixed(2)}`, 12, 22);
     drawSimplePdfTable(
       doc,
       ["Date", "Type", "Details", "Note", "Mode", "Amount", "Profit"],
-      list.map(a => [a.date, a.type, a.cat, a.note || "-", a.mode, `Rs.${a.amount}`, a.type === 'Income' ? `Rs.${a.profit || a.amount}` : (a.type === 'Expense' ? `-Rs.${a.amount}` : '-')]),
-      25,
+      list.map(a => {
+        const pImp = getEntryProfitImpact(a);
+        const pStr = (a.type === 'Income' || a.type === 'Expense') ? (pImp < 0 ? `-Rs.${Math.abs(pImp).toFixed(2)}` : `Rs.${pImp.toFixed(2)}`) : '-';
+        return [normalizeDateKey(a.date), a.type, a.cat, a.note || "-", a.mode, `Rs.${Number(a.amount || 0).toFixed(2)}`, pStr];
+      }),
+      27,
       [15, 23, 38]
     );
-    doc.save(`DiGiHuB_${title}_Report.pdf`);
+    doc.save(`DiGiHuB_${title}_Report_${periodLabel.replace(/\//g, "-")}.pdf`);
   }
 
   // --- USERS ---
