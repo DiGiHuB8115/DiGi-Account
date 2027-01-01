@@ -1364,13 +1364,11 @@
       </div>
       <div>
         <label>Quantity</label>
-        <div id="cartStockBalancePreview" aria-live="polite" style="display:none;margin:2px 0 6px;padding:0;border:0;border-radius:0;background:transparent;font-size:.82rem;line-height:1.45;pointer-events:none;user-select:none;color:var(--text-muted)">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:5px 12px;flex-wrap:wrap;width:100%">
-            <span>📦 Available Stock: <strong id="cartStockCurrent" style="color:#fbbf24">—</strong></span>
-            <span>Balance: <strong id="cartStockRemaining" style="color:#34d399">—</strong></span>
-          </div>
+        <div id="cartStockBalancePreview" style="display:none;margin:4px 0 7px;padding:7px 10px;border:1px solid rgba(148,163,184,.28);border-radius:10px;background:rgba(2,6,23,.48);font-size:.82rem;pointer-events:none;user-select:none">
+          <div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span>📦 Available stock</span><strong id="cartStockCurrent">—</strong><span style="color:#fbbf24">Bill quantity <b id="cartStockBillQty">—</b></span></div>
         </div>
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><input type="number" id="cartItemQty" value="1" min="0.01" step="any" aria-label="Enter quantity" placeholder="Enter quantity" style="flex:1;min-width:75px" oninput="onCartQtyInputSync()" onchange="onCartQtyInputSync()" /><select id="cartQtyMode" aria-label="Select unit" style="max-width:125px;min-width:112px"><option value="Piece">Piece</option><option value="Carton">Carton</option><option value="Dozen">Dozen</option><option value="Kg">Kg</option><option value="Gram">Gram</option><option value="Litre">Litre</option><option value="ml">ml</option><option value="Box">Box</option><option value="Pack">Pack</option><option value="Set">Set</option></select></div>
+        <div style="display:none;justify-content:space-between;gap:8px;align-items:center;margin-top:7px;padding:7px 10px;border-radius:10px;background:rgba(16,185,129,.08);color:#34d399;font-size:.84rem;pointer-events:none;user-select:none" id="cartStockBalanceBottom"><span>✅ ബാക്കി സ്റ്റോക്ക് (Expected Balance)</span><strong id="cartStockRemaining">—</strong></div>
         <span id="cartStockOutgoing" style="display:none">—</span>
       </div>
       <div>
@@ -4247,14 +4245,19 @@
       const div = document.createElement("div");
       div.className = "autocomplete-item";
       div.innerHTML = `<span><strong>${item.name}</strong> <small>(ബാക്കി: ${item.qty})</small></span><span style="color:var(--primary)">${formatINR(item.sell)}</span>`;
-      div.onclick = () => {
+      const selectItem = (e) => {
+        if (e) e.preventDefault();
         input.value = item.name;
-        document.getElementById(rateInputId).value = item.sell;
+        const rateEl = document.getElementById(rateInputId);
+        if (rateEl) rateEl.value = item.sell;
         list.style.display = "none";
         updatePhotoEyeBtn(eyeBtnId, item);
         if (callback) callback();
-        syncSplitFromTotal("qs");
+        try { syncSplitFromTotal(inputId.startsWith("cart") ? "cart" : "qs"); } catch (_) {}
+        input.dispatchEvent(new Event("input", { bubbles: true }));
       };
+      div.onmousedown = selectItem;
+      div.onclick = selectItem;
       list.appendChild(div);
     });
     list.style.display = "block";
@@ -5908,6 +5911,22 @@ function confirmSupplierInvoicePopup() {
 }
 
 // Add single item to the current invoice bill (NOT directly to stock)
+let editingBillItemIdx = -1;
+
+function resetStockBillItemInputs() {
+  editingBillItemIdx = -1;
+  ["siBarcode", "siName", "siQty", "siMrp", "siPurchasePrice", "siSellingPrice"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = "";
+  });
+  if (typeof stockAddPreviewUrl !== "undefined") stockAddPreviewUrl = "";
+  const st = document.getElementById("siPhotoStatus"); if (st) st.innerHTML = "";
+  const vb = document.getElementById("siViewPhotoBtn"); if (vb) vb.style.display = "none";
+  const addBtn = document.querySelector('button[onclick="addCurrentItemToStockBill()"]');
+  if (addBtn) addBtn.textContent = "➕ ബില്ലിലേക്ക് ഈ ഐറ്റം ചേർക്കുക (Add to Bill)";
+  if (typeof calcStockAddProfit === "function") calcStockAddProfit();
+}
+
 function addCurrentItemToStockBill() {
   const name = (document.getElementById("siName")?.value || "").trim();
   const qty = parseFloat(document.getElementById("siQty")?.value) || 0;
@@ -5923,33 +5942,68 @@ function addCurrentItemToStockBill() {
   const gstRate = gstEnabled ? (parseFloat(document.getElementById("siGstRateSelect")?.value) || 0) : 0;
   const photoUrl = (typeof stockAddPreviewUrl !== "undefined" ? stockAddPreviewUrl : "") || "";
 
-  currentBillItems.push({
+  // Prevent duplicate item in the same bill (unless editing that exact item)
+  const dupIdx = currentBillItems.findIndex((it, idx) =>
+    idx !== editingBillItemIdx && (it.name || "").trim().toLowerCase() === name.toLowerCase()
+  );
+  if (dupIdx >= 0) {
+    alert(`"${name}" ഇതിനകം ഈ ബില്ലിൽ ചേർത്തിട്ടുണ്ട്! മാറ്റം വരുത്താൻ താഴെയുള്ള ലിസ്റ്റിലെ ✏️ (Edit) ബട്ടൺ ക്ലിക്ക് ചെയ്യുക.`);
+    return;
+  }
+
+  const itemObj = {
     name, barcode, qty, mrp, buy, sell,
     unit: (typeof stockSelectedUnit !== "undefined" ? stockSelectedUnit : "Piece"),
     qtyPerUnit: (typeof stockQtyPerUnit !== "undefined" ? stockQtyPerUnit : 1),
     buyPriceMode: (typeof stockBuyPriceMode !== "undefined" ? stockBuyPriceMode : "UNIT"),
     gstEnabled, gstRate, photoUrl,
     total: +(qty * buy * (1 + gstRate / 100)).toFixed(2)
-  });
+  };
 
-  // Clear only item entry fields, keep Supplier / Invoice / Date!
-  ["siBarcode", "siName", "siQty", "siMrp", "siPurchasePrice", "siSellingPrice"].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.value = "";
-  });
-  if (typeof stockAddPreviewUrl !== "undefined") stockAddPreviewUrl = "";
-  const st = document.getElementById("siPhotoStatus"); if (st) st.innerHTML = "";
-  const vb = document.getElementById("siViewPhotoBtn"); if (vb) vb.style.display = "none";
-  if (typeof calcStockAddProfit === "function") calcStockAddProfit();
+  if (editingBillItemIdx >= 0 && editingBillItemIdx < currentBillItems.length) {
+    currentBillItems[editingBillItemIdx] = itemObj;
+  } else {
+    currentBillItems.push(itemObj);
+  }
 
+  resetStockBillItemInputs();
   renderCurrentBillItems();
   autoSaveStockDraft();
+  renderMultiBillTabsBar();
+  setTimeout(() => document.getElementById("siName")?.focus(), 40);
+}
+
+function editCurrentBillItem(idx) {
+  const it = currentBillItems[idx];
+  if (!it) return;
+  editingBillItemIdx = idx;
+  if (document.getElementById("siBarcode")) document.getElementById("siBarcode").value = it.barcode || "";
+  if (document.getElementById("siName")) document.getElementById("siName").value = it.name || "";
+  if (document.getElementById("siQty")) document.getElementById("siQty").value = it.qty || "";
+  if (document.getElementById("siMrp")) document.getElementById("siMrp").value = it.mrp || "";
+  if (document.getElementById("siPurchasePrice")) document.getElementById("siPurchasePrice").value = it.buy || "";
+  if (document.getElementById("siSellingPrice")) document.getElementById("siSellingPrice").value = it.sell || "";
+  const gt = document.getElementById("siGstToggle");
+  const gs = document.getElementById("siGstRateSelect");
+  if (gt && gs) {
+    gt.checked = !!it.gstEnabled;
+    gs.disabled = !it.gstEnabled;
+    gs.value = it.gstEnabled ? String(it.gstRate || 0) : "0";
+  }
+  if (typeof calcStockAddProfit === "function") calcStockAddProfit();
+  const addBtn = document.querySelector('button[onclick="addCurrentItemToStockBill()"]');
+  if (addBtn) addBtn.textContent = "💾 മാറ്റം സേവ് ചെയ്യുക (Update Item)";
+  document.getElementById("siName")?.focus();
 }
 
 function removeCurrentBillItem(idx) {
+  if (idx < 0 || idx >= currentBillItems.length) return;
   currentBillItems.splice(idx, 1);
+  if (editingBillItemIdx === idx) resetStockBillItemInputs();
+  else if (editingBillItemIdx > idx) editingBillItemIdx -= 1;
   renderCurrentBillItems();
   autoSaveStockDraft();
+  renderMultiBillTabsBar();
 }
 
 function renderCurrentBillItems() {
@@ -5971,8 +6025,11 @@ function renderCurrentBillItems() {
       <td>${it.qty}</td>
       <td>₹${it.buy}</td>
       <td>₹${it.sell}</td>
-      <td style="font-weight:700; color:var(--income-bright);">₹${it.total.toFixed(2)}</td>
-      <td><button type="button" class="del-btn" style="padding:3px 7px;" onclick="removeCurrentBillItem(${i})">✕</button></td>
+      <td style="font-weight:700; color:var(--income-bright);">₹${(Number(it.total)||0).toFixed(2)}</td>
+      <td style="white-space:nowrap;">
+        <button type="button" class="btn-secondary" style="padding:3px 7px; margin-right:3px;" onclick="editCurrentBillItem(${i})" title="Edit">✏️</button>
+        <button type="button" class="del-btn" style="padding:3px 7px;" onclick="removeCurrentBillItem(${i})" title="Delete">✕</button>
+      </td>
     </tr>`).join("");
   if (cnt) cnt.textContent = String(currentBillItems.length);
   const gSum = currentBillItems.reduce((s, x) => s + (Number(x.total) || 0), 0);
@@ -6114,11 +6171,18 @@ function loadDraftIntoStockForm(id) {
 }
 
 function deleteStockDraft(id) {
-  if (!confirm("ഈ ഡ്രാഫ്റ്റ് ഡിലീറ്റ് ചെയ്യണോ?")) return;
+  if (!confirm("ഈ ഡ്രാഫ്റ്റ് / ടാബ് ഡിലീറ്റ് ചെയ്യണോ?")) return;
+  clearTimeout(_draftAutoSaveTimer);
   stockDrafts = stockDrafts.filter(x => x.id !== id);
-  if (activeDraftId === id) activeDraftId = null;
+  if (activeDraftId === id) {
+    activeDraftId = null;
+    currentBillItems = [];
+    resetStockBillItemInputs();
+    renderCurrentBillItems();
+  }
   saveStockDraftsStorage();
   renderDraftsList();
+  renderMultiBillTabsBar();
 }
 
 function startNewStockFormFromDrafts() {
@@ -6192,13 +6256,16 @@ function saveAndSubmitStockBill(actionType) {
   }
 
   // Remove draft & reset
+  clearTimeout(_draftAutoSaveTimer);
   if (activeDraftId) {
     stockDrafts = stockDrafts.filter(x => x.id !== activeDraftId);
     activeDraftId = null;
     saveStockDraftsStorage();
   }
   currentBillItems = [];
+  resetStockBillItemInputs();
   renderCurrentBillItems();
+  renderMultiBillTabsBar();
   const f = document.getElementById("stockForm");
   if (f) f.reset();
   if (document.getElementById("siPartyName")) document.getElementById("siPartyName").value = "";
@@ -6347,10 +6414,12 @@ function renderMultiBillTabsBar() {
     const isAct = d.id === activeDraftId;
     const label = d.invoiceNo || d.partyName || ("Bill #" + (i + 1));
     const cnt = (d.items && d.items.length) ? d.items.length : 0;
-    return `<button type="button" onclick="loadDraftIntoStockForm('${d.id}'); renderMultiBillTabsBar();"
-      style="padding:6px 12px; border-radius:20px; border:1.5px solid ${isAct ? '#009fe3' : 'rgba(255,255,255,0.2)'}; background:${isAct ? 'rgba(0,159,227,0.25)' : 'rgba(15,23,38,0.8)'}; color:#f8fafc; font-size:0.82rem; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:5px;">
-      🧾 ${label} ${cnt > 0 ? `<span style="background:#ef4444; color:#fff; border-radius:999px; padding:1px 6px; font-size:0.72rem;">${cnt}</span>` : ""}
-    </button>`;
+    return `<span style="display:inline-flex; align-items:center; gap:4px; padding:4px 8px 4px 12px; border-radius:20px; border:1.5px solid ${isAct ? '#009fe3' : 'rgba(255,255,255,0.2)'}; background:${isAct ? 'rgba(0,159,227,0.25)' : 'rgba(15,23,38,0.8)'}; color:#f8fafc; font-size:0.82rem; font-weight:700;">
+      <span onclick="loadDraftIntoStockForm('${d.id}'); renderMultiBillTabsBar();" style="cursor:pointer; display:inline-flex; align-items:center; gap:5px;">
+        🧾 ${label} ${cnt > 0 ? `<span style="background:#ef4444; color:#fff; border-radius:999px; padding:1px 6px; font-size:0.72rem;">${cnt}</span>` : ""}
+      </span>
+      <button type="button" onclick="event.stopPropagation(); deleteStockDraft('${d.id}');" title="ഈ ടാബ് ഡിലീറ്റ് ചെയ്യുക" style="border:none; background:rgba(239,68,68,0.25); color:#fca5a5; border-radius:50%; width:20px; height:20px; font-size:0.72rem; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; margin-left:2px;">✕</button>
+    </span>`;
   }).join("");
 }
 
@@ -6871,7 +6940,7 @@ function applyOcrBatchToCurrentBill() {
     <div class="dh-wiz-field">
       <label>Item Name</label>
       <div class="dh-wiz-inline">
-        <input type="text" id="dhWizName" placeholder="സാധനത്തിന്റെ പേര്" />
+        <input type="text" id="dhWizName" list="dhWizStockNameList" placeholder="സാധനത്തിന്റെ പേര്" autocomplete="off" oninput="dhWizAutoFillByName(this.value)" onchange="dhWizAutoFillByName(this.value)" /><datalist id="dhWizStockNameList"></datalist>
         <button type="button" class="dh-wiz-cam-3d" id="dhWizPhotoBtn" title="ഫോട്ടോ ചേർക്കുക" onclick="document.getElementById('dhWizPhotoInput').click()">📷</button>
       </div>
       <input type="file" id="dhWizPhotoInput" accept="image/*" capture="environment" style="display:none" onchange="dhWizOnPhoto(this)" />
@@ -6894,7 +6963,7 @@ function applyOcrBatchToCurrentBill() {
           <button type="button" class="dh-wiz-unit-icon" title="Box / Unit / Price Mode മാറ്റാൻ ക്ലിക്ക് ചെയ്യുക" onclick="dhWizToggleUnitPanel()">📦</button>
         </div>
       </div>
-      <div class="dh-wiz-field"><label>MRP</label><input type="number" id="dhWizMrp" step="any" min="0" /></div>
+      <div class="dh-wiz-field"><label>MRP</label><input type="number" id="dhWizMrp" step="any" min="0" placeholder="MRP" /></div>
     </div>
 
     <!-- Per-Item Expandable Box / Unit / Price Mode Panel -->
@@ -6925,7 +6994,7 @@ function applyOcrBatchToCurrentBill() {
     </div>
 
     <div class="dh-wiz-row">
-      <div class="dh-wiz-field"><label id="dhWizRateLabel">Purchase</label><input type="number" id="dhWizRate" step="any" min="0" oninput="dhWizCalcLine()" /></div>
+      <div class="dh-wiz-field"><label id="dhWizRateLabel">Purchase</label><input type="number" id="dhWizRate" step="any" min="0" placeholder="Purchase" oninput="dhWizCalcLine()" /></div>
       <div class="dh-wiz-field"><label>Sell Price</label><input type="number" id="dhWizSell" step="any" min="0" placeholder="Manual" /></div>
     </div>
 
@@ -6961,7 +7030,7 @@ function applyOcrBatchToCurrentBill() {
       <label class="switch"><input type="checkbox" id="dhSumGstSwitch" onchange="dhWizUpdateSummary()" /><span class="slider"></span></label>
     </div>
     <div class="dh-wiz-sum-row"><span>18% GST Amount</span><strong id="dhSumGst">₹0.00</strong></div>
-    <div class="dh-wiz-field" style="margin-top:12px"><label>Discount (ഡിസ്കൗണ്ട് ഉണ്ടെങ്കിൽ ₹)</label><input type="number" id="dhSumDiscount" value="0" step="any" min="0" oninput="dhWizUpdateSummary()" /></div>
+    <div class="dh-wiz-field" style="margin-top:12px"><label>Discount (ഡിസ്കൗണ്ട് ഉണ്ടെങ്കിൽ ₹)</label><input type="number" id="dhSumDiscount" placeholder="0" step="any" min="0" oninput="dhWizUpdateSummary()" /></div>
     <div class="dh-wiz-sum-row dh-wiz-grand"><span>Grand Total</span><span id="dhSumGrand">₹0.00</span></div>
     <div class="dh-wiz-row" style="margin-top:16px">
       <button type="button" class="dh-wiz-btn-3d dh-wiz-prev" onclick="dhWizBackToLast()">⬅ Back / + Add</button>
@@ -6971,7 +7040,7 @@ function applyOcrBatchToCurrentBill() {
 </div>
 
 <script>
-let _dhWizIdx = 0;
+var _dhWizIdx = 0; window._dhWizIdx = 0;
 
 function dhWizToggleUnitPanel() {
   document.getElementById("dhWizUnitPanel").classList.toggle("open");
@@ -7001,9 +7070,33 @@ function dhWizRenderTabs() {
   if (!bar) return;
   const tabsHtml = ocrParsedItems.map((it, i) => {
     const label = (it.name && it.name.trim()) ? it.name.trim().slice(0, 12) : ("Item " + (i + 1));
-    return '<button type="button" class="dh-wiz-tab ' + (i === _dhWizIdx ? 'active' : '') + '" onclick="dhWizSaveCurrent();dhWizOpen(' + i + ');">' + (i + 1) + '. ' + label + '</button>';
+    return '<span class="dh-wiz-tab ' + (i === _dhWizIdx ? 'active' : '') + '" style="display:inline-flex;align-items:center;gap:5px;padding-right:6px;">' +
+      '<span onclick="dhWizSwitchTab(' + i + ')" style="cursor:pointer;">' + (i + 1) + '. ' + label + '</span>' +
+      '<button type="button" onclick="event.stopPropagation();dhWizDeleteByIndex(' + i + ')" title="Delete Item" style="border:none;background:rgba(239,68,68,0.28);color:#fca5a5;border-radius:50%;width:18px;height:18px;font-size:0.7rem;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;">✕</button>' +
+    '</span>';
   }).join("");
   bar.innerHTML = tabsHtml + '<button type="button" class="dh-wiz-tab-add" onclick="dhWizAddNewItem()">➕ New</button>';
+}
+
+function dhWizSwitchTab(targetIdx) {
+  dhWizSaveCurrent();
+  dhWizOpen(targetIdx);
+}
+
+function dhWizDeleteByIndex(delIdx) {
+  if (delIdx < 0 || delIdx >= ocrParsedItems.length) return;
+  if (ocrParsedItems.length <= 1) {
+    ocrParsedItems[0] = { barcode:"", name:"", qty:1, mrp:0, buy:0, sell:0, unit:"Piece", qtyPerUnit:1, buyPriceMode:"UNIT", gstRate:0, photoUrl:"", total:0 };
+    _dhWizIdx = 0;
+    window._dhWizIdx = 0;
+    dhWizOpen(0);
+    return;
+  }
+  ocrParsedItems.splice(delIdx, 1);
+  if (_dhWizIdx >= ocrParsedItems.length) _dhWizIdx = ocrParsedItems.length - 1;
+  else if (_dhWizIdx > delIdx) _dhWizIdx -= 1;
+  window._dhWizIdx = _dhWizIdx;
+  dhWizOpen(_dhWizIdx);
 }
 
 function dhWizOpen(idx) {
@@ -7022,6 +7115,7 @@ function dhWizOpen(idx) {
     }
   }
   _dhWizIdx = Math.max(0, Math.min(idx || 0, ocrParsedItems.length - 1));
+  window._dhWizIdx = _dhWizIdx;
   const it = ocrParsedItems[_dhWizIdx];
   it.unit = it.unit || "Piece";
   it.qtyPerUnit = Number(it.qtyPerUnit) || 1;
@@ -7031,9 +7125,10 @@ function dhWizOpen(idx) {
   document.getElementById("dhWizName").value = it.name || "";
   document.getElementById("dhWizBarcode").value = it.barcode || "";
   document.getElementById("dhWizQty").value = it.qty ?? 1;
-  document.getElementById("dhWizMrp").value = it.mrp ?? 0;
-  document.getElementById("dhWizRate").value = it.buy ?? 0;
-  document.getElementById("dhWizSell").value = it.sell || "";
+  document.getElementById("dhWizMrp").value = (it.mrp && Number(it.mrp) > 0) ? it.mrp : "";
+  document.getElementById("dhWizRate").value = (it.buy && Number(it.buy) > 0) ? it.buy : "";
+  document.getElementById("dhWizSell").value = (it.sell && Number(it.sell) > 0) ? it.sell : "";
+  if (typeof dhWizPopulateStockDatalist === "function") dhWizPopulateStockDatalist();
   document.getElementById("dhWizUnitSelect").value = it.unit;
   document.getElementById("dhWizQtyPerUnit").value = it.qtyPerUnit;
   document.getElementById("dhWizUnitBadge").textContent = "[" + it.unit + (it.qtyPerUnit > 1 ? " ×" + it.qtyPerUnit : "") + "]";
@@ -7055,18 +7150,22 @@ function dhWizOpen(idx) {
 }
 
 function dhWizAddNewItem() {
+  const curName = (document.getElementById("dhWizName")?.value || "").trim();
+  if (curName) {
+    const dupIdx = ocrParsedItems.findIndex((it, i) => i !== _dhWizIdx && (it.name || "").trim().toLowerCase() === curName.toLowerCase());
+    if (dupIdx >= 0) {
+      alert(`"${curName}" ഇതിനകം Item ${dupIdx + 1}-ൽ ചേർത്തിട്ടുണ്ട്! ഒരേ സാധനം വീണ്ടും ചേർക്കാൻ കഴിയില്ല.`);
+      return;
+    }
+  }
   dhWizSaveCurrent();
   ocrParsedItems.push({ barcode:"", name:"", qty:1, mrp:0, buy:0, sell:0, unit:"Piece", qtyPerUnit:1, buyPriceMode:"UNIT", gstRate:0, photoUrl:"", total:0 });
   dhWizOpen(ocrParsedItems.length - 1);
+  setTimeout(() => document.getElementById("dhWizName")?.focus(), 40);
 }
 
 function dhWizDeleteCurrent() {
-  if (ocrParsedItems.length <= 1) {
-    ocrParsedItems[0] = { barcode:"", name:"", qty:1, mrp:0, buy:0, sell:0, unit:"Piece", qtyPerUnit:1, buyPriceMode:"UNIT", gstRate:0, photoUrl:"", total:0 };
-    dhWizOpen(0); return;
-  }
-  ocrParsedItems.splice(_dhWizIdx, 1);
-  dhWizOpen(Math.max(0, _dhWizIdx - 1));
+  dhWizDeleteByIndex(_dhWizIdx);
 }
 
 function dhWizSaveCurrent() {
@@ -7115,15 +7214,38 @@ function dhWizScanBarcode() {
   }
 }
 
+function dhWizPopulateStockDatalist() {
+  const dl = document.getElementById("dhWizStockNameList");
+  if (!dl || typeof stocks === "undefined" || !Array.isArray(stocks)) return;
+  dl.innerHTML = stocks.map(s => `<option value="${String(s.name || "").replace(/"/g, '&quot;')}"></option>`).join("");
+}
+
+function dhWizAutoFillByName(val) {
+  const q = (val || "").trim().toLowerCase();
+  if (!q || typeof stocks === "undefined" || !Array.isArray(stocks)) return;
+  const found = stocks.find(s => (s.name || "").trim().toLowerCase() === q);
+  if (found) {
+    const bcEl = document.getElementById("dhWizBarcode");
+    const mrpEl = document.getElementById("dhWizMrp");
+    const rateEl = document.getElementById("dhWizRate");
+    const sellEl = document.getElementById("dhWizSell");
+    if (bcEl && !bcEl.value.trim() && found.barcode) bcEl.value = found.barcode;
+    if (mrpEl && Number(found.mrp) > 0) mrpEl.value = found.mrp;
+    if (rateEl && Number(found.buy) > 0) rateEl.value = found.buy;
+    if (sellEl && Number(found.sell) > 0) sellEl.value = found.sell;
+    dhWizCalcLine();
+  }
+}
+
 function dhWizAutoFillByBarcode(code) {
   const c = (code || "").trim().toLowerCase();
   if (!c || typeof stocks === "undefined") return;
   const found = stocks.find(s => (s.barcode && String(s.barcode).toLowerCase() === c) || (s.name && s.name.toLowerCase() === c));
   if (found) {
     if (!document.getElementById("dhWizName").value.trim()) document.getElementById("dhWizName").value = found.name || "";
-    if (!parseFloat(document.getElementById("dhWizMrp").value)) document.getElementById("dhWizMrp").value = found.mrp || 0;
-    if (!parseFloat(document.getElementById("dhWizRate").value)) document.getElementById("dhWizRate").value = found.buy || 0;
-    if (!parseFloat(document.getElementById("dhWizSell").value)) document.getElementById("dhWizSell").value = found.sell || "";
+    if (!parseFloat(document.getElementById("dhWizMrp").value) && Number(found.mrp) > 0) document.getElementById("dhWizMrp").value = found.mrp;
+    if (!parseFloat(document.getElementById("dhWizRate").value) && Number(found.buy) > 0) document.getElementById("dhWizRate").value = found.buy;
+    if (!parseFloat(document.getElementById("dhWizSell").value) && Number(found.sell) > 0) document.getElementById("dhWizSell").value = found.sell;
     dhWizCalcLine();
     if (typeof playBarcodeBeep === "function") playBarcodeBeep();
   }
@@ -8436,7 +8558,7 @@ window.openOcrBatchModal = function() { dhWizOpen(0); };
 (function() {
   function dhSyncCurrentWizFieldsToList() {
     if (typeof ocrParsedItems === "undefined" || !Array.isArray(ocrParsedItems)) return;
-    const idx = (typeof window._dhWizIdx === "number" && window._dhWizIdx >= 0) ? window._dhWizIdx : 0;
+    const idx = (typeof _dhWizIdx === "number" && _dhWizIdx >= 0) ? _dhWizIdx : ((typeof window._dhWizIdx === "number" && window._dhWizIdx >= 0) ? window._dhWizIdx : 0);
     const nameEl = document.getElementById("dhWizName");
     const bcEl = document.getElementById("dhWizBarcode");
     const qtyEl = document.getElementById("dhWizQty");
@@ -11025,7 +11147,7 @@ window.openOcrBatchModal = function() { dhWizOpen(0); };
 </script>
 
 <script>
-/* DiGi HuB v91: compact live stock balance, purchase comparison and admin-only cost reveal */
+/* DiGi HuB v86: live stock balance, purchase comparison and admin-only cost reveal */
 (function(){
   const $ = id => document.getElementById(id);
   const n = v => Number(v) || 0;
@@ -11147,3 +11269,71 @@ window.openOcrBatchModal = function() { dhWizOpen(0); };
   else init();
 })();
 </script>
+
+<script id="dh-v90-auto-backup-30min">
+(function(){
+  "use strict";
+  const AUTO_BK_KEY = "digi_auto_backup_30min_v1";
+  const INTERVAL_MS = 30 * 60 * 1000; // 30 minutes
+
+  function runAutoBackup30Min() {
+    try {
+      const snapshot = {
+        accounts: typeof accounts !== "undefined" ? accounts : [],
+        stocks: typeof stocks !== "undefined" ? stocks : [],
+        users: typeof users !== "undefined" ? users : [],
+        serviceCards: typeof serviceCards !== "undefined" ? serviceCards : [],
+        expenseCards: typeof expenseCards !== "undefined" ? expenseCards : [],
+        partners: typeof partners !== "undefined" ? partners : [],
+        partnerTxns: typeof partnerTxns !== "undefined" ? partnerTxns : [],
+        partnerServices: typeof partnerServices !== "undefined" ? partnerServices : {},
+        contacts: typeof contacts !== "undefined" ? contacts : [],
+        savedAt: new Date().toLocaleString("en-IN")
+      };
+      localStorage.setItem(AUTO_BK_KEY, JSON.stringify(snapshot));
+      if (typeof GOOGLE_SHEET_URL !== "undefined" && GOOGLE_SHEET_URL && typeof syncToGoogle === "function") {
+        syncToGoogle(false);
+      }
+      const footerSpan = document.querySelector(".bottom-settings-bar span");
+      if (footerSpan) {
+        footerSpan.innerHTML = `⚡ <strong>DiGi HuB Sync</strong> • Auto-Backup (30 min): <strong>${snapshot.savedAt}</strong>`;
+      }
+    } catch (e) {
+      console.warn("Auto-backup skipped:", e);
+    }
+  }
+
+  window.restoreLatestAutoBackup = function() {
+    try {
+      const raw = localStorage.getItem(AUTO_BK_KEY);
+      if (!raw) { alert("ഓട്ടോ-ബാക്കപ്പ് ഇതുവരെ സേവ് ആയിട്ടില്ല."); return; }
+      const d = JSON.parse(raw);
+      if (!confirm(`അവസാന Auto-Backup (${d.savedAt}) Restore ചെയ്യണോ?`)) return;
+      if (d.accounts) accounts = d.accounts;
+      if (d.stocks) stocks = d.stocks;
+      if (d.users) users = d.users;
+      if (d.serviceCards) serviceCards = d.serviceCards;
+      if (d.expenseCards) expenseCards = d.expenseCards;
+      if (d.partners) partners = d.partners;
+      if (d.partnerTxns) partnerTxns = d.partnerTxns;
+      if (d.partnerServices) partnerServices = d.partnerServices;
+      if (d.contacts) contacts = d.contacts;
+      if (typeof saveLocalOnly === "function") saveLocalOnly();
+      if (typeof renderAll === "function") renderAll();
+      alert("✅ Auto-Backup വിജയകരമായി Restore ചെയ്തു!");
+    } catch (e) {
+      alert("❌ Auto-Backup Restore പിശക്!");
+    }
+  };
+
+  setInterval(runAutoBackup30Min, INTERVAL_MS);
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => setTimeout(runAutoBackup30Min, 5000));
+  } else {
+    setTimeout(runAutoBackup30Min, 5000);
+  }
+})();
+</script>
+
+</body>
+</html>

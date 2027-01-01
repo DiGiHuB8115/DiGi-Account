@@ -1,14 +1,13 @@
-DiGi HuB – Complete Update v91
+DiGi HuB – Complete Update v92
 
-Included files: index.html, sw.js, manifest.json, icon-192.png, icon-512.png.
+Files included: index.html, sw.js, manifest.json, icon-192.png, icon-512.png.
 
-Customer bill quantity display:
-- The Bill Quantity is entered only once in the Quantity input. No duplicate Bill Qty label is shown.
-- A compact, non-interactive line above the Quantity input shows Available Stock in yellow and remaining Balance in green.
-- The balance recalculates automatically as the user types or changes the quantity, changes unit, selects an item, or scans a barcode.
-- Stock figures are informational only and cannot be edited.
-- Purchase Price remains available through the eye button beside Rate for internal/admin viewing only.
-- Purchase cost and stock figures remain excluded from customer invoice PDFs and print bills.
-- Apps Script Code.gs is unchanged.
-
-Back up app data before replacing the five app files. Fully close and reopen the installed PWA to load the new service-worker cache.
+Fixes included in v92:
+1. No More Default "0" in MRP, Purchase Price & Discount:
+   - MRP, Purchase Price, Sell Price, and Discount inputs start completely empty (with clean placeholders) so you never have to backspace "0" or accidentally type "08".
+2. Auto-Fill Previous Rates for Existing Stock Items:
+   - When adding a purchase for an existing stock item, selecting or typing its name in Item Details automatically fills its previous MRP, Purchase Price, Sell Price, and Barcode (which you can still edit freely).
+3. All v90 & v91 Fixes Included:
+   - Fixed Item Details Wizard overwrite bug, duplicate item check, and direct tab Delete (✕) buttons.
+   - Fixed desktop/computer autocomplete selection in Multi-Item Bill (Cart).
+   - Two-way Google Sheet sync verified (auto-sync + manual globe sync) and 30-minute automatic backup active.
