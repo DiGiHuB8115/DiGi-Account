@@ -6940,7 +6940,7 @@ function applyOcrBatchToCurrentBill() {
     <div class="dh-wiz-field">
       <label>Item Name</label>
       <div class="dh-wiz-inline">
-        <input type="text" id="dhWizName" list="dhWizStockNameList" placeholder="സാധനത്തിന്റെ പേര്" autocomplete="off" oninput="dhWizAutoFillByName(this.value)" onchange="dhWizAutoFillByName(this.value)" /><datalist id="dhWizStockNameList"></datalist>
+        <input type="text" id="dhWizName" placeholder="സാധനത്തിന്റെ പേര്" autocomplete="off" oninput="dhWizAutoFillByName(this.value)" onchange="dhWizAutoFillByName(this.value)" />
         <button type="button" class="dh-wiz-cam-3d" id="dhWizPhotoBtn" title="ഫോട്ടോ ചേർക്കുക" onclick="document.getElementById('dhWizPhotoInput').click()">📷</button>
       </div>
       <input type="file" id="dhWizPhotoInput" accept="image/*" capture="environment" style="display:none" onchange="dhWizOnPhoto(this)" />
@@ -6950,14 +6950,14 @@ function applyOcrBatchToCurrentBill() {
     <div class="dh-wiz-field">
       <label>Barcode</label>
       <div class="dh-wiz-inline">
-        <input type="text" id="dhWizBarcode" placeholder="Barcode Number" onchange="dhWizAutoFillByBarcode(this.value)" />
+        <input type="text" id="dhWizBarcode" placeholder="Barcode Number" oninput="dhWizAutoFillByBarcode(this.value)" onchange="dhWizAutoFillByBarcode(this.value)" />
         <button type="button" class="dh-wiz-cam-3d" style="background:linear-gradient(180deg,#818cf8,#4f46e5);box-shadow:0 4px 0 #312e81" title="Barcode Scan" onclick="dhWizScanBarcode()">🎥</button>
       </div>
     </div>
 
     <div class="dh-wiz-row">
       <div class="dh-wiz-field">
-        <label>Qty <small id="dhWizUnitBadge" style="color:#38bdf8;font-weight:800">[Piece]</small></label>
+        <label style="display:flex;align-items:center;justify-content:space-between;gap:4px;"><span>Qty <small id="dhWizUnitBadge" style="color:#38bdf8;font-weight:800">[Piece]</small></span><span id="dhWizStockQtyBadge" title="നിലവിലെ സ്റ്റോക്ക് (Available Stock)" style="font-size:.82rem;font-weight:900;padding:1px 7px;border-radius:10px;line-height:1.25;white-space:nowrap;">Stock: 0</span></label>
         <div class="dh-wiz-inline">
           <input type="number" id="dhWizQty" step="any" min="0" oninput="dhWizCalcLine()" />
           <button type="button" class="dh-wiz-unit-icon" title="Box / Unit / Price Mode മാറ്റാൻ ക്ലിക്ക് ചെയ്യുക" onclick="dhWizToggleUnitPanel()">📦</button>
@@ -7008,9 +7008,73 @@ function applyOcrBatchToCurrentBill() {
       <button type="button" class="dh-wiz-btn-3d dh-wiz-plus" onclick="dhWizAddNewItem()">➕ Add</button>
       <button type="button" class="dh-wiz-btn-3d dh-wiz-next" id="dhWizNextBtn" onclick="dhWizNext()">Next ➡</button>
     </div>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
-      <button type="button" onclick="dhWizDeleteCurrent()" style="background:none;border:none;color:#f87171;font-size:.86rem;font-weight:700;cursor:pointer">🗑️ Delete Item</button>
-      <button type="button" onclick="dhWizClose()" style="background:none;border:none;color:#94a3b8;font-size:.88rem;cursor:pointer">Close Window</button>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:0 4px;">
+      <button type="button" onclick="dhWizDeleteCurrent()" title="Delete Item" aria-label="Delete Item"
+              style="width:44px;height:44px;border:none;background:transparent;padding:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;filter:drop-shadow(0 5px 8px rgba(0,0,0,0.55));transition:transform .16s ease;"
+              onmousedown="this.style.transform='scale(0.92)'" onmouseup="this.style.transform='scale(1)'" onmouseleave="this.style.transform='scale(1)'">
+        <svg viewBox="0 0 64 64" width="42" height="42" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="dhBinBody3d" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#cbd5e1"/>
+              <stop offset="28%" stop-color="#f8fafc"/>
+              <stop offset="65%" stop-color="#94a3b8"/>
+              <stop offset="100%" stop-color="#475569"/>
+            </linearGradient>
+            <linearGradient id="dhBinLid3d" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ff6b6b"/>
+              <stop offset="55%" stop-color="#dc2626"/>
+              <stop offset="100%" stop-color="#7f1d1d"/>
+            </linearGradient>
+            <linearGradient id="dhBinRim3d" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#fca5a5"/>
+              <stop offset="50%" stop-color="#ef4444"/>
+              <stop offset="100%" stop-color="#991b1b"/>
+            </linearGradient>
+          </defs>
+          <!-- Lid handle -->
+          <path d="M24 12 C24 8, 27 6, 32 6 C37 6, 40 8, 40 12" fill="none" stroke="#fca5a5" stroke-width="3.5" stroke-linecap="round"/>
+          <!-- 3D Lid -->
+          <rect x="11" y="12" width="42" height="7" rx="3.5" fill="url(#dhBinLid3d)" stroke="#fecaca" stroke-width="1.2"/>
+          <ellipse cx="26" cy="14.5" rx="10" ry="1.5" fill="rgba(255,255,255,0.4)"/>
+          <!-- 3D Can Body -->
+          <path d="M16 20 L48 20 L44.5 54 C44.2 56.8, 42 59, 39 59 L25 59 C22 59, 19.8 56.8, 19.5 54 Z" fill="url(#dhBinBody3d)" stroke="#e2e8f0" stroke-width="1.4"/>
+          <!-- Top shadow under lid -->
+          <path d="M16.5 20 L47.5 20 L47 24 L17 24 Z" fill="rgba(15,23,42,0.28)"/>
+          <!-- 3D Vertical Ribs -->
+          <line x1="25" y1="27" x2="26.2" y2="52" stroke="#475569" stroke-width="3.2" stroke-linecap="round"/>
+          <line x1="32" y1="27" x2="32" y2="52" stroke="#475569" stroke-width="3.2" stroke-linecap="round"/>
+          <line x1="39" y1="27" x2="37.8" y2="52" stroke="#475569" stroke-width="3.2" stroke-linecap="round"/>
+          <line x1="24.2" y1="27" x2="25.4" y2="52" stroke="rgba(255,255,255,0.65)" stroke-width="1" stroke-linecap="round"/>
+          <line x1="31.2" y1="27" x2="31.2" y2="52" stroke="rgba(255,255,255,0.65)" stroke-width="1" stroke-linecap="round"/>
+          <line x1="38.2" y1="27" x2="37" y2="52" stroke="rgba(255,255,255,0.65)" stroke-width="1" stroke-linecap="round"/>
+          <!-- Bottom red accent band -->
+          <path d="M19.8 53 L44.2 53 L43.8 55.5 C43.5 57.5, 41.8 59, 39 59 L25 59 C22.2 59, 20.5 57.5, 20.2 55.5 Z" fill="url(#dhBinRim3d)"/>
+        </svg>
+      </button>
+      <button type="button" onclick="dhWizClose()" title="Close Window" aria-label="Close Window"
+              style="width:44px;height:44px;border:none;background:transparent;padding:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;filter:drop-shadow(0 5px 8px rgba(220,38,38,0.55));transition:transform .16s ease;"
+              onmousedown="this.style.transform='scale(0.92)'" onmouseup="this.style.transform='scale(1)'" onmouseleave="this.style.transform='scale(1)'">
+        <svg viewBox="0 0 64 64" width="42" height="42" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="dhCloseOrb3d" cx="34%" cy="28%" r="72%">
+              <stop offset="0%" stop-color="#ff8a8a"/>
+              <stop offset="48%" stop-color="#ef4444"/>
+              <stop offset="85%" stop-color="#b91c1c"/>
+              <stop offset="100%" stop-color="#7f1d1d"/>
+            </radialGradient>
+            <linearGradient id="dhCloseRim3d" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fee2e2"/>
+              <stop offset="50%" stop-color="#f87171"/>
+              <stop offset="100%" stop-color="#7f1d1d"/>
+            </linearGradient>
+          </defs>
+          <circle cx="32" cy="32" r="27" fill="url(#dhCloseOrb3d)" stroke="url(#dhCloseRim3d)" stroke-width="2.4"/>
+          <ellipse cx="25" cy="18" rx="11" ry="5" fill="rgba(255,255,255,0.34)" transform="rotate(-24 25 18)"/>
+          <!-- 3D Embossed X -->
+          <path d="M21 22 L43 44 M43 22 L21 44" stroke="rgba(127,29,29,0.7)" stroke-width="7.5" stroke-linecap="round" transform="translate(0,1.6)"/>
+          <path d="M21 21 L43 43 M43 21 L21 43" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round"/>
+        </svg>
+      </button>
     </div>
   </div>
 </div>
@@ -7129,6 +7193,7 @@ function dhWizOpen(idx) {
   document.getElementById("dhWizRate").value = (it.buy && Number(it.buy) > 0) ? it.buy : "";
   document.getElementById("dhWizSell").value = (it.sell && Number(it.sell) > 0) ? it.sell : "";
   if (typeof dhWizPopulateStockDatalist === "function") dhWizPopulateStockDatalist();
+  if (typeof dhWizUpdateStockQtyBadge === "function") dhWizUpdateStockQtyBadge();
   document.getElementById("dhWizUnitSelect").value = it.unit;
   document.getElementById("dhWizQtyPerUnit").value = it.qtyPerUnit;
   document.getElementById("dhWizUnitBadge").textContent = "[" + it.unit + (it.qtyPerUnit > 1 ? " ×" + it.qtyPerUnit : "") + "]";
@@ -7220,35 +7285,56 @@ function dhWizPopulateStockDatalist() {
   dl.innerHTML = stocks.map(s => `<option value="${String(s.name || "").replace(/"/g, '&quot;')}"></option>`).join("");
 }
 
+function dhWizUpdateStockQtyBadge(directItem) {
+  const badge = document.getElementById("dhWizStockQtyBadge");
+  if (!badge) return;
+  let found = directItem || null;
+  if (!found && typeof stocks !== "undefined" && Array.isArray(stocks)) {
+    const nm = (document.getElementById("dhWizName")?.value || "").trim().toLowerCase();
+    const bc = (document.getElementById("dhWizBarcode")?.value || "").trim().toLowerCase();
+    if (nm) found = stocks.find(s => (s.name || "").trim().toLowerCase() === nm);
+    if (!found && bc) found = stocks.find(s => s.barcode && String(s.barcode).trim().toLowerCase() === bc);
+  }
+  const avail = found ? (Number(found.qty) || 0) : 0;
+  badge.textContent = "Stock: " + avail;
+  badge.style.color = "#4ade80";
+  badge.style.background = "rgba(34, 197, 94, 0.2)";
+  badge.style.border = "1px solid rgba(74, 222, 128, 0.6)";
+}
+
 function dhWizAutoFillByName(val) {
   const q = (val || "").trim().toLowerCase();
-  if (!q || typeof stocks === "undefined" || !Array.isArray(stocks)) return;
-  const found = stocks.find(s => (s.name || "").trim().toLowerCase() === q);
-  if (found) {
-    const bcEl = document.getElementById("dhWizBarcode");
-    const mrpEl = document.getElementById("dhWizMrp");
-    const rateEl = document.getElementById("dhWizRate");
-    const sellEl = document.getElementById("dhWizSell");
-    if (bcEl && !bcEl.value.trim() && found.barcode) bcEl.value = found.barcode;
-    if (mrpEl && Number(found.mrp) > 0) mrpEl.value = found.mrp;
-    if (rateEl && Number(found.buy) > 0) rateEl.value = found.buy;
-    if (sellEl && Number(found.sell) > 0) sellEl.value = found.sell;
-    dhWizCalcLine();
+  if (q && typeof stocks !== "undefined" && Array.isArray(stocks)) {
+    const found = stocks.find(s => (s.name || "").trim().toLowerCase() === q);
+    if (found) {
+      const bcEl = document.getElementById("dhWizBarcode");
+      const mrpEl = document.getElementById("dhWizMrp");
+      const rateEl = document.getElementById("dhWizRate");
+      const sellEl = document.getElementById("dhWizSell");
+      if (bcEl && !bcEl.value.trim() && found.barcode) bcEl.value = found.barcode;
+      if (mrpEl && Number(found.mrp) > 0) mrpEl.value = found.mrp;
+      if (rateEl && Number(found.buy) > 0) rateEl.value = found.buy;
+      if (sellEl && Number(found.sell) > 0) sellEl.value = found.sell;
+      dhWizCalcLine();
+    }
   }
+  dhWizUpdateStockQtyBadge();
 }
 
 function dhWizAutoFillByBarcode(code) {
   const c = (code || "").trim().toLowerCase();
-  if (!c || typeof stocks === "undefined") return;
-  const found = stocks.find(s => (s.barcode && String(s.barcode).toLowerCase() === c) || (s.name && s.name.toLowerCase() === c));
-  if (found) {
-    if (!document.getElementById("dhWizName").value.trim()) document.getElementById("dhWizName").value = found.name || "";
-    if (!parseFloat(document.getElementById("dhWizMrp").value) && Number(found.mrp) > 0) document.getElementById("dhWizMrp").value = found.mrp;
-    if (!parseFloat(document.getElementById("dhWizRate").value) && Number(found.buy) > 0) document.getElementById("dhWizRate").value = found.buy;
-    if (!parseFloat(document.getElementById("dhWizSell").value) && Number(found.sell) > 0) document.getElementById("dhWizSell").value = found.sell;
-    dhWizCalcLine();
-    if (typeof playBarcodeBeep === "function") playBarcodeBeep();
+  if (c && typeof stocks !== "undefined" && Array.isArray(stocks)) {
+    const found = stocks.find(s => (s.barcode && String(s.barcode).toLowerCase() === c) || (s.name && s.name.toLowerCase() === c));
+    if (found) {
+      if (!document.getElementById("dhWizName").value.trim()) document.getElementById("dhWizName").value = found.name || "";
+      if (!parseFloat(document.getElementById("dhWizMrp").value) && Number(found.mrp) > 0) document.getElementById("dhWizMrp").value = found.mrp;
+      if (!parseFloat(document.getElementById("dhWizRate").value) && Number(found.buy) > 0) document.getElementById("dhWizRate").value = found.buy;
+      if (!parseFloat(document.getElementById("dhWizSell").value) && Number(found.sell) > 0) document.getElementById("dhWizSell").value = found.sell;
+      dhWizCalcLine();
+      if (typeof playBarcodeBeep === "function") playBarcodeBeep();
+    }
   }
+  dhWizUpdateStockQtyBadge();
 }
 
 function dhWizPrev() { dhWizSaveCurrent(); if (_dhWizIdx > 0) dhWizOpen(_dhWizIdx - 1); }
@@ -8109,18 +8195,34 @@ window.openOcrBatchModal = function() { dhWizOpen(0); };
   }
 
   // 6. Prompt to auto-generate barcode when leaving Item Name with empty Barcode
+  // Delayed so tapping/clicking a suggestion item ALWAYS fills name + barcode first!
   document.addEventListener("blur", (e) => {
     if (!e.target || (e.target.id !== "siName" && e.target.id !== "dhWizName")) return;
-    const isWiz = e.target.id === "dhWizName";
-    const bcEl = document.getElementById(isWiz ? "dhWizBarcode" : "siBarcode");
-    const nm = (e.target.value || "").trim().toUpperCase();
-    if (!nm || !bcEl || (bcEl.value || "").trim() !== "") return;
-    const key = e.target.id + ":" + nm;
-    if (_dhBcPromptShownFor === key) return;
-    _dhBcPromptShownFor = key;
-    if (confirm(`"${nm}" എന്ന സാധനത്തിന് ബാർകോഡ് നൽകിയിട്ടില്ല. ഇപ്പോൾ പുതിയ ബാർകോഡ് നിർമ്മിക്കണോ?`)) {
-      dhOpenBarcodeGen(bcEl.id, e.target.id);
-    }
+    const targetEl = e.target;
+    const targetId = targetEl.id;
+    const isWiz = targetId === "dhWizName";
+    setTimeout(() => {
+      if (window._dhPickingWizSug) return;
+      const sugBox = document.getElementById("dhWizNameSuggest");
+      if (isWiz && sugBox && sugBox.style.display === "block") return;
+      const bcEl = document.getElementById(isWiz ? "dhWizBarcode" : "siBarcode");
+      const nm = (targetEl.value || "").trim().toUpperCase();
+      if (!nm || !bcEl || (bcEl.value || "").trim() !== "") return;
+      // If item exists in stock with a barcode, auto-fill it silently without prompting
+      if (typeof stocks !== "undefined" && Array.isArray(stocks)) {
+        const existing = stocks.find(s => (s.name || "").trim().toUpperCase() === nm);
+        if (existing && existing.barcode && String(existing.barcode).trim()) {
+          bcEl.value = String(existing.barcode).trim();
+          return;
+        }
+      }
+      const key = targetId + ":" + nm;
+      if (_dhBcPromptShownFor === key) return;
+      _dhBcPromptShownFor = key;
+      if (confirm(`"${nm}" എന്ന സാധനത്തിന് ബാർകോഡ് നൽകിയിട്ടില്ല. ഇപ്പോൾ പുതിയ ബാർകോഡ് നിർമ്മിക്കണോ?`)) {
+        dhOpenBarcodeGen(bcEl.id, targetId);
+      }
+    }, 320);
   }, true);
 
   dhInjectBarcodeButtons();
@@ -8446,21 +8548,32 @@ window.openOcrBatchModal = function() { dhWizOpen(0); };
           `).join("");
           box.style.display = "block";
           box.querySelectorAll(".dh-v54-sug-item").forEach(el => {
-            el.onclick = () => {
+            let _picked = false;
+            const pickSug = (ev) => {
+              if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+              if (_picked) return;
+              _picked = true;
+              window._dhPickingWizSug = true;
+              setTimeout(() => { window._dhPickingWizSug = false; }, 450);
               const s = matches[parseInt(el.dataset.idx, 10)];
               if (!s) return;
               nameEl.value = String(s.name || "").toUpperCase();
               if (bcEl) bcEl.value = s.barcode || "";
               const mrpEl = document.getElementById("dhWizMrp");
               const sellEl = document.getElementById("dhWizSell");
-              if (mrpEl) mrpEl.value = s.mrp || "";
-              if (rateEl) rateEl.value = s.buy || "";
-              if (sellEl) sellEl.value = s.sell || "";
+              if (mrpEl) mrpEl.value = Number(s.mrp) > 0 ? s.mrp : "";
+              if (rateEl) rateEl.value = Number(s.buy) > 0 ? s.buy : "";
+              if (sellEl) sellEl.value = Number(s.sell) > 0 ? s.sell : "";
               if (qtyEl && rateEl && totEl) {
                 totEl.value = ((parseFloat(qtyEl.value) || 1) * (parseFloat(rateEl.value) || 0)).toFixed(2);
               }
+              if (typeof dhWizUpdateStockQtyBadge === "function") dhWizUpdateStockQtyBadge(s);
               box.style.display = "none";
             };
+            el.onpointerdown = pickSug;
+            el.ontouchstart = pickSug;
+            el.onmousedown = pickSug;
+            el.onclick = pickSug;
           });
         });
 
@@ -8482,9 +8595,10 @@ window.openOcrBatchModal = function() { dhWizOpen(0); };
             if (nameEl) nameEl.value = String(s.name || "").toUpperCase();
             const mrpEl = document.getElementById("dhWizMrp");
             const sellEl = document.getElementById("dhWizSell");
-            if (mrpEl) mrpEl.value = s.mrp || "";
-            if (rateEl) rateEl.value = s.buy || "";
-            if (sellEl) sellEl.value = s.sell || "";
+            if (mrpEl) mrpEl.value = Number(s.mrp) > 0 ? s.mrp : "";
+            if (rateEl) rateEl.value = Number(s.buy) > 0 ? s.buy : "";
+            if (sellEl) sellEl.value = Number(s.sell) > 0 ? s.sell : "";
+            if (typeof dhWizUpdateStockQtyBadge === "function") dhWizUpdateStockQtyBadge(s);
           });
         } else if (matches.length === 1) {
           const s = matches[0];

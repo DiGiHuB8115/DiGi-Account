@@ -1,4 +1,4 @@
-const CACHE_NAME = "digihub-v92-empty-zero-autofill-sync-fixed";
+const CACHE_NAME = "digihub-v95-instant-sug-no-premature-barcode-prompt";
 const ASSETS = ["./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(ASSETS)).catch(() => {}));
