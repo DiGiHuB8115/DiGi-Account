@@ -272,6 +272,8 @@ function doGet(e) {
     let serviceCards = [];
     let expenseCards = [];
     let partnerServices = {};
+    let bankAccounts = [];
+    try { bankAccounts = JSON.parse(cfg.bankAccounts || "[]"); } catch (_) {}
     try { serviceCards = JSON.parse(cfg.serviceCards || "[]"); } catch (_) {}
     try { expenseCards = JSON.parse(cfg.expenseCards || "[]"); } catch (_) {}
     try { partnerServices = JSON.parse(cfg.partnerServices || "{}"); } catch (_) {}
@@ -287,6 +289,8 @@ function doGet(e) {
       serviceCards,
       expenseCards,
       partnerServices,
+      bankAccounts,
+      defaultBank: cfg.defaultBank || "",
       customLogoData: cfg.customLogoData || ""
     });
   } catch (err) {
@@ -386,6 +390,8 @@ function doPost(e) {
     if (Array.isArray(body.serviceCards)) saveConfigValue(ss, "serviceCards", JSON.stringify(mergedSvc));
     if (Array.isArray(body.expenseCards)) saveConfigValue(ss, "expenseCards", JSON.stringify(mergedExp));
     if (body.partnerServices && typeof body.partnerServices === "object") saveConfigValue(ss, "partnerServices", JSON.stringify(mergedPS));
+    if (Array.isArray(body.bankAccounts)) saveConfigValue(ss, "bankAccounts", JSON.stringify(body.bankAccounts));
+    if (typeof body.defaultBank === "string" && body.defaultBank) saveConfigValue(ss, "defaultBank", body.defaultBank);
     if (typeof body.customLogoData === "string" && body.customLogoData) saveConfigValue(ss, "customLogoData", body.customLogoData);
 
     return jsonResp({

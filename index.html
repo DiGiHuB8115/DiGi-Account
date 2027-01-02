@@ -883,7 +883,52 @@
       transition: transform 0.14s ease;
     }
     .pend-3d-apply-btn:active { transform: translateY(2px) scale(0.98); }
-  </style>
+  
+    /* v105: Daily Cash/Bank/Pending Filter & Bank-wise Breakdown */
+    .dh-daily-filter-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; margin-top: 14px; padding: 10px 12px; border-radius: 14px;
+      background: var(--input-bg); border: 1px solid var(--glass-border);
+    }
+    .dh-daily-filter-bar input[type="date"] {
+      width: auto; padding: 6px 10px; font-size: 0.85rem; border-radius: 10px;
+    }
+    .dh-daily-stats-3 {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px;
+    }
+    .dh-daily-mini-card {
+      padding: 10px 8px; border-radius: 14px; background: var(--glass-strong);
+      border: 1px solid var(--glass-border); text-align: center;
+    }
+    .dh-daily-mini-card span { display: block; font-size: 0.74rem; color: var(--text-muted); font-weight: 700; }
+    .dh-daily-mini-card strong { display: block; font-size: 1.05rem; margin-top: 3px; font-weight: 800; }
+    .dh-bank-chips-wrap {
+      display: none; flex-wrap: wrap; gap: 8px; margin-top: 10px;
+      padding: 10px 12px; border-radius: 14px;
+      background: rgba(0, 159, 227, 0.08); border: 1px dashed rgba(0, 159, 227, 0.45);
+    }
+    .dh-bank-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 11px; border-radius: 12px; background: var(--glass-strong);
+      border: 1px solid rgba(56, 189, 248, 0.4); font-size: 0.84rem; font-weight: 700;
+    }
+    .dh-all-banks-panel {
+      display: none; margin-top: 10px; padding: 12px; border-radius: 14px;
+      background: var(--input-bg); border: 1.5px solid rgba(130, 195, 65, 0.45);
+    }
+    .dh-bank-select-row {
+      display: none; align-items: center; gap: 8px; margin-bottom: 12px;
+      padding: 8px 10px; border-radius: 12px;
+      background: rgba(0, 159, 227, 0.09); border: 1px solid rgba(0, 159, 227, 0.35);
+    }
+    .dh-bank-select-row.open { display: flex; }
+    .dh-bank-select-row select { flex: 1; padding: 8px 10px; font-size: 0.88rem; border-radius: 10px; }
+    .dh-bank-list-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 12px; border-radius: 12px; background: var(--input-bg);
+      border: 1px solid var(--glass-border); margin-bottom: 8px;
+    }
+</style>
 </head>
 <body>
 <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden;" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="hgCap3d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="55%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#92400e"/></linearGradient><linearGradient id="hgGlass3d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.95"/><stop offset="50%" stop-color="#7dd3fc" stop-opacity="0.55"/><stop offset="100%" stop-color="#0369a1" stop-opacity="0.75"/></linearGradient><linearGradient id="hgSand3d" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fde047"/><stop offset="100%" stop-color="#ea580c"/></linearGradient><linearGradient id="cBack3d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#15803d"/><stop offset="100%" stop-color="#052e16"/></linearGradient><linearGradient id="cFront3d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#86efac"/><stop offset="45%" stop-color="#22c55e"/><stop offset="100%" stop-color="#15803d"/></linearGradient><linearGradient id="cBand3d" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="55%" stop-color="#eab308"/><stop offset="100%" stop-color="#a16207"/></linearGradient><linearGradient id="qrBg3d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#34d399"/><stop offset="55%" stop-color="#059669"/><stop offset="100%" stop-color="#064e3b"/></linearGradient></defs></svg>
@@ -1000,6 +1045,46 @@
         <button class="cash-btn btn-tr" onclick="openCashModal('Transfer')">🔄 Transfer</button>
         <button class="cash-btn btn-ci" onclick="openCashModal('Cash In')">➕ Add Cash</button>
         <button class="cash-btn btn-co" onclick="openCashModal('Cash Out')">➖ Withdraw</button>
+      </div>
+
+      <!-- Daily Date-Filtered Shop Cash / Bank / Pending + Active Banks -->
+      <div class="dh-daily-filter-bar">
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <span style="font-size:0.84rem; font-weight:800; color:var(--primary);">📅 ദിവസ കണക്ക്:</span>
+          <input type="date" id="homeDailyFilterDate" onchange="renderHomeDailyBreakdown()" title="തീയതി തിരഞ്ഞെടുത്ത് ആ ദിവസത്തെ ക്യാഷ് / ബാങ്ക് / പെൻഡിങ് കാണുക" />
+          <button type="button" class="btn-secondary" style="padding:5px 9px; font-size:0.78rem;" onclick="resetHomeDailyDateToday()">Today</button>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn-secondary" style="padding:6px 10px; font-size:0.8rem; border-color:var(--accent-green); color:var(--accent-green);" onclick="toggleAllBanksTotalPanel()">🏦 All Banks Total</button>
+          <button type="button" class="btn-secondary" style="padding:6px 10px; font-size:0.8rem; border-color:var(--primary); color:var(--primary);" onclick="openBankManageModal()" title="ബാങ്കുകൾ ആഡ് / ഡിഫോൾട്ട് മാറ്റാൻ">⚙️ Banks</button>
+        </div>
+      </div>
+
+      <div class="dh-daily-stats-3">
+        <div class="dh-daily-mini-card" style="border-top:2px solid var(--income-bright);">
+          <span>💵 <em id="dhDailyDateLbl1" style="font-style:normal;">ഇന്നത്തെ</em> കടയിലെ ക്യാഷ്</span>
+          <strong id="homeDailyCash" style="color:var(--income-bright);">₹0</strong>
+        </div>
+        <div class="dh-daily-mini-card" style="border-top:2px solid var(--primary);">
+          <span>🏦 <em id="dhDailyDateLbl2" style="font-style:normal;">ഇന്നത്തെ</em> ബാങ്ക് / QR</span>
+          <strong id="homeDailyBank" style="color:var(--primary);">₹0</strong>
+        </div>
+        <div class="dh-daily-mini-card" style="border-top:2px solid var(--warn);">
+          <span>⏳ <em id="dhDailyDateLbl3" style="font-style:normal;">ഇന്നത്തെ</em> പെൻഡിങ്</span>
+          <strong id="homeDailyPending" style="color:var(--warn);">₹0</strong>
+        </div>
+      </div>
+
+      <!-- Active Banks for Selected Date (Auto-hidden when no bank activity on that date) -->
+      <div id="homeDailyActiveBanks" class="dh-bank-chips-wrap"></div>
+
+      <!-- All Banks Overall Balance Panel (Shown when 'All Banks Total' button is clicked) -->
+      <div id="homeAllBanksTotalPanel" class="dh-all-banks-panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <strong style="font-size:0.9rem; color:var(--accent-green);">🏦 എല്ലാ ബാങ്കുകളിലെയും ആകെ ബാലൻസ്</strong>
+          <button type="button" class="btn-secondary" style="padding:3px 8px; font-size:0.75rem;" onclick="toggleAllBanksTotalPanel(false)">✕ Close</button>
+        </div>
+        <div id="homeAllBanksTotalList" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
       </div>
     </div>
   </section>
@@ -1476,10 +1561,14 @@
 
     <div class="glass" id="accHistoryPanel">
       <div class="panel-title">
-        <span>📑 Account History</span>
+        <span style="display:inline-flex; align-items:center; gap:8px;">
+          📑 Account History
+          <span id="accHistoryModeBadge" class="badge badge-transfer" style="font-size:0.76rem;">Today</span>
+        </span>
         <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-          <input type="date" id="accDateFilter" onchange="renderAccounts()" title="ഒരു ദിവസത്തെ കണക്ക് മാത്രം കാണാൻ തീയതി തിരഞ്ഞെടുക്കുക" style="width:auto; padding:7px 10px; font-size:0.86rem;" />
-          <button type="button" class="btn-secondary" onclick="document.getElementById('accDateFilter').value=''; renderAccounts();" style="padding:7px 10px; font-size:0.84rem;">All Dates</button>
+          <button type="button" id="accTodayBtn" class="btn-secondary" onclick="setAccHistoryToday()" style="padding:7px 11px; font-size:0.84rem; border-color:var(--income-bright); color:var(--income-bright);">📅 Today</button>
+          <input type="date" id="accDateFilter" onchange="onAccDateFilterChange()" title="ഒരു ദിവസത്തെ കണക്ക് മാത്രം കാണാൻ തീയതി തിരഞ്ഞെടുക്കുക" style="width:auto; padding:7px 10px; font-size:0.86rem;" />
+          <button type="button" id="accAllDatesBtn" class="btn-secondary" onclick="setAccHistoryAllDates()" style="padding:7px 11px; font-size:0.84rem;">📋 All Dates</button>
           <input type="text" id="accSearch" placeholder="🔍 Filter..." oninput="renderAccounts()" style="max-width: 150px; padding: 8px 12px; font-size: 0.9rem;" />
           <button class="btn-secondary" onclick="exportPDF()">📄 PDF</button>
         </div>
@@ -1681,6 +1770,11 @@
         </label>
       </div>
 
+      <div id="entryBankRow" class="dh-bank-select-row">
+        <span style="font-size:0.84rem; font-weight:700; white-space:nowrap;">🏦 Bank:</span>
+        <select id="entryBankSelect"></select>
+        <button type="button" class="btn-secondary" style="padding:6px 9px; font-size:0.8rem;" onclick="openBankManageModal()" title="ബാങ്കുകൾ ആഡ് ചെയ്യുക">➕</button>
+      </div>
       <!-- Split Payment Panel -->
       <div id="entrySplitPanel" class="split-panel">
         <div>
@@ -1809,6 +1903,11 @@
         </label>
       </div>
 
+      <div id="partnerBankRow" class="dh-bank-select-row">
+        <span style="font-size:0.84rem; font-weight:700; white-space:nowrap;">🏦 Bank:</span>
+        <select id="partnerBankSelect"></select>
+        <button type="button" class="btn-secondary" style="padding:6px 9px; font-size:0.8rem;" onclick="openBankManageModal()" title="ബാങ്കുകൾ ആഡ് ചെയ്യുക">➕</button>
+      </div>
       <div id="partnerSplitPanel" class="split-panel">
         <div>
           <label>💵 Cash തുക (₹)</label>
@@ -2008,6 +2107,11 @@
       </label>
     </div>
 
+    <div id="cartBankRow" class="dh-bank-select-row">
+      <span style="font-size:0.84rem; font-weight:700; white-space:nowrap;">🏦 Bank:</span>
+      <select id="cartBankSelect"></select>
+      <button type="button" class="btn-secondary" style="padding:6px 9px; font-size:0.8rem;" onclick="openBankManageModal()" title="ബാങ്കുകൾ ആഡ് ചെയ്യുക">➕</button>
+    </div>
     <div id="cartSplitPanel" class="split-panel">
       <div>
         <label>💵 Cash തുക (₹)</label>
@@ -2126,7 +2230,12 @@
       <input type="hidden" id="cmType" />
       <div class="form-group">
         <label id="cmModeLabel">രീതി തിരഞ്ഞെടുക്കുക</label>
-        <select id="cmMode" required></select>
+        <select id="cmMode" required onchange="toggleCmBankRow()"></select>
+      </div>
+      <div id="cmBankRow" class="dh-bank-select-row">
+        <span style="font-size:0.84rem; font-weight:700; white-space:nowrap;">🏦 Bank:</span>
+        <select id="cmBankSelect"></select>
+        <button type="button" class="btn-secondary" style="padding:6px 9px; font-size:0.8rem;" onclick="openBankManageModal()" title="ബാങ്കുകൾ ആഡ് ചെയ്യുക">➕</button>
       </div>
       <div class="form-group">
         <label>തുക / Amount (₹)</label>
@@ -2153,7 +2262,10 @@
   <div class="modal-box" style="max-width: 390px; text-align:center;">
     <div class="modal-header">
       <h3>📱 Scan & Pay (DiGi HuB)</h3>
-      <button class="close-btn" onclick="closeModal('upiQrModal')">✕</button>
+      <div style="display:flex; align-items:center; gap:6px;">
+        <button type="button" class="btn-secondary" style="padding:5px 9px; font-size:0.78rem; border-color:var(--primary); color:var(--primary);" onclick="openBankManageModal()" title="ബാങ്കുകൾ ആഡ് ചെയ്യാനും ഡിഫോൾട്ട് മാറ്റാനും">🏦 Banks</button>
+        <button class="close-btn" onclick="closeModal('upiQrModal')">✕</button>
+      </div>
     </div>
     <div class="form-group" style="text-align:left;">
       <label>തുക / Amount (₹) — Optional</label>
@@ -3262,7 +3374,7 @@
     else if (pendingNet < 0) { pendEl.textContent = `-${formatINR(Math.abs(pendingNet))}`; pendEl.style.color = "var(--expense-bright)"; }
     else { pendEl.textContent = "₹0"; pendEl.style.color = "var(--primary)"; }
 
-    const list = getFilteredPartnerTxns();
+    const list = getFilteredPartnerTxns().slice().sort(sortEntriesNewestFirst);
     document.getElementById("partnerTableBody").innerHTML = list.map(t => {
       const chg = getPartnerChargeVal(t);
       const prof = Number(t.amt || 0) - chg;
@@ -4374,6 +4486,33 @@
     });
   }
 
+  function sortEntriesNewestFirst(a, b) {
+    const isoA = ddmmyyyyToIso(normalizeDateKey(a && a.date));
+    const isoB = ddmmyyyyToIso(normalizeDateKey(b && b.date));
+    if (isoB !== isoA) return isoB.localeCompare(isoA);
+    return (Number(b && b.id) || 0) - (Number(a && a.id) || 0);
+  }
+
+  function setAccHistoryToday() {
+    window._accShowAllDates = false;
+    const el = document.getElementById("accDateFilter");
+    if (el) el.value = ddmmyyyyToIso(getTodayKey());
+    renderAccounts();
+  }
+
+  function onAccDateFilterChange() {
+    const el = document.getElementById("accDateFilter");
+    window._accShowAllDates = !(el && el.value);
+    renderAccounts();
+  }
+
+  function setAccHistoryAllDates() {
+    window._accShowAllDates = true;
+    const el = document.getElementById("accDateFilter");
+    if (el) el.value = "";
+    renderAccounts();
+  }
+
   function renderAccounts() {
     const today = getTodayKey();
     let tIn = 0, tOut = 0, tProf = 0, totIn = 0, totOut = 0, totProf = 0;
@@ -4448,14 +4587,37 @@
     document.getElementById("totalProfit").textContent = formatINR(totProf);
 
     const q = (document.getElementById("accSearch")?.value || "").toLowerCase();
-    const dateFilterIso = (document.getElementById("accDateFilter")?.value || "").trim();
+    const accDateEl = document.getElementById("accDateFilter");
+    if (typeof window._accShowAllDates === "undefined") window._accShowAllDates = false;
+    if (accDateEl && !window._accShowAllDates && !accDateEl.value) {
+      accDateEl.value = ddmmyyyyToIso(today);
+    }
+    const dateFilterIso = window._accShowAllDates ? "" : (accDateEl?.value || "").trim();
     const dateFilterKey = dateFilterIso ? isoToDdmmyyyy(dateFilterIso) : "";
+
+    const modeBadge = document.getElementById("accHistoryModeBadge");
+    const todayBtn = document.getElementById("accTodayBtn");
+    const allBtn = document.getElementById("accAllDatesBtn");
+    if (modeBadge) {
+      modeBadge.textContent = window._accShowAllDates ? "All Dates (Newest First)" : (dateFilterKey === today ? `Today (${today})` : dateFilterKey);
+    }
+    if (todayBtn) {
+      const isTodayActive = !window._accShowAllDates && dateFilterKey === today;
+      todayBtn.style.background = isTodayActive ? "rgba(34, 197, 94, 0.22)" : "";
+      todayBtn.style.borderColor = isTodayActive ? "var(--income-bright)" : "";
+    }
+    if (allBtn) {
+      allBtn.style.background = window._accShowAllDates ? "rgba(0, 159, 227, 0.22)" : "";
+      allBtn.style.borderColor = window._accShowAllDates ? "var(--primary)" : "";
+      allBtn.style.color = window._accShowAllDates ? "var(--primary)" : "";
+    }
+
     const list = accounts.filter(a => {
       if (a.status === "PENDING") return false;
       const dMatch = !dateFilterKey || a.date === dateFilterKey;
       const qMatch = !q || a.cat.toLowerCase().includes(q) || (a.note && a.note.toLowerCase().includes(q)) || a.date.includes(q);
       return dMatch && qMatch;
-    });
+    }).sort(sortEntriesNewestFirst);
     document.getElementById("accTableBody").innerHTML = list.map(a => {
       let badgeCls = "badge-out";
       let prefix = "-";
@@ -5520,7 +5682,7 @@
     if (mEl) mEl.style.display = type === "monthly" ? "inline-block" : "none";
     if (yEl) yEl.style.display = type === "yearly" ? "inline-block" : "none";
 
-    const list = getReportData();
+    const list = getReportData().slice().sort(sortEntriesNewestFirst);
     let rIn = 0, rOut = 0, rProf = 0;
     list.forEach(a => {
       const amt = Number(a.amount) || 0;
@@ -5728,15 +5890,25 @@
   function exportPDF() {
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF();
-    doc.setFontSize(15); doc.text("DiGi HuB - Account Statement", 14, 18);
+    const q = (document.getElementById("accSearch")?.value || "").toLowerCase();
+    const dateFilterIso = window._accShowAllDates ? "" : (document.getElementById("accDateFilter")?.value || "").trim();
+    const dateFilterKey = dateFilterIso ? isoToDdmmyyyy(dateFilterIso) : "";
+    const filtered = accounts.filter(a => {
+      if (a.status === "PENDING") return false;
+      const dMatch = !dateFilterKey || normalizeDateKey(a.date) === dateFilterKey;
+      const qMatch = !q || a.cat.toLowerCase().includes(q) || (a.note && a.note.toLowerCase().includes(q)) || String(a.date || "").includes(q);
+      return dMatch && qMatch;
+    }).sort(sortEntriesNewestFirst);
+    const titleSuffix = dateFilterKey ? ` (${dateFilterKey})` : " (All Dates)";
+    doc.setFontSize(15); doc.text(`DiGi HuB - Account Statement${titleSuffix}`, 14, 18);
     drawSimplePdfTable(
       doc,
       ["Date", "Type", "Details", "Note", "Mode", "Amount", "Profit"],
-      accounts.map(a => [a.date, a.type, a.cat, a.note || "-", a.mode, `Rs.${a.amount}`, a.type === 'Income' ? `Rs.${a.profit || a.amount}` : (a.type === 'Expense' ? `-Rs.${a.amount}` : '-')]),
+      filtered.map(a => [normalizeDateKey(a.date), a.type, a.cat, a.note || "-", a.mode, `Rs.${a.amount}`, a.type === 'Income' ? `Rs.${a.profit || a.amount}` : (a.type === 'Expense' ? `-Rs.${a.amount}` : '-')]),
       25,
       [15, 23, 38]
     );
-    doc.save(`DiGiHuB_${getTodayKey().replace(/\//g, "-")}.pdf`);
+    doc.save(`DiGiHuB_${(dateFilterKey || getTodayKey()).replace(/\//g, "-")}.pdf`);
   }
 
   document.addEventListener("click", (e) => {
@@ -13339,5 +13511,445 @@ window.openOcrBatchModal = function() { dhWizOpen(0); };
   };
 })();
 </script>
+
+<!-- MODAL 21: Manage Banks & Default Bank (Synced Across All Devices) -->
+<div class="modal-overlay" id="bankManageModal" style="z-index:2700;">
+  <div class="modal-box" style="max-width:440px;">
+    <div class="modal-header">
+      <h3>🏦 ബാങ്കുകൾ (Banks &amp; Default)</h3>
+      <button type="button" class="close-btn" onclick="closeModal('bankManageModal')">✕</button>
+    </div>
+    <p style="font-size:0.83rem; color:var(--text-muted); margin-bottom:12px;">
+      ബാങ്കുകളുടെ പേര് ചേർക്കുകയും ഡിഫോൾട്ട് ബാങ്ക് തിരഞ്ഞെടുക്കുകയും ചെയ്യാം. ഇത് എല്ലാ ഷീറ്റിലും ഡിവൈസിലും ഓട്ടോമാറ്റിക് ആയി സിങ്ക് ആകും.
+    </p>
+    <div style="display:flex; gap:8px; margin-bottom:14px;">
+      <input type="text" id="newBankNameInput" placeholder="ബാങ്കിന്റെ പേര് (ഉദാ: Federal Bank, SBI...)" style="flex:1;" />
+      <button type="button" class="btn-action btn-income" style="width:auto; padding:10px 16px;" onclick="addNewBankAccount()">➕ Add</button>
+    </div>
+    <div id="bankManageList" style="max-height:45vh; overflow-y:auto;"></div>
+    <button type="button" class="btn-action btn-primary" style="margin-top:10px;" onclick="closeModal('bankManageModal')">✅ Done</button>
+  </div>
+</div>
+
+<script id="dh-v105-bank-daily-system">
+(function initBankAndDailyBreakdownV105() {
+  const BANKS_KEY = "digi_bank_accounts_v1";
+  const DEF_BANK_KEY = "digi_default_bank_v1";
+
+  window.bankAccounts = JSON.parse(localStorage.getItem(BANKS_KEY) || "null") || ["Federal Bank"];
+  if (!Array.isArray(window.bankAccounts) || !window.bankAccounts.length) window.bankAccounts = ["Federal Bank"];
+  window.defaultBank = localStorage.getItem(DEF_BANK_KEY) || window.bankAccounts[0] || "Federal Bank";
+  if (!window.bankAccounts.includes(window.defaultBank)) window.defaultBank = window.bankAccounts[0];
+
+  function saveBankConfigLocal() {
+    localStorage.setItem(BANKS_KEY, JSON.stringify(window.bankAccounts));
+    localStorage.setItem(DEF_BANK_KEY, window.defaultBank);
+  }
+
+  window.populateAllBankDropdowns = function() {
+    const ids = ["entryBankSelect", "partnerBankSelect", "cartBankSelect", "cmBankSelect"];
+    ids.forEach(id => {
+      const sel = document.getElementById(id);
+      if (!sel) return;
+      const prev = sel.value;
+      sel.innerHTML = window.bankAccounts.map(b =>
+        `<option value="${String(b).replace(/"/g, '&quot;')}">${b}${b === window.defaultBank ? ' ⭐ (Default)' : ''}</option>`
+      ).join("");
+      if (prev && window.bankAccounts.includes(prev)) sel.value = prev;
+      else sel.value = window.defaultBank;
+    });
+  };
+
+  window.openBankManageModal = function() {
+    renderBankManageList();
+    document.getElementById("bankManageModal").classList.add("open");
+    setTimeout(() => document.getElementById("newBankNameInput")?.focus(), 80);
+  };
+
+  window.renderBankManageList = function() {
+    const box = document.getElementById("bankManageList");
+    if (!box) return;
+    box.innerHTML = window.bankAccounts.map((b, idx) => {
+      const isDef = b === window.defaultBank;
+      const safeB = String(b).replace(/'/g, "\'");
+      return `
+        <div class="dh-bank-list-item">
+          <div>
+            <strong>🏦 ${b}</strong>
+            ${isDef ? '<span class="badge badge-in" style="margin-left:6px;">⭐ Default</span>' : ''}
+          </div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            ${!isDef ? `<button type="button" class="btn-secondary" style="padding:5px 9px; font-size:0.78rem;" onclick="setDefaultBankAccount('${safeB}')">Set Default</button>` : ''}
+            ${window.bankAccounts.length > 1 ? `<button type="button" class="del-btn" style="padding:5px 8px;" onclick="deleteBankAccount(${idx})">✕</button>` : ''}
+          </div>
+        </div>`;
+    }).join("");
+  };
+
+  window.addNewBankAccount = function() {
+    const inp = document.getElementById("newBankNameInput");
+    const name = (inp?.value || "").trim();
+    if (!name) return;
+    if (window.bankAccounts.some(b => b.toLowerCase() === name.toLowerCase())) {
+      alert("ഈ ബാങ്ക് ഇതിനകം ലിസ്റ്റിലുണ്ട്!");
+      return;
+    }
+    window.bankAccounts.push(name);
+    if (!window.defaultBank) window.defaultBank = name;
+    saveBankConfigLocal();
+    if (inp) inp.value = "";
+    renderBankManageList();
+    populateAllBankDropdowns();
+    renderHomeDailyBreakdown();
+    if (typeof syncToGoogle === "function") syncToGoogle();
+  };
+
+  window.setDefaultBankAccount = function(name) {
+    if (!window.bankAccounts.includes(name)) return;
+    window.defaultBank = name;
+    saveBankConfigLocal();
+    renderBankManageList();
+    populateAllBankDropdowns();
+    if (typeof syncToGoogle === "function") syncToGoogle();
+  };
+
+  window.deleteBankAccount = function(idx) {
+    if (window.bankAccounts.length <= 1) return;
+    const removed = window.bankAccounts[idx];
+    if (!confirm(`"${removed}" ഡിലീറ്റ് ചെയ്യണോ?`)) return;
+    window.bankAccounts.splice(idx, 1);
+    if (window.defaultBank === removed) window.defaultBank = window.bankAccounts[0];
+    saveBankConfigLocal();
+    renderBankManageList();
+    populateAllBankDropdowns();
+    renderHomeDailyBreakdown();
+    if (typeof syncToGoogle === "function") syncToGoogle();
+  };
+
+  // Show/hide bank selector row in Entry, Partner, Cart modals when QR or Split is chosen
+  const _origSetPayModeUI = window.setPayModeUI;
+  if (typeof _origSetPayModeUI === "function") {
+    window.setPayModeUI = function(prefix, mode) {
+      _origSetPayModeUI(prefix, mode);
+      const rowMap = { entry: "entryBankRow", partner: "partnerBankRow", cart: "cartBankRow" };
+      const selMap = { entry: "entryBankSelect", partner: "partnerBankSelect", cart: "cartBankSelect" };
+      const rowEl = document.getElementById(rowMap[prefix]);
+      if (rowEl) {
+        if (mode === "QR" || mode === "Split") {
+          populateAllBankDropdowns();
+          const sel = document.getElementById(selMap[prefix]);
+          if (sel && window.defaultBank) sel.value = window.defaultBank;
+          rowEl.classList.add("open");
+        } else {
+          rowEl.classList.remove("open");
+        }
+      }
+    };
+  }
+
+  // Include selected Bank in getFormattedPayMode
+  const _origGetFormattedPayMode = window.getFormattedPayMode;
+  if (typeof _origGetFormattedPayMode === "function") {
+    window.getFormattedPayMode = function(prefix) {
+      const base = _origGetFormattedPayMode(prefix);
+      const mode = (typeof payState !== "undefined" && payState[prefix]) ? payState[prefix] : "Cash";
+      const selMap = { entry: "entryBankSelect", partner: "partnerBankSelect", cart: "cartBankSelect" };
+      const bank = (document.getElementById(selMap[prefix])?.value || window.defaultBank || "").trim();
+      if (!bank) return base;
+      if (mode === "QR") {
+        if (base.includes("(") && base.endsWith(")")) {
+          return base.slice(0, -1) + ` | ${bank})`;
+        }
+        return `QR (${bank})`;
+      }
+      if (mode === "Split") {
+        return base.replace(/\)$/, ` | Bank:${bank})`);
+      }
+      return base;
+    };
+  }
+
+  // Cash Manage Modal bank selector toggle
+  window.toggleCmBankRow = function() {
+    const mode = document.getElementById("cmMode")?.value || "";
+    const row = document.getElementById("cmBankRow");
+    if (!row) return;
+    if (mode === "Bank" || mode === "Wallet to Bank" || mode === "Bank to Wallet") {
+      populateAllBankDropdowns();
+      row.classList.add("open");
+    } else {
+      row.classList.remove("open");
+    }
+  };
+
+  const _origOpenCashModal = window.openCashModal;
+  if (typeof _origOpenCashModal === "function") {
+    window.openCashModal = function(type) {
+      _origOpenCashModal(type);
+      toggleCmBankRow();
+    };
+  }
+
+  // Enhance Cash Manage submit to tag selected Bank in note when Bank/Transfer is used
+  const cmForm = document.getElementById("cashManageForm");
+  if (cmForm && !cmForm.dataset.v105BankHook) {
+    cmForm.dataset.v105BankHook = "1";
+    cmForm.addEventListener("submit", function() {
+      const mode = document.getElementById("cmMode")?.value || "";
+      const bank = (document.getElementById("cmBankSelect")?.value || window.defaultBank || "").trim();
+      const noteEl = document.getElementById("cmNote");
+      if (bank && noteEl && (mode === "Bank" || mode === "Wallet to Bank" || mode === "Bank to Wallet")) {
+        if (!noteEl.value.includes(`[Bank:${bank}]`)) {
+          noteEl.value = (noteEl.value.trim() ? noteEl.value.trim() + " " : "") + `[Bank:${bank}]`;
+        }
+      }
+    }, true);
+  }
+
+  // Extract bank name from an account record
+  function extractBankName(a) {
+    const mode = String(a.mode || "");
+    const note = String(a.note || "");
+    // 1. Check explicit [Bank:XYZ] or Bank:XYZ
+    let m = note.match(/\[Bank:([^\]]+)\]/i) || mode.match(/Bank:([^)|]+)/i);
+    if (m && m[1]) return m[1].trim();
+    // 2. Check QR (App | BankName) or QR (BankName)
+    m = mode.match(/^QR\s*\(([^)]+)\)/i);
+    if (m && m[1]) {
+      const parts = m[1].split("|").map(x => x.trim()).filter(Boolean);
+      if (parts.length > 1) return parts[parts.length - 1];
+      const known = window.bankAccounts.find(b => b.toLowerCase() === parts[0].toLowerCase());
+      if (known) return known;
+    }
+    // 3. Fallback to defaultBank for any QR/Bank transaction
+    return window.defaultBank || "Federal Bank";
+  }
+
+  window.resetHomeDailyDateToday = function() {
+    const el = document.getElementById("homeDailyFilterDate");
+    if (el && typeof ddmmyyyyToIso === "function" && typeof getTodayKey === "function") {
+      el.value = ddmmyyyyToIso(getTodayKey());
+    }
+    renderHomeDailyBreakdown();
+  };
+
+  window.toggleAllBanksTotalPanel = function(force) {
+    const p = document.getElementById("homeAllBanksTotalPanel");
+    if (!p) return;
+    const show = typeof force === "boolean" ? force : (p.style.display !== "block");
+    p.style.display = show ? "block" : "none";
+    if (show) renderAllBanksTotalBalances();
+  };
+
+  window.renderAllBanksTotalBalances = function() {
+    const listEl = document.getElementById("homeAllBanksTotalList");
+    if (!listEl) return;
+    const totals = {};
+    window.bankAccounts.forEach(b => { totals[b] = 0; });
+
+    (accounts || []).forEach(a => {
+      if (a.status === "PENDING") return;
+      const m = String(a.mode || "Cash");
+      const amt = Number(a.amount) || 0;
+      const isQRorBank = m.startsWith("QR") || m === "Bank" || m.toLowerCase().includes("bank transfer");
+      const splitObj = typeof parseSplitAmounts === "function" ? parseSplitAmounts(m, amt) : null;
+      const bank = extractBankName(a);
+      if (!(bank in totals)) totals[bank] = 0;
+
+      if (a.type === "Income") {
+        if (splitObj) totals[bank] += splitObj.qr;
+        else if (isQRorBank) totals[bank] += amt;
+      } else if (a.type === "Expense") {
+        if (splitObj) totals[bank] -= splitObj.qr;
+        else if (isQRorBank) totals[bank] -= amt;
+      } else if (a.type === "Transfer") {
+        if (m === "Wallet to Bank") totals[bank] += amt;
+        else if (m === "Bank to Wallet") totals[bank] -= amt;
+      } else if (a.type === "Cash In" && m === "Bank") {
+        totals[bank] += amt;
+      } else if (a.type === "Cash Out" && m === "Bank") {
+        totals[bank] -= amt;
+      }
+    });
+
+    listEl.innerHTML = Object.entries(totals).map(([b, val]) => `
+      <div class="dh-bank-chip" style="border-color:rgba(130,195,65,0.5);">
+        <span>🏦 ${b}${b === window.defaultBank ? ' ⭐' : ''}:</span>
+        <strong style="color:${val >= 0 ? 'var(--income-bright)' : 'var(--expense-bright)'};">${formatINR(val)}</strong>
+      </div>
+    `).join("") || `<span style="color:var(--text-muted); font-size:0.85rem;">ബാങ്കുകൾ ഒന്നും ചേർത്തിട്ടില്ല</span>`;
+  };
+
+  window.renderHomeDailyBreakdown = function() {
+    const dateInp = document.getElementById("homeDailyFilterDate");
+    const todayKey = typeof getTodayKey === "function" ? getTodayKey() : "";
+    if (dateInp && !dateInp.value && typeof ddmmyyyyToIso === "function") {
+      dateInp.value = ddmmyyyyToIso(todayKey);
+    }
+    const targetKey = (dateInp && dateInp.value && typeof isoToDdmmyyyy === "function")
+      ? isoToDdmmyyyy(dateInp.value)
+      : todayKey;
+
+    const isToday = targetKey === todayKey;
+    const lblText = isToday ? "ഇന്നത്തെ" : targetKey;
+    ["dhDailyDateLbl1", "dhDailyDateLbl2", "dhDailyDateLbl3"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = lblText;
+    });
+
+    let dayCash = 0, dayBank = 0, dayPending = 0;
+    const activeBanks = {};
+
+    (accounts || []).forEach(a => {
+      const dKey = typeof normalizeDateKey === "function" ? normalizeDateKey(a.date) : String(a.date || "");
+      if (dKey !== targetKey) return;
+      const amt = Number(a.amount) || 0;
+      if (a.status === "PENDING") {
+        dayPending += amt;
+        return;
+      }
+      const m = String(a.mode || "Cash");
+      const isQRorBank = m.startsWith("QR") || m === "Bank" || m.toLowerCase().includes("bank transfer");
+      const splitObj = typeof parseSplitAmounts === "function" ? parseSplitAmounts(m, amt) : null;
+      const bank = extractBankName(a);
+
+      if (a.type === "Income") {
+        if (splitObj) {
+          dayCash += splitObj.cash;
+          dayBank += splitObj.qr;
+          if (splitObj.qr !== 0) activeBanks[bank] = (activeBanks[bank] || 0) + splitObj.qr;
+        } else if (isQRorBank) {
+          dayBank += amt;
+          if (amt !== 0) activeBanks[bank] = (activeBanks[bank] || 0) + amt;
+        } else {
+          dayCash += amt;
+        }
+      } else if (a.type === "Expense") {
+        if (splitObj) {
+          dayCash -= splitObj.cash;
+          dayBank -= splitObj.qr;
+          if (splitObj.qr !== 0) activeBanks[bank] = (activeBanks[bank] || 0) - splitObj.qr;
+        } else if (isQRorBank) {
+          dayBank -= amt;
+          if (amt !== 0) activeBanks[bank] = (activeBanks[bank] || 0) - amt;
+        } else {
+          dayCash -= amt;
+        }
+      } else if (a.type === "Transfer") {
+        if (m === "Wallet to Bank") {
+          dayCash -= amt; dayBank += amt;
+          activeBanks[bank] = (activeBanks[bank] || 0) + amt;
+        } else if (m === "Bank to Wallet") {
+          dayBank -= amt; dayCash += amt;
+          activeBanks[bank] = (activeBanks[bank] || 0) - amt;
+        }
+      } else if (a.type === "Cash In") {
+        if (m === "Bank") {
+          dayBank += amt;
+          activeBanks[bank] = (activeBanks[bank] || 0) + amt;
+        } else {
+          dayCash += amt;
+        }
+      } else if (a.type === "Cash Out") {
+        if (m === "Bank") {
+          dayBank -= amt;
+          activeBanks[bank] = (activeBanks[bank] || 0) - amt;
+        } else {
+          dayCash -= amt;
+        }
+      }
+    });
+
+    // Include Partner Ledger pending for that date
+    (partnerTxns || []).forEach(t => {
+      const dKey = typeof normalizeDateKey === "function" ? normalizeDateKey(t.date) : String(t.date || "");
+      if (dKey !== targetKey) return;
+      if (t.status === "PENDING") {
+        const chg = typeof getPartnerChargeVal === "function" ? getPartnerChargeVal(t) : (Number(t.charge) || 0);
+        const paid = Number(t.paidAmount) || 0;
+        dayPending += Math.max(0, chg - paid);
+      }
+    });
+
+    const elC = document.getElementById("homeDailyCash");
+    const elB = document.getElementById("homeDailyBank");
+    const elP = document.getElementById("homeDailyPending");
+    if (elC) elC.textContent = formatINR(dayCash);
+    if (elB) elB.textContent = formatINR(dayBank);
+    if (elP) elP.textContent = formatINR(dayPending);
+
+    // Show ONLY banks that had activity on the selected date; hide completely if none
+    const activeWrap = document.getElementById("homeDailyActiveBanks");
+    if (activeWrap) {
+      const entries = Object.entries(activeBanks).filter(([, v]) => Math.abs(v) > 0.001);
+      if (!entries.length) {
+        activeWrap.style.display = "none";
+        activeWrap.innerHTML = "";
+      } else {
+        activeWrap.style.display = "flex";
+        activeWrap.innerHTML = `<span style="width:100%; font-size:0.78rem; color:var(--text-muted); font-weight:700;">🏦 ${lblText} ബാങ്ക് തിരിച്ച്:</span>` +
+          entries.map(([b, val]) => `
+            <div class="dh-bank-chip">
+              <span>🏦 ${b}:</span>
+              <strong style="color:${val >= 0 ? 'var(--primary)' : 'var(--expense-bright)'};">${formatINR(val)}</strong>
+            </div>
+          `).join("");
+      }
+    }
+
+    const allPanel = document.getElementById("homeAllBanksTotalPanel");
+    if (allPanel && allPanel.style.display === "block") renderAllBanksTotalBalances();
+  };
+
+  // Hook into renderAll so daily breakdown & dropdowns stay always synced
+  const _origRenderAllV105 = window.renderAll;
+  if (typeof _origRenderAllV105 === "function") {
+    window.renderAll = function() {
+      _origRenderAllV105();
+      populateAllBankDropdowns();
+      renderHomeDailyBreakdown();
+    };
+  }
+
+  // Sync bankAccounts & defaultBank in Google Sheet payloads
+  const _origFetchV105 = window.fetch;
+  if (typeof _origFetchV105 === "function" && !window._dhV105FetchWrapped) {
+    window._dhV105FetchWrapped = true;
+    window.fetch = async function(url, opts) {
+      if (GOOGLE_SHEET_URL && String(url).startsWith(GOOGLE_SHEET_URL) && opts && opts.method === "POST" && typeof opts.body === "string") {
+        try {
+          const parsed = JSON.parse(opts.body);
+          if (parsed && parsed.action === "mergeSync") {
+            parsed.bankAccounts = window.bankAccounts;
+            parsed.defaultBank = window.defaultBank;
+            opts = { ...opts, body: JSON.stringify(parsed) };
+          }
+        } catch (_) {}
+      }
+      const res = await _origFetchV105.call(this, url, opts);
+      if (GOOGLE_SHEET_URL && String(url).startsWith(GOOGLE_SHEET_URL) && (!opts || opts.method !== "POST")) {
+        try {
+          const clone = res.clone();
+          const data = await clone.json();
+          if (data && Array.isArray(data.bankAccounts) && data.bankAccounts.length) {
+            window.bankAccounts = data.bankAccounts;
+            if (data.defaultBank && window.bankAccounts.includes(data.defaultBank)) {
+              window.defaultBank = data.defaultBank;
+            }
+            saveBankConfigLocal();
+            populateAllBankDropdowns();
+            renderHomeDailyBreakdown();
+          }
+        } catch (_) {}
+      }
+      return res;
+    };
+  }
+
+  populateAllBankDropdowns();
+  renderHomeDailyBreakdown();
+})();
+</script>
+
 </body>
 </html>
