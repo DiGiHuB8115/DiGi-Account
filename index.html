@@ -1729,6 +1729,10 @@
       <button class="close-btn" onclick="closeModal('entryModal')">✕</button>
     </div>
     <form id="modalEntryForm">
+      <div class="form-group" id="mCatWrap" style="display:none;">
+        <label>വിവരണം / Details (Item / Service)</label>
+        <input type="text" id="mCatInput" placeholder="വിവരണം..." />
+      </div>
       <div class="form-group">
         <label>തീയതി / Date (Default: ഇന്നത്തെ തീയതി — മാറ്റണമെങ്കിൽ മാറ്റാം)</label>
         <input type="date" id="mDate" />
@@ -2735,6 +2739,46 @@
 
   let editServiceMode = false, editExpenseMode = false;
   let activeEntryType = "Income", activeEntryCat = "", activeEntryHasCost = false;
+  let editingAccountId = null, editingPartnerTxnId = null;
+
+  function hydratePayModeUI(prefix, modeStr, noteStr) {
+    const m = String(modeStr || "Cash").trim();
+    const ctrls = getPayControls(prefix);
+    const selMap = { entry: "entryBankSelect", partner: "partnerBankSelect", cart: "cartBankSelect" };
+    const bankSel = document.getElementById(selMap[prefix]);
+    const appEl = ctrls ? document.getElementById(ctrls.app) : null;
+    if (appEl) appEl.value = "";
+
+    if (m.startsWith("Split")) {
+      setPayModeUI(prefix, "Split");
+      const cMatch = m.match(/Cash:([\d.]+)/i);
+      const qMatch = m.match(/QR(?:[^:]*):([\d.]+)/i);
+      const appMatch = m.match(/QR:([^:|)]+):/i);
+      const bankMatch = m.match(/Bank:([^)|]+)/i) || String(noteStr || "").match(/\[Bank:([^\]]+)\]/i);
+      if (ctrls && cMatch) document.getElementById(ctrls.cash).value = cMatch[1];
+      if (ctrls && qMatch) document.getElementById(ctrls.qr).value = qMatch[1];
+      if (appEl && appMatch) appEl.value = appMatch[1].trim();
+      if (bankSel && bankMatch) bankSel.value = bankMatch[1].trim();
+    } else if (m.startsWith("QR") || m === "Bank" || m.toLowerCase().includes("bank transfer")) {
+      setPayModeUI(prefix, "QR");
+      const paren = m.match(/\(([^)]+)\)/);
+      if (paren && paren[1]) {
+        const parts = paren[1].split("|").map(x => x.trim()).filter(Boolean);
+        if (parts.length > 1) {
+          if (appEl) appEl.value = parts[0];
+          if (bankSel) bankSel.value = parts[parts.length - 1];
+        } else if (parts.length === 1) {
+          const isBank = Array.isArray(window.bankAccounts) && window.bankAccounts.some(b => b.toLowerCase() === parts[0].toLowerCase());
+          if (isBank && bankSel) bankSel.value = parts[0];
+          else if (appEl) appEl.value = parts[0];
+        }
+      }
+    } else {
+      setPayModeUI(prefix, "Cash");
+      const paren = m.match(/\(([^)]+)\)/);
+      if (appEl && paren && paren[1]) appEl.value = paren[1].trim();
+    }
+  }
   let cardModalType = "Income", editingCardIndex = -1;
   let cartItems = [];
   let isSyncingNow = false;
@@ -2871,6 +2915,7 @@
 
   // --- CASH & BANK TRANSFER / ADD CASH / WITHDRAW ---
   function openCashModal(type) {
+    editingAccountId = null;
     document.getElementById("cashManageForm").reset();
     document.getElementById("cmType").value = type;
     document.getElementById("cmWalletShow").textContent = formatINR(currentWalletBal);
@@ -2925,7 +2970,24 @@
     const catLabel = type === "Transfer" ? mode : `${type} (${mode})`;
     const _cmPend = type !== "Transfer" && !!document.getElementById("cmPendingToggle")?.checked;
     const _cmCfg = _cmPend && window._dhPendCfg ? window._dhPendCfg.cash : null;
-    if (_cmPend) {
+
+    if (editingAccountId !== null) {
+      const existing = accounts.find(x => String(x.id) === String(editingAccountId));
+      if (existing) {
+        existing.type = _cmPend ? (type === "Cash In" ? "Income" : "Expense") : type;
+        existing.cat = catLabel;
+        existing.mode = mode;
+        existing.amount = amount;
+        existing.note = note || mode;
+        existing.status = _cmPend ? "PENDING" : "PAID";
+        existing.origAmount = amount;
+        existing.paidAmount = _cmPend ? 0 : amount;
+        if (_cmPend) existing.fromPending = false;
+      }
+      editingAccountId = null;
+      if (window._dhPendCfg) window._dhPendCfg.cash = null;
+      saveLocalOnly(); renderAll(); syncToGoogle();
+    } else if (_cmPend) {
       const pType = type === "Cash In" ? "Income" : "Expense";
       if (_cmCfg && _cmCfg.mode === "PARTIAL" && _cmCfg.paid > 0 && _cmCfg.pending > 0 && _cmCfg.paid < amount) {
         const paidNow = +Math.min(amount, _cmCfg.paid).toFixed(2);
@@ -3073,6 +3135,7 @@
   }
 
   function openPartnerEntryModal(partnerId, defaultDir = "GIVEN") {
+    editingPartnerTxnId = null;
     activePartnerId = partnerId;
     const p = partners.find(x => x.id === activePartnerId);
     document.getElementById("partnerModalTitle").textContent = `🤝 ${p ? p.name : 'Partner'} Entry`;
@@ -3209,23 +3272,48 @@
     const profit = amt - charge;
     partnerServices[workName] = { charge };
 
-    partnerTxns.unshift({
-      id: Date.now() + Math.random(),
-      date,
-      partnerId: activePartnerId,
-      type: partnerDir,
-      custName,
-      custPhone,
-      workName,
-      desc,
-      amt,
-      charge,
-      partnerTotal: charge,
-      profit,
-      mode: getFormattedPayMode("partner"),
-      status: partnerPayStatus,
-      paidAmount: (partnerPayStatus === "PENDING" && window._dhPendCfg && window._dhPendCfg.partner && window._dhPendCfg.partner.mode === "PARTIAL") ? Math.min(charge, Number(window._dhPendCfg.partner.paid) || 0) : (partnerPayStatus === "PAID" ? charge : 0)
-    });
+    const pPaidAmt = (partnerPayStatus === "PENDING" && window._dhPendCfg && window._dhPendCfg.partner && window._dhPendCfg.partner.mode === "PARTIAL")
+      ? Math.min(charge, Number(window._dhPendCfg.partner.paid) || 0)
+      : (partnerPayStatus === "PAID" ? charge : 0);
+
+    if (editingPartnerTxnId !== null) {
+      const existing = partnerTxns.find(x => String(x.id) === String(editingPartnerTxnId));
+      if (existing) {
+        existing.date = date;
+        existing.partnerId = activePartnerId;
+        existing.type = partnerDir;
+        existing.custName = custName;
+        existing.custPhone = custPhone;
+        existing.workName = workName;
+        existing.desc = desc;
+        existing.amt = amt;
+        existing.charge = charge;
+        existing.partnerTotal = charge;
+        existing.profit = profit;
+        existing.mode = getFormattedPayMode("partner");
+        existing.status = partnerPayStatus;
+        existing.paidAmount = pPaidAmt;
+      }
+      editingPartnerTxnId = null;
+    } else {
+      partnerTxns.unshift({
+        id: Date.now() + Math.random(),
+        date,
+        partnerId: activePartnerId,
+        type: partnerDir,
+        custName,
+        custPhone,
+        workName,
+        desc,
+        amt,
+        charge,
+        partnerTotal: charge,
+        profit,
+        mode: getFormattedPayMode("partner"),
+        status: partnerPayStatus,
+        paidAmount: pPaidAmt
+      });
+    }
     if (window._dhPendCfg) window._dhPendCfg.partner = null;
 
     savePartnerStorage();
@@ -3234,7 +3322,8 @@
     syncToGoogle();
   };
 
-  function togglePartnerTxnStatus(id) {
+  async function togglePartnerTxnStatus(id) {
+    if (!(await verifyAdminPassword())) return;
     const t = partnerTxns.find(x => x.id === id);
     if (!t) return;
     t.status = t.status === "PAID" ? "PENDING" : "PAID";
@@ -3269,27 +3358,22 @@
 
   async function editPartnerTxn(id) {
     if (!(await verifyAdminPassword())) return;
-    const t = partnerTxns.find(x => x.id === id);
+    const t = partnerTxns.find(x => String(x.id) === String(id));
     if (!t) return;
-    const newCust = prompt("Customer Name:", t.custName);
-    if (newCust === null || !newCust.trim()) return;
-    const newWork = prompt("Work / Service:", t.workName);
-    if (newWork === null || !newWork.trim()) return;
-    const newAmt = parseFloat(prompt("Customer Paid (₹):", t.amt));
-    if (isNaN(newAmt) || newAmt < 0) return;
-    const newChg = parseFloat(prompt("Partner Charge (₹):", getPartnerChargeVal(t)));
-    if (isNaN(newChg) || newChg < 0) return;
-    const newDesc = prompt("Description / Note:", t.desc || "");
-    t.custName = newCust.trim();
-    t.workName = newWork.trim();
-    t.amt = newAmt;
-    t.charge = newChg;
-    t.partnerTotal = newChg;
-    t.profit = newAmt - newChg;
-    if (newDesc !== null) t.desc = newDesc.trim();
-    savePartnerStorage();
-    renderAll();
-    syncToGoogle();
+    openPartnerEntryModal(t.partnerId || activePartnerId, t.type || "GIVEN");
+    editingPartnerTxnId = t.id;
+    const p = partners.find(x => x.id === (t.partnerId || activePartnerId));
+    document.getElementById("partnerModalTitle").textContent = `✏️ Edit: ${p ? p.name : "Partner"} Entry`;
+    document.getElementById("pDate").value = ddmmyyyyToIso(t.date);
+    document.getElementById("pCustName").value = t.custName || "";
+    document.getElementById("pCustPhone").value = t.custPhone || "";
+    document.getElementById("pWorkName").value = t.workName || "";
+    document.getElementById("pDesc").value = t.desc || "";
+    document.getElementById("pCustAmt").value = t.amt || 0;
+    document.getElementById("pCharge").value = getPartnerChargeVal(t);
+    hydratePayModeUI("partner", t.mode || "Cash", t.desc || "");
+    setPartnerPayStatus(t.status || "PAID");
+    calcPartnerEntry();
   }
 
   function getPartnerChargeVal(t) {
@@ -3837,7 +3921,21 @@
       const data = await res.json();
       if (data.status === "ok" || Array.isArray(data.accounts)) {
         // Sheet is MASTER: deletions made directly in Google Sheet automatically reflect on all devices
-        if (Array.isArray(data.accounts)) accounts = data.accounts.map(a => ({ ...a, date: normalizeDateKey(a.date) }));
+        if (Array.isArray(data.accounts)) {
+          const localPendingMap = new Map(accounts.filter(x => x && x.status === "PENDING").map(x => [String(x.id), x]));
+          accounts = data.accounts.map(a => {
+            const norm = { ...a, date: normalizeDateKey(a.date) };
+            const lp = localPendingMap.get(String(norm.id));
+            if (lp && (!norm.status || String(norm.status).trim() === "")) {
+              norm.status = "PENDING";
+              if (!norm.origAmount && lp.origAmount) norm.origAmount = lp.origAmount;
+              if (!norm.paidAmount && lp.paidAmount) norm.paidAmount = lp.paidAmount;
+            }
+            if (norm.fromPending === "true") norm.fromPending = true;
+            if (norm.fromPending === "false") norm.fromPending = false;
+            return norm;
+          });
+        }
         if (Array.isArray(data.stocks)) stocks = data.stocks;
         if (Array.isArray(data.users)) users = data.users;
         if (Array.isArray(data.contacts)) contacts = data.contacts;
@@ -4270,9 +4368,16 @@
   }
 
   function openEntryModal(type, cat, icon, hasCost = false) {
+    editingAccountId = null;
     activeEntryType = type; activeEntryCat = cat; activeEntryHasCost = hasCost;
     document.getElementById("entryModalTitle").textContent = `${icon} ${cat}`;
     document.getElementById("modalEntryForm").reset();
+    const catWrap = document.getElementById("mCatWrap");
+    if (catWrap) catWrap.style.display = "none";
+    const catInp = document.getElementById("mCatInput");
+    if (catInp) catInp.value = cat;
+    const saveBtnEl = document.getElementById("mSaveBtn");
+    if (saveBtnEl) saveBtnEl.textContent = "💾 Save";
     document.getElementById("mCostSection").style.display = (type === "Income" && hasCost) ? "block" : "none";
     document.getElementById("mAmountLabel").textContent = (type === "Income" && hasCost) ? "കസ്റ്റമർ തന്ന ആകെ തുക (₹)" : "തുക / Amount (₹)";
     document.getElementById("mProfitDisplay").textContent = "₹0";
@@ -4326,11 +4431,16 @@
     const cost = activeEntryHasCost ? (parseFloat(document.getElementById("mCost").value) || 0) : 0;
     const profit = activeEntryType === "Income" ? (activeEntryHasCost ? (amount - cost) : amount) : 0;
     const rawNote = document.getElementById("mNote").value.trim();
+    const editedCat = (document.getElementById("mCatInput")?.value || "").trim();
+    const finalCat = (editingAccountId !== null && editedCat) ? editedCat : activeEntryCat;
     const qsSup = (document.getElementById("qsSupplier")?.value || "").trim();
     const qsInv = (document.getElementById("qsInvoiceNo")?.value || "").trim();
     const qsExtra = [qsSup ? `Sup:${qsSup}` : "", qsInv ? `Inv:${qsInv}` : ""].filter(Boolean).join(" | ");
     const noteBase = [rawNote, qsExtra].filter(Boolean).join(" - ");
-    const note = activeUser ? (noteBase ? `${noteBase} [${activeUser.name}]` : `[${activeUser.name}]`) : noteBase;
+    const alreadyTagged = activeUser && noteBase.includes(`[${activeUser.name}]`);
+    const note = (activeUser && !alreadyTagged && editingAccountId === null)
+      ? (noteBase ? `${noteBase} [${activeUser.name}]` : `[${activeUser.name}]`)
+      : noteBase;
     const mode = getFormattedPayMode("entry");
     const size = document.getElementById("entryBillSize").value;
 
@@ -4338,15 +4448,59 @@
     const finalNote = gstAmt > 0 ? (note ? `${note} (GST ${gstPct}%: ₹${gstAmt})` : `GST ${gstPct}%: ₹${gstAmt}`) : note;
     const _isPend = !!document.getElementById("mPendingToggle")?.checked;
     const _eCfg = _isPend && window._dhPendCfg ? window._dhPendCfg.entry : null;
-    if (_isPend && _eCfg && _eCfg.mode === "PARTIAL" && _eCfg.paid > 0 && _eCfg.pending > 0 && _eCfg.paid < amount) {
+
+    if (editingAccountId !== null) {
+      const existing = accounts.find(x => String(x.id) === String(editingAccountId));
+      if (existing) {
+        const wasPending = existing.status === "PENDING";
+        existing.date = customDate;
+        existing.cat = finalCat;
+        existing.mode = mode;
+        if (_isPend && _eCfg && _eCfg.mode === "PARTIAL" && _eCfg.paid > 0 && _eCfg.pending > 0 && _eCfg.paid < amount) {
+          const paidNow = +Math.min(amount, _eCfg.paid).toFixed(2);
+          const pendBal = +(amount - paidNow).toFixed(2);
+          const paidProf = +(profit * (paidNow / amount)).toFixed(2);
+          const pendProf = +(profit - paidProf).toFixed(2);
+          existing.note = finalNote;
+          existing.amount = pendBal;
+          existing.profit = pendProf;
+          existing.status = "PENDING";
+          existing.fromPending = false;
+          existing.origAmount = amount;
+          existing.paidAmount = paidNow;
+          accounts.unshift({ id: Date.now() + Math.random(), date: customDate, type: existing.type, cat: finalCat, note: `${finalNote ? finalNote + " | " : ""}Part Paid`, mode, amount: paidNow, profit: paidProf, status: "PAID", origAmount: amount, paidAmount: paidNow });
+        } else if (_isPend) {
+          existing.note = finalNote;
+          existing.amount = amount;
+          existing.profit = profit;
+          existing.status = "PENDING";
+          existing.fromPending = false;
+          existing.origAmount = amount;
+          existing.paidAmount = 0;
+        } else {
+          existing.note = finalNote;
+          existing.amount = amount;
+          existing.profit = profit;
+          existing.origAmount = amount;
+          existing.paidAmount = amount;
+          if (wasPending) {
+            existing.status = "PENDING_COMPLETE";
+            existing.fromPending = true;
+          } else {
+            existing.status = existing.fromPending ? "PENDING_COMPLETE" : "PAID";
+          }
+        }
+      }
+      editingAccountId = null;
+    } else if (_isPend && _eCfg && _eCfg.mode === "PARTIAL" && _eCfg.paid > 0 && _eCfg.pending > 0 && _eCfg.paid < amount) {
       const paidNow = +Math.min(amount, _eCfg.paid).toFixed(2);
       const pendBal = +(amount - paidNow).toFixed(2);
       const paidProf = +(profit * (paidNow / amount)).toFixed(2);
       const pendProf = +(profit - paidProf).toFixed(2);
-      accounts.unshift({ id: Date.now() + Math.random(), date: customDate, type: activeEntryType, cat: activeEntryCat, note: `${finalNote ? finalNote + " | " : ""}Part Paid`, mode, amount: paidNow, profit: paidProf, status: "PAID", origAmount: amount, paidAmount: paidNow });
-      accounts.unshift({ id: Date.now() + Math.random() + 0.1, date: customDate, type: activeEntryType, cat: activeEntryCat, note: finalNote, mode, amount: pendBal, profit: pendProf, status: "PENDING", origAmount: amount, paidAmount: paidNow });
+      accounts.unshift({ id: Date.now() + Math.random(), date: customDate, type: activeEntryType, cat: finalCat, note: `${finalNote ? finalNote + " | " : ""}Part Paid`, mode, amount: paidNow, profit: paidProf, status: "PAID", origAmount: amount, paidAmount: paidNow });
+      accounts.unshift({ id: Date.now() + Math.random() + 0.1, date: customDate, type: activeEntryType, cat: finalCat, note: finalNote, mode, amount: pendBal, profit: pendProf, status: "PENDING", origAmount: amount, paidAmount: paidNow });
     } else {
-      accounts.unshift({ id: Date.now() + Math.random(), date: customDate, type: activeEntryType, cat: activeEntryCat, note: finalNote, mode, amount, profit, status: _isPend ? "PENDING" : "PAID", origAmount: amount, paidAmount: _isPend ? 0 : amount });
+      accounts.unshift({ id: Date.now() + Math.random(), date: customDate, type: activeEntryType, cat: finalCat, note: finalNote, mode, amount, profit, status: _isPend ? "PENDING" : "PAID", origAmount: amount, paidAmount: _isPend ? 0 : amount });
     }
     if (window._dhPendCfg) window._dhPendCfg.entry = null;
     saveLocalOnly(); renderAll(); syncToGoogle();
@@ -4455,24 +4609,62 @@
 
   async function editAccount(id) {
     if (!(await verifyAdminPassword())) return;
-    const a = accounts.find(x => x.id === id);
+    const a = accounts.find(x => String(x.id) === String(id));
     if (!a) return;
-    const newCat = prompt("Details / വിവരണം:", a.cat);
-    if (newCat === null || !newCat.trim()) return;
-    const newNote = prompt("Note / കസ്റ്റമർ പേര്:", a.note || "");
-    if (newNote === null) return;
-    const newAmt = parseFloat(prompt("Amount (₹):", a.amount));
-    if (isNaN(newAmt) || newAmt <= 0) return;
-    const newProf = a.type === "Income" ? parseFloat(prompt("Profit (₹):", a.profit !== undefined ? a.profit : newAmt)) : 0;
-    const newMode = prompt("Payment Mode (Cash / QR / Bank):", a.mode || "Cash");
-    a.cat = newCat.trim();
-    a.note = newNote.trim();
-    a.amount = newAmt;
-    a.profit = isNaN(newProf) ? newAmt : newProf;
-    if (newMode && newMode.trim()) a.mode = newMode.trim();
-    saveLocalOnly();
-    renderAll();
-    syncToGoogle();
+
+    // 1. Transfer / Cash In / Cash Out -> open Cash Management Popup pre-filled
+    if (a.type === "Transfer" || a.type === "Cash In" || a.type === "Cash Out") {
+      openCashModal(a.type);
+      editingAccountId = a.id;
+      document.getElementById("cmTitle").textContent = `✏️ Edit: ${a.type}`;
+      document.getElementById("cmSaveBtn").textContent = "💾 Update & Save";
+      const modeSel = document.getElementById("cmMode");
+      if (modeSel && a.mode) modeSel.value = a.mode;
+      if (typeof toggleCmBankRow === "function") toggleCmBankRow();
+      const bankMatch = String(a.note || "").match(/\[Bank:([^\]]+)\]/i);
+      const cmBankSel = document.getElementById("cmBankSelect");
+      if (cmBankSel && bankMatch && bankMatch[1]) cmBankSel.value = bankMatch[1].trim();
+      document.getElementById("cmAmount").value = a.amount;
+      document.getElementById("cmNote").value = String(a.note || "").replace(/\s*\[Bank:[^\]]+\]/ig, "").trim();
+      const cmPt = document.getElementById("cmPendingToggle");
+      if (cmPt) {
+        cmPt.checked = (a.status === "PENDING");
+        if (typeof syncPending3DBtn === "function") syncPending3DBtn(cmPt);
+      }
+      return;
+    }
+
+    // 2. Income / Expense / Service / Stock Sale -> open original Entry Popup pre-filled
+    const matchedCard = (a.type === "Income" ? serviceCards : expenseCards).find(c => c.name.toLowerCase() === String(a.cat || "").toLowerCase());
+    const amtNum = Number(a.amount) || 0;
+    const profNum = (a.profit !== undefined && a.profit !== null && a.profit !== "") ? Number(a.profit) : amtNum;
+    const hasCost = a.type === "Income" && (!!(matchedCard && matchedCard.hasCost) || Math.abs(profNum - amtNum) > 0.01);
+
+    openEntryModal(a.type, a.cat, matchedCard ? matchedCard.icon : "✏️", hasCost);
+    editingAccountId = a.id;
+    document.getElementById("entryModalTitle").textContent = `✏️ Edit: ${a.cat}`;
+    document.getElementById("mSaveBtn").textContent = "💾 Update & Save";
+
+    const catWrap = document.getElementById("mCatWrap");
+    const catInp = document.getElementById("mCatInput");
+    if (catWrap) catWrap.style.display = "block";
+    if (catInp) catInp.value = a.cat || "";
+
+    const mDateEl = document.getElementById("mDate");
+    if (mDateEl) mDateEl.value = ddmmyyyyToIso(a.date);
+    document.getElementById("mAmount").value = amtNum;
+    if (hasCost) {
+      document.getElementById("mCost").value = +(Math.max(0, amtNum - profNum)).toFixed(2);
+      calcEntryProfit();
+    }
+    document.getElementById("mNote").value = a.note || "";
+    hydratePayModeUI("entry", a.mode, a.note);
+
+    const mPt = document.getElementById("mPendingToggle");
+    if (mPt) {
+      mPt.checked = (a.status === "PENDING");
+      if (typeof syncPending3DBtn === "function") syncPending3DBtn(mPt);
+    }
   }
 
   function reprintSingleAccountBill(id) {
@@ -4619,9 +4811,15 @@
       return dMatch && qMatch;
     }).sort(sortEntriesNewestFirst);
     document.getElementById("accTableBody").innerHTML = list.map(a => {
+      const isPendDone = !!(a.fromPending || a.status === "PENDING_COMPLETE");
       let badgeCls = "badge-out";
       let prefix = "-";
-      if (a.type === "Income" || a.type === "Cash In") { badgeCls = "badge-in"; prefix = "+"; }
+      let typeLabel = a.type;
+      if (isPendDone) {
+        badgeCls = "badge-transfer";
+        prefix = (a.type === "Expense" || a.type === "Cash Out") ? "-" : "+";
+        typeLabel = "Pending Complete";
+      } else if (a.type === "Income" || a.type === "Cash In") { badgeCls = "badge-in"; prefix = "+"; }
       else if (a.type === "Transfer") { badgeCls = "badge-transfer"; prefix = "⇄ "; }
 
       const _pImp = getEntryProfitImpact(a); const showProf = (a.type === "Income" || a.type === "Expense") ? (_pImp < 0 ? `-${formatINR(Math.abs(_pImp))}` : formatINR(_pImp)) : "-";
@@ -4629,7 +4827,7 @@
       return `
       <tr>
         <td>${a.date}</td>
-        <td><span class="badge ${badgeCls}">${a.type}</span></td>
+        <td><span class="badge ${badgeCls}">${typeLabel}</span></td>
         <td><strong>${a.cat}</strong></td>
         <td style="color:var(--text-muted)">${a.note || "-"}</td>
         <td>${a.mode}</td>
@@ -5706,7 +5904,7 @@
       return `
       <tr>
         <td>${normalizeDateKey(a.date)}</td>
-        <td><span class="badge ${a.type === 'Income' ? 'badge-in' : 'badge-out'}">${a.type}</span></td>
+        <td><span class="badge ${(a.fromPending || a.status === 'PENDING_COMPLETE') ? 'badge-transfer' : (a.type === 'Income' ? 'badge-in' : 'badge-out')}">${(a.fromPending || a.status === 'PENDING_COMPLETE') ? 'Pending Complete' : a.type}</span></td>
         <td><strong>${a.cat}</strong></td>
         <td>${a.note || "-"}</td>
         <td>${a.mode}</td>
@@ -12522,35 +12720,69 @@ window.openOcrBatchModal = function() { dhWizOpen(0); };
 })();
 </script>
 
-<!-- MODAL: Pending Partial / Accept Payment -->
+<!-- MODAL: Pending Payment Confirm (Full vs Still Pending / Partial) -->
 <div class="modal-overlay" id="pendingAcceptModal">
-  <div class="modal-box" style="max-width: 440px;">
+  <div class="modal-box pend-choice-3d-box" style="max-width: 460px;">
     <div class="modal-header">
-      <h3 id="paModalTitle">⏳ Pending Payment Accept</h3>
+      <h3 id="paModalTitle">⏳ പെൻഡിങ് പെയ്മെന്റ് കൺഫേം</h3>
       <button type="button" class="close-btn" onclick="closeModal('pendingAcceptModal')">✕</button>
     </div>
-    <div id="paInfoBox" style="padding:10px 12px; border-radius:12px; background:var(--input-bg); border:1px solid var(--glass-border); margin-bottom:14px; font-size:0.9rem;"></div>
-    <form id="pendingAcceptForm" onsubmit="submitPendingPartialPayment(event)">
+    <div id="paInfoBox" style="padding:11px 13px; border-radius:14px; background:var(--input-bg); border:1px solid var(--glass-border); margin-bottom:14px; font-size:0.9rem; line-height:1.45;"></div>
+
+    <!-- Step 1 Question: Full Received or Still Pending? -->
+    <div id="paStepQuestion" style="margin-bottom:14px;">
+      <div style="font-size:0.95rem; font-weight:800; color:var(--warn); margin-bottom:10px; text-align:center;">
+        ❓ ഫുൾ എമൗണ്ട് കിട്ടിയോ? അതോ ഇനിയും പെൻഡിങ് (ബാക്കി) ഉണ്ടോ?
+      </div>
+      <div class="toggle-row" style="margin-bottom:0;">
+        <button type="button" id="paChoiceFullBtn" class="mode-btn" onclick="selectPendingAcceptMode('FULL')" style="padding:13px 10px; font-size:0.92rem;">
+          ✅ ഫുൾ എമൗണ്ട് കിട്ടി
+        </button>
+        <button type="button" id="paChoicePartialBtn" class="mode-btn" onclick="selectPendingAcceptMode('PARTIAL')" style="padding:13px 10px; font-size:0.92rem;">
+          ⏳ ഇനിയും ബാക്കി ഉണ്ട്
+        </button>
+      </div>
+    </div>
+
+    <!-- Step 2 Form (Hidden until user selects Full or Partial) -->
+    <form id="pendingAcceptForm" onsubmit="submitPendingPartialPayment(event)" style="display:none;">
       <input type="hidden" id="paSource" />
       <input type="hidden" id="paId" />
+      <input type="hidden" id="paActionMode" value="" />
+      <input type="hidden" id="paMaxRem" value="0" />
+
+      <div id="paFullConfirmBanner" style="display:none; padding:11px 13px; border-radius:14px; background:rgba(34,197,94,0.14); border:1.5px solid rgba(74,222,128,0.45); margin-bottom:14px; font-size:0.9rem; font-weight:700; color:var(--income-bright); text-align:center;"></div>
+
+      <div id="paPartialAmountWrap" class="form-group" style="display:none;">
+        <label>💰 ഇപ്പോൾ തന്ന തുക / Paid Now (₹)</label>
+        <input type="text" inputmode="decimal" id="paAmount" placeholder="ഇപ്പോൾ കിട്ടിയ തുക അടിക്കുക..." step="0.01" min="0.01" oninput="updatePaRemainingPreview()" />
+        <div id="paRemainingPreview" style="margin-top:8px; padding:9px 12px; border-radius:12px; background:rgba(245,158,11,0.14); border:1px dashed var(--warn); font-size:0.88rem; font-weight:800; display:flex; justify-content:space-between; align-items:center;">
+          <span>⏳ ഇനി ബാക്കി പെൻഡിങ്:</span>
+          <strong id="paRemBalVal" style="color:var(--warn);">₹0</strong>
+        </div>
+      </div>
+
       <div class="form-group">
         <label>📅 പൈസ കിട്ടിയ തീയതി (Received Date)</label>
         <input type="date" id="paDate" required />
       </div>
-      <div class="form-group">
-        <label>💰 ഇപ്പോൾ കിട്ടിയ തുക (₹) — കുറച്ച് മാത്രമേ കിട്ടിയുള്ളൂ എങ്കിൽ അത് അടിക്കുക</label>
-        <input type="text" inputmode="decimal" id="paAmount" step="0.01" min="0.01" required />
-      </div>
+
       <div class="form-group">
         <label>💳 പേയ്‌മെന്റ് രീതി (Mode)</label>
-        <select id="paMode">
+        <select id="paMode" onchange="togglePaBankRow()">
           <option value="Cash">💵 Cash</option>
           <option value="QR">📱 QR / Bank</option>
         </select>
       </div>
-      <div class="toggle-row">
-        <button type="submit" class="btn-action btn-primary">💾 Save Payment</button>
-        <button type="button" class="btn-action btn-income" onclick="submitPendingFullNow()">✅ Full OK</button>
+
+      <div id="paBankRow" class="dh-bank-select-row">
+        <span style="font-size:0.84rem; font-weight:700; white-space:nowrap;">🏦 Bank:</span>
+        <select id="paBankSelect"></select>
+      </div>
+
+      <div class="toggle-row" style="margin-top:12px;">
+        <button type="button" class="btn-secondary" style="padding:13px;" onclick="closeModal('pendingAcceptModal')">✕ Cancel</button>
+        <button type="submit" id="paFinalConfirmBtn" class="btn-action btn-income">✅ OK &amp; Save</button>
       </div>
     </form>
   </div>
@@ -12662,37 +12894,100 @@ window.openOcrBatchModal = function() { dhWizOpen(0); };
         <td style="color:var(--income-bright); font-weight:700;">${formatINR(r.paid)}</td>
         <td style="color:var(--warn); font-weight:800;">${formatINR(r.rem)}</td>
         <td style="white-space:nowrap;">
-          <button type="button" class="btn-secondary" style="padding:6px 10px; border-color:var(--income-bright); color:var(--income-bright); margin-right:4px;" onclick="quickAcceptPending('${r.source}', ${r.id})" title="മുഴുവൻ തുകയും കിട്ടി — ഒറ്റയടിക്ക് OK">✅ OK</button>
-          <button type="button" class="btn-secondary" style="padding:6px 10px; border-color:var(--primary); color:var(--primary); margin-right:4px;" onclick="openPendingPartialModal('${r.source}', ${r.id})" title="കുറച്ച് തുക കിട്ടിയതോ തീയതി മാറ്റാനോ എഡിറ്റ് ചെയ്യുക">✏️ Partial</button>
+          <button type="button" class="btn-secondary" style="padding:6px 10px; border-color:var(--income-bright); color:var(--income-bright); margin-right:4px;" onclick="quickAcceptPending('${r.source}', ${r.id})" title="ഫുൾ കിട്ടിയോ / ബാക്കി ഉണ്ടോ എന്ന് കൺഫേം ചെയ്യുക">✅ OK</button>
+          <button type="button" class="btn-secondary" style="padding:6px 10px; border-color:var(--primary); color:var(--primary); margin-right:4px;" onclick="openPendingPartialModal('${r.source}', ${r.id})" title="കുറച്ച് തുക കിട്ടിയതോ തീയതി മാറ്റാനോ">💰 Partial</button>
+          <button type="button" class="btn-secondary" style="padding:6px 10px;" onclick="${r.source === 'PARTNER' ? `editPartnerTxn(${r.id})` : `editAccount(${r.id})`}" title="ഒറിജിനൽ സ്ക്രീനിൽ എഡിറ്റ് ചെയ്യുക">✏️</button>
         </td>
       </tr>
     `).join("") || `<tr><td colspan="8" style="text-align:center; color:var(--text-muted); padding:16px;">🎉 പെൻഡിങ് കണക്കുകൾ ഒന്നുമില്ല!</td></tr>`;
   };
 
-  window.quickAcceptPending = function(source, id) {
-    const todayKey = getTodayKey();
-    if (source === "ACCOUNT") {
-      const a = accounts.find(x => String(x.id) === String(id));
-      if (!a) return;
-      a.status = "PAID";
-      a.date = todayKey;
-      a.paidAmount = Number(a.origAmount) || Number(a.amount) || 0;
-      a.note = a.note ? `${a.note} (Paid ${todayKey})` : `Paid ${todayKey}`;
-      saveLocalOnly();
-      renderAll();
-      syncToGoogle();
-    } else if (source === "PARTNER") {
-      const t = partnerTxns.find(x => String(x.id) === String(id));
-      if (!t) return;
-      t.status = "PAID";
-      t.date = todayKey;
-      savePartnerStorage();
-      renderAll();
-      syncToGoogle();
+  function getFormattedPaMode() {
+    const baseMode = document.getElementById("paMode")?.value || "Cash";
+    if (baseMode === "QR") {
+      const bank = (document.getElementById("paBankSelect")?.value || window.defaultBank || "").trim();
+      return bank ? `QR (${bank})` : "QR";
+    }
+    return "Cash";
+  }
+
+  window.togglePaBankRow = function() {
+    const mode = document.getElementById("paMode")?.value || "Cash";
+    const row = document.getElementById("paBankRow");
+    const sel = document.getElementById("paBankSelect");
+    if (!row) return;
+    if (mode === "QR") {
+      if (sel && Array.isArray(window.bankAccounts)) {
+        sel.innerHTML = window.bankAccounts.map(b => `<option value="${b}">${b}</option>`).join("");
+        if (window.defaultBank) sel.value = window.defaultBank;
+      }
+      row.classList.add("open");
+    } else {
+      row.classList.remove("open");
     }
   };
 
-  window.openPendingPartialModal = function(source, id) {
+  window.updatePaRemainingPreview = function() {
+    const maxRem = parseFloat(document.getElementById("paMaxRem")?.value) || 0;
+    const paidNow = parseFloat(document.getElementById("paAmount")?.value) || 0;
+    const left = Math.max(0, +(maxRem - paidNow).toFixed(2));
+    const el = document.getElementById("paRemBalVal");
+    if (el) {
+      el.textContent = left > 0 ? formatINR(left) : "₹0 (ഫുൾ ക്ലിയർ ആകും)";
+      el.style.color = left > 0 ? "var(--warn)" : "var(--income-bright)";
+    }
+  };
+
+  window.selectPendingAcceptMode = function(choice) {
+    const form = document.getElementById("pendingAcceptForm");
+    const modeInp = document.getElementById("paActionMode");
+    const fullBtn = document.getElementById("paChoiceFullBtn");
+    const partBtn = document.getElementById("paChoicePartialBtn");
+    const fullBanner = document.getElementById("paFullConfirmBanner");
+    const partWrap = document.getElementById("paPartialAmountWrap");
+    const amtInp = document.getElementById("paAmount");
+    const finalBtn = document.getElementById("paFinalConfirmBtn");
+    const maxRem = parseFloat(document.getElementById("paMaxRem")?.value) || 0;
+
+    if (modeInp) modeInp.value = choice;
+    if (form) form.style.display = "block";
+    if (fullBtn) fullBtn.className = "mode-btn" + (choice === "FULL" ? " active-green" : "");
+    if (partBtn) partBtn.className = "mode-btn" + (choice === "PARTIAL" ? " active-warn" : "");
+
+    if (choice === "FULL") {
+      if (fullBanner) {
+        fullBanner.style.display = "block";
+        fullBanner.innerHTML = `✅ ബാക്കി മുഴുവൻ തുകയും (${formatINR(maxRem)}) കിട്ടിയതായി സേവ് ചെയ്യാം`;
+      }
+      if (partWrap) partWrap.style.display = "none";
+      if (amtInp) { amtInp.required = false; amtInp.value = maxRem; }
+      if (finalBtn) {
+        finalBtn.className = "btn-action btn-income";
+        finalBtn.textContent = "✅ Confirm Full Payment";
+      }
+    } else {
+      if (fullBanner) fullBanner.style.display = "none";
+      if (partWrap) partWrap.style.display = "block";
+      if (amtInp) {
+        amtInp.required = true;
+        if (parseFloat(amtInp.value) >= maxRem) amtInp.value = "";
+      }
+      updatePaRemainingPreview();
+      if (finalBtn) {
+        finalBtn.className = "btn-action btn-primary";
+        finalBtn.textContent = "💾 Confirm Partial Payment";
+      }
+      setTimeout(() => { if (amtInp) amtInp.focus(); }, 80);
+    }
+    togglePaBankRow();
+  };
+
+  // Clicking "✅ OK" on any Pending row ALWAYS opens the confirmation & choice popup first (never saves in 1 click)
+  window.quickAcceptPending = function(source, id) {
+    openPendingPartialModal(source, id, "ASK");
+  };
+
+  window.openPendingPartialModal = function(source, id, startStep = "PARTIAL") {
     let title = "", rem = 0, orig = 0, paid = 0, mode = "Cash";
     if (source === "ACCOUNT") {
       const a = accounts.find(x => String(x.id) === String(id));
@@ -12713,30 +13008,55 @@ window.openOcrBatchModal = function() { dhWizOpen(0); };
     }
     document.getElementById("paSource").value = source;
     document.getElementById("paId").value = id;
+    document.getElementById("paMaxRem").value = rem;
     document.getElementById("paDate").value = ddmmyyyyToIso(getTodayKey());
-    document.getElementById("paAmount").value = rem;
+    document.getElementById("paAmount").value = "";
     document.getElementById("paAmount").max = rem;
     document.getElementById("paMode").value = mode;
     document.getElementById("paInfoBox").innerHTML = `
       <strong>${title}</strong><br/>
       <span style="color:var(--text-muted);">ആകെ: ${formatINR(orig)} | ഇതുവരെ കിട്ടിയത്: ${formatINR(paid)} | ബാക്കി പെൻഡിങ്: <strong style="color:var(--warn);">${formatINR(rem)}</strong></span>
     `;
+
+    const form = document.getElementById("pendingAcceptForm");
+    const fullBtn = document.getElementById("paChoiceFullBtn");
+    const partBtn = document.getElementById("paChoicePartialBtn");
+    if (startStep === "ASK") {
+      document.getElementById("paActionMode").value = "";
+      if (form) form.style.display = "none";
+      if (fullBtn) fullBtn.className = "mode-btn";
+      if (partBtn) partBtn.className = "mode-btn";
+    } else {
+      selectPendingAcceptMode(startStep);
+    }
+
     document.getElementById("pendingAcceptModal").classList.add("open");
-    setTimeout(() => document.getElementById("paAmount").focus(), 100);
   };
 
-  window.submitPendingFullNow = function() {
+  window.submitPendingFullNow = async function(skipPass) {
+    const maxRem = parseFloat(document.getElementById("paMaxRem")?.value) || 0;
+    if (!skipPass) {
+      if (!confirm(`ബാക്കി മുഴുവൻ തുകയും (${formatINR(maxRem)}) കിട്ടിയതായി ഉറപ്പാണോ?`)) return;
+      if (!(await verifyAdminPassword())) return;
+    }
     const source = document.getElementById("paSource").value;
     const id = document.getElementById("paId").value;
     const dateKey = isoToDdmmyyyy(document.getElementById("paDate").value);
-    const mode = document.getElementById("paMode").value || "Cash";
+    const mode = getFormattedPaMode();
     if (source === "ACCOUNT") {
       const a = accounts.find(x => String(x.id) === String(id));
       if (!a) return;
-      a.status = "PAID";
+      const origBill = Number(a.origAmount) || Number(a.amount) || 0;
+      const origDate = a.date || dateKey;
+      a.status = "PENDING_COMPLETE";
+      a.fromPending = true;
       a.date = dateKey;
       a.mode = mode;
-      a.paidAmount = Number(a.origAmount) || Number(a.amount) || 0;
+      a.paidAmount = origBill;
+      const refTag = `Pending Complete (Bill ₹${origBill} / ${origDate})`;
+      if (!String(a.note || "").includes("Pending Complete")) {
+        a.note = a.note ? `${a.note} | ${refTag}` : refTag;
+      }
       saveLocalOnly(); renderAll(); syncToGoogle();
     } else {
       const t = partnerTxns.find(x => String(x.id) === String(id));
@@ -12749,38 +13069,61 @@ window.openOcrBatchModal = function() { dhWizOpen(0); };
     closeModal("pendingAcceptModal");
   };
 
-  window.submitPendingPartialPayment = function(e) {
+  window.submitPendingPartialPayment = async function(e) {
     e.preventDefault();
+    const actionMode = document.getElementById("paActionMode")?.value || "";
+    if (!actionMode) {
+      alert("ആദ്യം 'ഫുൾ എമൗണ്ട് കിട്ടി' അല്ലെങ്കിൽ 'ഇനിയും ബാക്കി ഉണ്ട്' തിരഞ്ഞെടുക്കുക!");
+      return;
+    }
+    if (actionMode === "FULL") {
+      await submitPendingFullNow(false);
+      return;
+    }
+
     const source = document.getElementById("paSource").value;
     const id = document.getElementById("paId").value;
     const dateKey = isoToDdmmyyyy(document.getElementById("paDate").value);
     const payAmt = parseFloat(document.getElementById("paAmount").value) || 0;
-    const mode = document.getElementById("paMode").value || "Cash";
-    if (payAmt <= 0) { alert("ശരിയായ തുക നൽകുക!"); return; }
+    const maxRem = parseFloat(document.getElementById("paMaxRem")?.value) || 0;
+    const mode = getFormattedPaMode();
+    if (payAmt <= 0) { alert("ഇപ്പോൾ കിട്ടിയ ശരിയായ തുക നൽകുക!"); return; }
+
+    if (payAmt >= maxRem) {
+      if (!confirm(`നിങ്ങൾ നൽകിയ തുക (${formatINR(payAmt)}) മുഴുവൻ ബാക്കിക്കും തുല്യമാണ്. ഫുൾ പേയ്‌മെന്റ് ആയി സേവ് ചെയ്യട്ടെ?`)) return;
+      if (!(await verifyAdminPassword())) return;
+      await submitPendingFullNow(true);
+      return;
+    }
+
+    const leftBal = +(maxRem - payAmt).toFixed(2);
+    if (!confirm(`ഇപ്പോൾ കിട്ടിയത്: ${formatINR(payAmt)} (${mode})
+ഇനി ബാക്കി പെൻഡിങ്: ${formatINR(leftBal)}
+
+സേവ് ചെയ്യട്ടെ?`)) return;
+    if (!(await verifyAdminPassword())) return;
 
     if (source === "ACCOUNT") {
       const a = accounts.find(x => String(x.id) === String(id));
       if (!a) return;
       const rem = Number(a.amount) || 0;
-      if (payAmt >= rem) {
-        submitPendingFullNow();
-        return;
-      }
-      // Partial payment: create a PAID entry for payAmt on dateKey, reduce pending balance
       const ratio = rem > 0 ? (payAmt / rem) : 1;
       const partialProfit = +((Number(a.profit) || 0) * ratio).toFixed(2);
+      const origBill = Number(a.origAmount) || rem;
+      const origDate = a.date || dateKey;
       accounts.unshift({
         id: Date.now() + Math.random(),
         date: dateKey,
         type: a.type,
         cat: a.cat,
-        note: `${a.note ? a.note + " | " : ""}Partial Paid`,
+        note: `${a.note ? a.note + " | " : ""}Partial Paid (Bill ₹${origBill} / ${origDate})`,
         mode,
         amount: payAmt,
         profit: partialProfit,
-        status: "PAID"
+        status: "PENDING_COMPLETE",
+        fromPending: true
       });
-      a.origAmount = Number(a.origAmount) || rem;
+      a.origAmount = origBill;
       a.paidAmount = +((Number(a.paidAmount) || 0) + payAmt).toFixed(2);
       a.amount = +(rem - payAmt).toFixed(2);
       a.profit = +((Number(a.profit) || 0) - partialProfit).toFixed(2);
@@ -12790,11 +13133,6 @@ window.openOcrBatchModal = function() { dhWizOpen(0); };
       if (!t) return;
       const orig = typeof getPartnerChargeVal === "function" ? getPartnerChargeVal(t) : Number(t.charge || 0);
       const prevPaid = Number(t.paidAmount) || 0;
-      const rem = Math.max(0, orig - prevPaid);
-      if (payAmt >= rem) {
-        submitPendingFullNow();
-        return;
-      }
       t.paidAmount = +(prevPaid + payAmt).toFixed(2);
       t.desc = `${t.desc ? t.desc + " | " : ""}Paid ₹${payAmt} (${dateKey})`;
       savePartnerStorage(); renderAll(); syncToGoogle();
@@ -12949,8 +13287,9 @@ window.openOcrBatchModal = function() { dhWizOpen(0); };
             <td style="color:var(--income-bright); font-weight:700;">${formatINR(r.paid)}</td>
             <td style="color:var(--warn); font-weight:800;">${formatINR(r.rem)}</td>
             <td style="white-space:nowrap;">
-              <button type="button" class="btn-secondary" style="padding:6px 10px; border-color:var(--income-bright); color:var(--income-bright); margin-right:4px;" onclick="quickAcceptPending('${r.source}', ${r.id})" title="മുഴുവൻ തുകയും ക്ലിയർ ചെയ്യുക">✅ OK</button>
-              <button type="button" class="btn-secondary" style="padding:6px 10px; border-color:var(--primary); color:var(--primary);" onclick="openPendingPartialModal('${r.source}', ${r.id})" title="കുറച്ച് തുക / തീയതി എഡിറ്റ്">✏️ Partial</button>
+              <button type="button" class="btn-secondary" style="padding:6px 10px; border-color:var(--income-bright); color:var(--income-bright); margin-right:4px;" onclick="quickAcceptPending('${r.source}', ${r.id})" title="ഫുൾ കിട്ടിയോ / ബാക്കി ഉണ്ടോ എന്ന് കൺഫേം ചെയ്യുക">✅ OK</button>
+              <button type="button" class="btn-secondary" style="padding:6px 10px; border-color:var(--primary); color:var(--primary); margin-right:4px;" onclick="openPendingPartialModal('${r.source}', ${r.id})" title="കുറച്ച് തുക / തീയതി">💰 Partial</button>
+              <button type="button" class="btn-secondary" style="padding:6px 10px;" onclick="${r.source === 'PARTNER' ? `editPartnerTxn(${r.id})` : `editAccount(${r.id})`}" title="ഒറിജിനൽ സ്ക്രീനിൽ എഡിറ്റ് ചെയ്യുക">✏️</button>
             </td>
           </tr>
         `).join("");

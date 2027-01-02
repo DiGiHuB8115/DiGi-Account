@@ -208,7 +208,11 @@ function mergeArraysById(existingArr, incomingArr) {
       order.push(key);
       map[key] = item;
     } else {
+      const prevStatus = map[key] && map[key].status;
       map[key] = Object.assign({}, map[key], item);
+      if (prevStatus === "PENDING" && (!item.status || String(item.status).trim() === "")) {
+        map[key].status = "PENDING";
+      }
     }
   };
   if (Array.isArray(existingArr)) existingArr.forEach(put);
@@ -324,7 +328,7 @@ function doPost(e) {
     const mergedAccounts = mergeArraysById(readSheetAsJson(ss, "Accounts"), body.accounts);
     if (Array.isArray(body.accounts)) {
       writeJsonToSheet(ss, "Accounts",
-        ["id", "date", "type", "cat", "note", "mode", "amount", "profit", "status", "origAmount", "paidAmount"],
+        ["id", "date", "type", "cat", "note", "mode", "amount", "profit", "status", "origAmount", "paidAmount", "fromPending"],
         mergedAccounts
       );
     }
