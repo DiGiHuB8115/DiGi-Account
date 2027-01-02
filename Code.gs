@@ -320,7 +320,7 @@ function doPost(e) {
     const mergedAccounts = mergeArraysById(readSheetAsJson(ss, "Accounts"), body.accounts);
     if (Array.isArray(body.accounts)) {
       writeJsonToSheet(ss, "Accounts",
-        ["id", "date", "type", "cat", "note", "mode", "amount", "profit"],
+        ["id", "date", "type", "cat", "note", "mode", "amount", "profit", "status", "origAmount", "paidAmount"],
         mergedAccounts
       );
     }
@@ -366,7 +366,7 @@ function doPost(e) {
     const mergedPartnerTxns = mergeArraysById(readSheetAsJson(ss, "PartnerTxns"), body.partnerTxns);
     if (Array.isArray(body.partnerTxns)) {
       writeJsonToSheet(ss, "PartnerTxns",
-        ["id", "date", "partnerId", "type", "custName", "custPhone", "workName", "desc", "amt", "charge", "partnerTotal", "profit", "mode", "status"],
+        ["id", "date", "partnerId", "type", "custName", "custPhone", "workName", "desc", "amt", "charge", "partnerTotal", "profit", "mode", "status", "paidAmount"],
         mergedPartnerTxns
       );
     }

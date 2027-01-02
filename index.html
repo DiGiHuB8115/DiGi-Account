@@ -516,7 +516,7 @@
       border-color: rgba(15,23,42,0.14);
       box-shadow: 0 3px 8px rgba(15,23,42,0.12), inset 0 1px 1px #ffffff;
     }
-    .stock-3d-pill input[type="number"] {
+    .stock-3d-pill input[type="number"], .stock-3d-pill #lowStockLimit {
       width: 58px; padding: 4px 6px; font-size: 0.86rem; text-align: center;
       border-radius: 9px; border: 1px solid var(--glass-border);
     }
@@ -571,6 +571,324 @@
       display: block; font-size: 1.25rem; font-weight: 800; margin-top: 4px;
     }
 
+  
+    /* Borderless 3D Pending Toggle Button & 3D Icon */
+    .pending-3d-btn {
+      position: relative;
+      display: inline-flex !important;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border: none !important;
+      border-radius: 16px;
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      color: #cbd5e1;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      margin: 0 !important;
+      min-height: 46px;
+      user-select: none;
+      -webkit-user-select: none;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.22);
+      transition: transform 0.14s ease, box-shadow 0.18s ease, background 0.18s ease, color 0.18s ease;
+    }
+    .pending-3d-btn input[type="checkbox"] {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+      pointer-events: none;
+    }
+    .pending-3d-btn .p3d-ico {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.5));
+      transition: transform 0.2s ease;
+    }
+    .pending-3d-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.52), inset 0 1px 2px rgba(255, 255, 255, 0.3);
+    }
+    .pending-3d-btn:active {
+      transform: translateY(2px) scale(0.96);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+    }
+    .pending-3d-btn.is-pending,
+    .pending-3d-btn:has(input:checked) {
+      background: linear-gradient(145deg, #fbbf24, #d97706) !important;
+      color: #0f172a !important;
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.55), inset 0 1px 2px rgba(255, 255, 255, 0.55) !important;
+    }
+    .pending-3d-btn.is-pending .p3d-ico,
+    .pending-3d-btn:has(input:checked) .p3d-ico {
+      transform: rotate(180deg) scale(1.08);
+    }
+    [data-theme="light"] .pending-3d-btn {
+      background: linear-gradient(145deg, #e2e8f0, #cbd5e1);
+      color: #334155;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.16), inset 0 1px 1px #ffffff;
+    }
+
+    /* Hide any number input up/down spinner arrows everywhere */
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none !important;
+      display: none !important;
+      margin: 0 !important;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield !important;
+      appearance: textfield !important;
+    }
+
+    /* Auto-Appearing Pending Tabs inside Accounts */
+    .acc-pending-tabs-bar {
+      display: none;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: var(--glass-bg);
+      border: 1.5px solid rgba(245, 158, 11, 0.45);
+      box-shadow: var(--shadow);
+      align-items: center;
+    }
+    .acc-pend-tab-btn {
+      padding: 9px 14px;
+      border-radius: 13px;
+      border: 1.5px solid var(--glass-border);
+      background: var(--glass-strong);
+      color: var(--text-main);
+      font-weight: 800;
+      font-size: 0.86rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.14s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+    .acc-pend-tab-btn:hover { transform: translateY(-1px); }
+    .acc-pend-tab-btn.active {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #0f172a;
+      border-color: transparent;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.45);
+    }
+    .acc-pend-tab-btn.tab-hist.active {
+      background: linear-gradient(135deg, #009fe3, #82c341);
+      color: #07121c;
+    }
+    .acc-pend-tab-btn.tab-in { border-color: rgba(74, 222, 128, 0.45); }
+    .acc-pend-tab-btn.tab-out { border-color: rgba(248, 113, 113, 0.45); }
+    .acc-pend-tab-btn .ap-amt {
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(0,0,0,0.28);
+      font-size: 0.8rem;
+    }
+    .acc-pend-tab-btn.active .ap-amt {
+      background: rgba(15, 23, 42, 0.18);
+      color: #0f172a;
+    }
+
+    /* Paper-Size Responsive Preview Stage */
+    .bill-preview-stage {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      background: #1e293b;
+      padding: 16px;
+      border-radius: 14px;
+      max-height: 64vh;
+      overflow: auto;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .bill-paper-sheet {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 6px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.55);
+      box-sizing: border-box;
+      margin: 0 auto;
+      transition: width 0.2s ease, padding 0.2s ease;
+    }
+    .bill-paper-sheet.size-thermal {
+      width: 302px;
+      max-width: 100%;
+      padding: 12px 10px;
+      font-size: 11.5px;
+      line-height: 1.35;
+    }
+    .bill-paper-sheet.size-a6 {
+      width: 396px;
+      max-width: 100%;
+      min-height: 520px;
+      padding: 16px 16px;
+      font-size: 12px;
+    }
+    .bill-paper-sheet.size-a5 {
+      width: 559px;
+      max-width: 100%;
+      min-height: 640px;
+      padding: 20px 22px;
+      font-size: 13px;
+    }
+    .bill-paper-sheet.size-a4 {
+      width: 720px;
+      max-width: 100%;
+      min-height: 760px;
+      padding: 24px 28px;
+      font-size: 13.5px;
+    }
+    .bill-paper-sheet.size-a3 {
+      width: 860px;
+      max-width: 100%;
+      min-height: 840px;
+      padding: 28px 34px;
+      font-size: 14.5px;
+    }
+    .bill-paper-sheet table { width: 100%; border-collapse: collapse; }
+    .bill-paper-sheet th, .bill-paper-sheet td { border-bottom: 1px solid #e2e8f0; color: #0f172a; }
+    .bill-paper-sheet.size-thermal th, .bill-paper-sheet.size-thermal td {
+      padding: 4px 2px;
+      font-size: 11px;
+      border-bottom: 1px dashed #cbd5e1;
+    }
+    .bill-paper-sheet.size-a6 th, .bill-paper-sheet.size-a6 td { padding: 5px 5px; font-size: 11.5px; }
+    .bill-paper-sheet.size-a5 th, .bill-paper-sheet.size-a5 td { padding: 7px 6px; font-size: 12.5px; }
+    .bill-paper-sheet.size-a4 th, .bill-paper-sheet.size-a4 td { padding: 8px 8px; font-size: 13px; }
+    .bill-paper-sheet.size-a3 th, .bill-paper-sheet.size-a3 td { padding: 10px 10px; font-size: 14px; }
+
+    /* Upgraded Realistic 3D Payment Mode Buttons (Cash / QR / Split) */
+    .pay-combo-row .mode-btn {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 8px !important;
+      position: relative;
+      overflow: hidden;
+      padding: 10px 16px !important;
+      border-radius: 16px !important;
+      border: 1px solid rgba(255,255,255,0.22) !important;
+      font-weight: 800 !important;
+      letter-spacing: 0.2px;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.45);
+      box-shadow: 0 7px 16px rgba(0,0,0,0.48), 0 2px 0 rgba(0,0,0,0.35), inset 0 1px 2px rgba(255,255,255,0.38) !important;
+      transition: transform 0.14s ease, box-shadow 0.16s ease, filter 0.16s ease !important;
+    }
+    .pay-combo-row .mode-btn::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 52% 0;
+      background: linear-gradient(180deg, rgba(255,255,255,0.22), rgba(255,255,255,0));
+      pointer-events: none;
+    }
+    .pay-combo-row .mode-btn .pay3d-ico {
+      width: 26px;
+      height: 26px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 3px 5px rgba(0,0,0,0.45));
+    }
+    .pay-combo-row .mode-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.07);
+    }
+    .pay-combo-row .mode-btn:active {
+      transform: translateY(2px) scale(0.96) !important;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.5) !important;
+    }
+    .pay-combo-row .mode-btn.active {
+      background: linear-gradient(145deg, #22c55e, #15803d 65%, #14532d) !important;
+      box-shadow: 0 7px 18px rgba(22,163,74,0.48), 0 2px 0 #052e16, inset 0 1px 2px rgba(255,255,255,0.45) !important;
+    }
+    .pay-combo-row .mode-btn.active-green {
+      background: linear-gradient(145deg, #0ea5e9, #0284c7 65%, #075985) !important;
+      box-shadow: 0 7px 18px rgba(14,165,233,0.48), 0 2px 0 #0c4a6e, inset 0 1px 2px rgba(255,255,255,0.45) !important;
+    }
+    .pay-combo-row .mode-btn.active-warn {
+      background: linear-gradient(145deg, #f59e0b, #d97706 65%, #92400e) !important;
+      color: #ffffff !important;
+      box-shadow: 0 7px 18px rgba(245,158,11,0.5), 0 2px 0 #78350f, inset 0 1px 2px rgba(255,255,255,0.48) !important;
+    }
+
+    /* 3D Pending Choice Popup Window (Full Pending vs Partial Pending) */
+    #pendingChoiceModal {
+      z-index: 2600 !important;
+    }
+    .pend-choice-3d-box {
+      max-width: 450px !important;
+      background: linear-gradient(155deg, rgba(22, 33, 52, 0.98), rgba(9, 15, 28, 0.98)) !important;
+      border: 1.5px solid rgba(251, 191, 36, 0.52) !important;
+      box-shadow: 0 28px 65px rgba(0, 0, 0, 0.8), 0 0 26px rgba(245, 158, 11, 0.22), inset 0 1px 2px rgba(255, 255, 255, 0.22) !important;
+      border-radius: 26px !important;
+    }
+    [data-theme="light"] .pend-choice-3d-box {
+      background: linear-gradient(155deg, #ffffff, #f0f9ff) !important;
+      border-color: rgba(217, 119, 6, 0.45) !important;
+    }
+    .pend-choice-total-pill {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, rgba(14, 165, 233, 0.16), rgba(30, 41, 59, 0.72));
+      border: 1.5px solid rgba(56, 189, 248, 0.38);
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.35);
+      margin-bottom: 14px;
+      font-weight: 800;
+    }
+    .pend-3d-full-btn {
+      width: 100%;
+      padding: 15px 16px;
+      border: none;
+      border-radius: 18px;
+      background: linear-gradient(145deg, #fbbf24, #d97706 70%, #b45309);
+      color: #0f172a;
+      font-size: 1.04rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 8px 20px rgba(245, 158, 11, 0.45), 0 3px 0 #78350f, inset 0 1px 2px rgba(255,255,255,0.6);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+      margin-bottom: 14px;
+    }
+    .pend-3d-full-btn:hover { transform: translateY(-1px); }
+    .pend-3d-full-btn:active { transform: translateY(2px) scale(0.98); box-shadow: 0 3px 8px rgba(0,0,0,0.45); }
+    .pend-partial-3d-card {
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(8, 13, 24, 0.65);
+      border: 1.5px solid rgba(255,255,255,0.14);
+      box-shadow: inset 0 2px 8px rgba(0,0,0,0.4);
+      margin-bottom: 12px;
+    }
+    [data-theme="light"] .pend-partial-3d-card {
+      background: rgba(241, 245, 249, 0.9);
+      border-color: rgba(15,23,42,0.15);
+    }
+    .pend-3d-apply-btn {
+      width: 100%;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(145deg, #22c55e, #15803d);
+      color: #ffffff;
+      font-size: 0.98rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 7px 16px rgba(22, 163, 74, 0.42), 0 2px 0 #052e16, inset 0 1px 2px rgba(255,255,255,0.45);
+      transition: transform 0.14s ease;
+    }
+    .pend-3d-apply-btn:active { transform: translateY(2px) scale(0.98); }
   </style>
 </head>
 <body>
@@ -625,6 +943,7 @@
     <button class="tab-btn" id="tabBtnAccounts" onclick="switchTab('accounts', this)">💰 Accounts</button>
     <button class="tab-btn" id="tabBtnReports" onclick="switchTab('reports', this)">📊 Reports</button>
     <button class="tab-btn" id="tabBtnContacts" onclick="switchTab('contacts', this)">📇 Customers & Suppliers</button>
+    <button class="tab-btn" id="tabBtnPending" onclick="switchTab('pending', this)" style="display:inline-flex; align-items:center; gap:6px;"><svg class="p3d-ico" viewBox="0 0 64 64" width="24" height="24" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="hgCap3d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="55%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#92400e"/></linearGradient><linearGradient id="hgGlass3d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.95"/><stop offset="50%" stop-color="#7dd3fc" stop-opacity="0.55"/><stop offset="100%" stop-color="#0369a1" stop-opacity="0.75"/></linearGradient><linearGradient id="hgSand3d" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fde047"/><stop offset="100%" stop-color="#ea580c"/></linearGradient></defs><rect x="12" y="6" width="40" height="7" rx="3.5" fill="url(#hgCap3d)"/><rect x="12" y="51" width="40" height="7" rx="3.5" fill="url(#hgCap3d)"/><path d="M18 13 H46 C46 24, 37 29, 34 32 C37 35, 46 40, 46 51 H18 C18 40, 27 35, 30 32 C27 29, 18 24, 18 13 Z" fill="url(#hgGlass3d)" stroke="#ffffff" stroke-opacity="0.65" stroke-width="1.6"/><path d="M23 19 H41 C40 24, 35 28, 32 30 C29 28, 24 24, 23 19 Z" fill="url(#hgSand3d)"/><path d="M21 49 C23 43, 29 39, 32 37 C35 39, 41 43, 43 49 Z" fill="url(#hgSand3d)"/><line x1="32" y1="30" x2="32" y2="41" stroke="#fde047" stroke-width="2" stroke-linecap="round"/></svg><span>Pending</span> <span id="pendingTabBadge" class="badge badge-warn" style="margin-left:2px; display:none;">0</span></button>
     <button class="tab-btn" id="tabBtnUsers" onclick="switchTab('users', this)">👥 Users</button>
   </nav>
 
@@ -885,12 +1204,12 @@
         <div class="form-grid">
           <div><label>🔍 Barcode (Optional)</label><div class="scan-input-wrap"><input type="text" id="siBarcode" placeholder="സ്കാൻ ചെയ്യുക / ടൈപ്പ് ചെയ്യുക" oninput="handleSiBarcodeScan(this.value)" onchange="handleSiBarcodeScan(this.value)" /><button type="button" class="cam-scan-btn" onclick="openCameraScanner('siBarcode')"><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cb_u1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#475569"/><stop offset="50%" stop-color="#1e293b"/><stop offset="100%" stop-color="#0f172a"/></linearGradient><linearGradient id="ct_u1" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#82c341"/></linearGradient><radialGradient id="lg_u1" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="45%" stop-color="#0284c7"/><stop offset="100%" stop-color="#090d16"/></radialGradient></defs><rect x="20" y="10" width="14" height="8" rx="2" fill="url(#ct_u1)"/><rect x="6" y="17" width="52" height="37" rx="8" fill="url(#cb_u1)" stroke="#94a3b8" stroke-width="1.4"/><rect x="10" y="20" width="44" height="4" rx="2" fill="rgba(255,255,255,0.22)"/><circle cx="49" cy="24" r="3" fill="#facc15"/><circle cx="32" cy="36" r="13" fill="#0f172a" stroke="#cbd5e1" stroke-width="2"/><circle cx="32" cy="36" r="9.5" fill="url(#lg_u1)"/><circle cx="28.5" cy="32.5" r="3.2" fill="rgba(255,255,255,0.72)"/></svg></button></div></div>
           <div><label>സാധനത്തിന്റെ പേര്</label><input type="text" id="siName" placeholder="ഉദാ: A4 Paper, Frame" required /><div class="si-photo-inline" style="margin-top:8px; display:flex; flex-direction:column; align-items:flex-start; gap:6px; width:100%;"><div style="display:flex; align-items:center; justify-content:space-between; width:100%; gap:12px;"><button type="button" id="siViewPhotoBtn" onclick="previewStockAddPhoto()" title="ഫോട്ടോ കാണുക" style="display:none; width:46px; height:46px; padding:2px; border:none; background:transparent; cursor:pointer; flex-shrink:0; filter:drop-shadow(0 4px 10px rgba(2,132,199,0.55)); transition:transform 0.18s ease;"><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="eyeIris3d" cx="42%" cy="38%" r="60%"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="45%" stop-color="#0284c7"/><stop offset="85%" stop-color="#0f172a"/><stop offset="100%" stop-color="#020617"/></radialGradient><linearGradient id="eyeRim3d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e2e8f0"/><stop offset="50%" stop-color="#64748b"/><stop offset="100%" stop-color="#1e293b"/></linearGradient></defs><path d="M4 32 C14 14, 50 14, 60 32 C50 50, 14 50, 4 32 Z" fill="#f8fafc" stroke="url(#eyeRim3d)" stroke-width="3.2"/><circle cx="32" cy="32" r="12.5" fill="url(#eyeIris3d)"/><circle cx="32" cy="32" r="5.5" fill="#020617"/><circle cx="27.5" cy="27.5" r="3.4" fill="rgba(255,255,255,0.88)"/><circle cx="36.5" cy="36" r="1.5" fill="rgba(186,230,253,0.75)"/></svg></button><button type="button" class="cam-scan-btn" onclick="document.getElementById('siPhotoInput').click()" title="ഫോട്ടോ ചേർക്കുക" style="width:46px; height:46px; padding:2px; margin-left:auto;"><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cb_u2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#475569"/><stop offset="50%" stop-color="#1e293b"/><stop offset="100%" stop-color="#0f172a"/></linearGradient><linearGradient id="ct_u2" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#82c341"/></linearGradient><radialGradient id="lg_u2" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="45%" stop-color="#0284c7"/><stop offset="100%" stop-color="#090d16"/></radialGradient></defs><rect x="20" y="10" width="14" height="8" rx="2" fill="url(#ct_u2)"/><rect x="6" y="17" width="52" height="37" rx="8" fill="url(#cb_u2)" stroke="#94a3b8" stroke-width="1.4"/><rect x="10" y="20" width="44" height="4" rx="2" fill="rgba(255,255,255,0.22)"/><circle cx="49" cy="24" r="3" fill="#facc15"/><circle cx="32" cy="36" r="13" fill="#0f172a" stroke="#cbd5e1" stroke-width="2"/><circle cx="32" cy="36" r="9.5" fill="url(#lg_u2)"/><circle cx="28.5" cy="32.5" r="3.2" fill="rgba(255,255,255,0.72)"/></svg></button></div><input type="file" id="siPhotoInput" accept="image/*" capture="environment" style="display:none;" onchange="onStockAddPhotoSelected(this)" /><span id="siPhotoStatus" style="font-size:0.82rem; color:var(--income-bright); display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap; max-width:100%; word-break:break-word;"></span></div></div>
-          <div><label>എണ്ണം (Qty)</label><input type="number" id="siQty" placeholder="0" min="0" required oninput="calcStockAddProfit()" /></div>
-          <div><label>MRP (₹)</label><input type="number" id="siMrp" placeholder="₹0" step="0.01" /></div>
+          <div><label>എണ്ണം (Qty)</label><input type="text" inputmode="decimal" id="siQty" placeholder="" min="0" required oninput="calcStockAddProfit()" /></div>
+          <div><label>MRP (₹)</label><input type="text" inputmode="decimal" id="siMrp" placeholder="" step="0.01" /></div>
           <div>
             <label>വാങ്ങുന്ന വില (₹) <small id="siBuyModeBadge" style="color:var(--primary); font-weight:800;">(Per Unit / ഒരെണ്ണത്തിന്)</small></label>
             <div class="scan-input-wrap">
-              <input type="number" id="siPurchasePrice" placeholder="₹0" step="0.01" required oninput="calcStockAddProfit()" />
+              <input type="text" inputmode="decimal" id="siPurchasePrice" placeholder="" step="0.01" required oninput="calcStockAddProfit()" />
               <button type="button" class="cam-scan-btn" onclick="openBuyPriceUnitModal()" title="വിലയുടെ രീതി & Unit മാറ്റുക (3D)">
                 <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
                   <defs>
@@ -916,7 +1235,7 @@
             </div>
             <small id="siBuyCalcHint" style="display:block; margin-top:4px; font-size:0.78rem; color:var(--income-bright);"></small>
           </div>
-          <div><label>വിൽക്കുന്ന വില (₹)</label><input type="number" id="siSellingPrice" placeholder="₹0" step="0.01" required oninput="calcStockAddProfit()" /></div>
+          <div><label>വിൽക്കുന്ന വില (₹)</label><input type="text" inputmode="decimal" id="siSellingPrice" placeholder="" step="0.01" required oninput="calcStockAddProfit()" /></div>
           
 
         </div>
@@ -1007,6 +1326,13 @@
             <span>Save &amp; Print</span>
           </button>
         </div>
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:12px; flex-wrap:wrap;">
+          <span style="font-size:0.86rem; color:var(--text-muted); font-weight:700;">പർച്ചേസ് ബിൽ കടമാണോ (Credit / കൊടുക്കാനുള്ളത്)?</span>
+          <label class="pending-3d-btn" id="siPendingBtn" title="കടമായി വാങ്ങിയതാണെങ്കിൽ Pending ഓൺ ആക്കുക">
+            <input type="checkbox" id="siPendingToggle" onchange="onPendingToggleClick('stock', this)" />
+            <svg class="p3d-ico" viewBox="0 0 64 64" width="24" height="24" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="hgCap3d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="55%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#92400e"/></linearGradient><linearGradient id="hgGlass3d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.95"/><stop offset="50%" stop-color="#7dd3fc" stop-opacity="0.55"/><stop offset="100%" stop-color="#0369a1" stop-opacity="0.75"/></linearGradient><linearGradient id="hgSand3d" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fde047"/><stop offset="100%" stop-color="#ea580c"/></linearGradient></defs><rect x="12" y="6" width="40" height="7" rx="3.5" fill="url(#hgCap3d)"/><rect x="12" y="51" width="40" height="7" rx="3.5" fill="url(#hgCap3d)"/><path d="M18 13 H46 C46 24, 37 29, 34 32 C37 35, 46 40, 46 51 H18 C18 40, 27 35, 30 32 C27 29, 18 24, 18 13 Z" fill="url(#hgGlass3d)" stroke="#ffffff" stroke-opacity="0.65" stroke-width="1.6"/><path d="M23 19 H41 C40 24, 35 28, 32 30 C29 28, 24 24, 23 19 Z" fill="url(#hgSand3d)"/><path d="M21 49 C23 43, 29 39, 32 37 C35 39, 41 43, 43 49 Z" fill="url(#hgSand3d)"/><line x1="32" y1="30" x2="32" y2="41" stroke="#fde047" stroke-width="2" stroke-linecap="round"/></svg><span class="p3d-txt">Pending</span>
+          </label>
+        </div>
         <button type="button" class="btn-action btn-income" onclick="saveAndSubmitStockBill('submit')" style="margin-top:12px;">✅ Save &amp; Submit to Stock (സ്റ്റോക്കിലേക്ക് മാറ്റുക)</button>
       </form>
     </div>
@@ -1024,7 +1350,7 @@
         <label class="stock-3d-pill" style="cursor:pointer; margin:0;">
           <input type="checkbox" id="filterLowStock" onchange="onStockFilterChange()" />
           <span>🔴 Low Stock &le;</span>
-          <input type="number" id="lowStockLimit" value="5" min="0" oninput="onStockFilterChange()" title="Low Stock Limit" />
+          <input type="text" inputmode="decimal" id="lowStockLimit" value="5" min="0" oninput="onStockFilterChange()" title="Low Stock Limit" />
         </label>
         <input type="text" id="stockSearch" class="stock-3d-search" placeholder="🔍 Search stock item..." oninput="onStockFilterChange()" />
       </div>
@@ -1126,7 +1452,35 @@
       <div class="stat-card"><span>Net Balance</span><h2 id="netBalance" style="color: var(--primary);">₹0</h2></div>
       <div class="stat-card"><span>Net Profit</span><h2 id="totalProfit" style="color: var(--income-bright);">₹0</h2></div>
     </div>
-    <div class="glass">
+    <!-- Auto-Appearing Separate Pending Tabs (Hidden automatically when ₹0) -->
+    <div id="accPendingTabsBar" class="acc-pending-tabs-bar"></div>
+
+    <!-- Inline Pending View Panel inside Accounts (shown when a pending tab is clicked) -->
+    <div id="accPendingViewPanel" class="glass" style="display:none; border-color: rgba(245, 158, 11, 0.45);">
+      <div class="panel-title">
+        <span id="accPendingViewTitle" style="color: var(--warn);">⏳ Pending</span>
+        <button type="button" class="btn-secondary" onclick="setAccountsSubView('HISTORY')">⬅️ Account History</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Section</th>
+              <th>Details / Customer</th>
+              <th>Note</th>
+              <th>Total</th>
+              <th>Paid</th>
+              <th>Pending Bal</th>
+              <th>Accept / Partial</th>
+            </tr>
+          </thead>
+          <tbody id="accPendingViewBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="glass" id="accHistoryPanel">
       <div class="panel-title">
         <span>📑 Account History</span>
         <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
@@ -1158,7 +1512,7 @@
           </select>
           <input type="date" id="reportDateInput" onchange="renderReportPreview()" style="width:auto; padding:7px 10px; font-size:0.9rem;" title="തീയതി തിരഞ്ഞെടുക്കുക" />
           <input type="month" id="reportMonthInput" onchange="renderReportPreview()" style="width:auto; padding:7px 10px; font-size:0.9rem; display:none;" title="മാസം തിരഞ്ഞെടുക്കുക" />
-          <input type="number" id="reportYearInput" min="2000" max="2100" onchange="renderReportPreview()" oninput="renderReportPreview()" style="width:92px; padding:7px 10px; font-size:0.9rem; display:none;" title="വർഷം നൽകുക" />
+          <input type="text" inputmode="decimal" id="reportYearInput" min="2000" max="2100" onchange="renderReportPreview()" oninput="renderReportPreview()" style="width:92px; padding:7px 10px; font-size:0.9rem; display:none;" title="വർഷം നൽകുക" />
           <button class="btn-secondary" onclick="printReport()">🖨️ Print</button>
           <button class="btn-secondary" onclick="exportReportPDF()">📄 PDF</button>
         </div>
@@ -1203,6 +1557,46 @@
         <table>
           <thead><tr><th>Photo/Logo</th><th>Type</th><th>Name</th><th>Phone</th><th>Email</th><th>GSTIN</th><th>Address</th><th>Del</th></tr></thead>
           <tbody id="contactTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5C. PENDING TAB -->
+  <section id="pending" class="section">
+    <div class="stats-row">
+      <div class="stat-card"><span>⏳ Pending Receivable (കിട്ടാനുള്ളത്)</span><h2 id="pendStatIn" style="color: var(--warn);">₹0</h2></div>
+      <div class="stat-card"><span>⏳ Pending Payable (കൊടുക്കാനുള്ളത്)</span><h2 id="pendStatOut" style="color: var(--expense-bright);">₹0</h2></div>
+      <div class="stat-card"><span>📋 ആകെ പെൻഡിങ് എണ്ണം</span><h2 id="pendStatCount" style="color: var(--primary);">0</h2></div>
+    </div>
+    <div class="glass">
+      <div class="panel-title">
+        <span style="color: var(--warn);">⏳ Pending Accounts &amp; Partner Ledger</span>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <select id="pendingFilterSource" onchange="renderPendingTab()" style="width:auto; padding:8px 12px; font-size:0.88rem;">
+            <option value="ALL">All Pending</option>
+            <option value="INCOME">⬇️ Services / Bills (IN)</option>
+            <option value="EXPENSE">⬆️ Expenses (OUT)</option>
+            <option value="PARTNER">🤝 Partner Ledger</option>
+          </select>
+          <input type="text" id="pendingSearch" placeholder="🔍 Search pending..." oninput="renderPendingTab()" style="max-width:170px; padding:8px 12px; font-size:0.88rem;" />
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Section</th>
+              <th>Details / Customer</th>
+              <th>Note</th>
+              <th>Total</th>
+              <th>Paid</th>
+              <th>Pending Bal</th>
+              <th>Accept / Partial</th>
+            </tr>
+          </thead>
+          <tbody id="pendingTableBody"></tbody>
         </table>
       </div>
     </div>
@@ -1258,12 +1652,12 @@
       </div>
       <div class="form-group">
         <label id="mAmountLabel">തുക / Amount (₹)</label>
-        <input type="number" id="mAmount" placeholder="₹0" step="0.01" required oninput="calcEntryProfit(); syncSplitFromTotal('entry')" />
+        <input type="text" inputmode="decimal" id="mAmount" placeholder="" step="0.01" required oninput="calcEntryProfit(); syncSplitFromTotal('entry')" />
       </div>
       <div id="mCostSection" style="display: none;">
         <div class="form-group">
           <label>നമുക്ക് ചെലവായ തുക / Cost (₹)</label>
-          <input type="number" id="mCost" placeholder="₹0" step="0.01" oninput="calcEntryProfit()" />
+          <input type="text" inputmode="decimal" id="mCost" placeholder="" step="0.01" oninput="calcEntryProfit()" />
         </div>
         <div class="profit-bar">
           <span>നിങ്ങളുടെ ലാഭം (Profit):</span>
@@ -1280,35 +1674,43 @@
       </div>
       <label>പേയ്‌മെന്റ് രീതി (ക്ലിക്ക് ചെയ്ത് Cash / QR / Split മാറ്റാം)</label>
       <div class="pay-combo-row">
-        <button type="button" class="mode-btn active" id="mPayToggle" onclick="togglePayMode('entry')">💵 Cash</button>
+        <button type="button" class="mode-btn active" id="mPayToggle" onclick="togglePayMode('entry')"><svg class="pay3d-ico" viewBox="0 0 64 64" width="26" height="26" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cBack3d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#15803d"/><stop offset="100%" stop-color="#052e16"/></linearGradient><linearGradient id="cFront3d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#86efac"/><stop offset="45%" stop-color="#22c55e"/><stop offset="100%" stop-color="#15803d"/></linearGradient><linearGradient id="cBand3d" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="55%" stop-color="#eab308"/><stop offset="100%" stop-color="#a16207"/></linearGradient></defs><rect x="6" y="18" width="50" height="32" rx="6" fill="url(#cBack3d)" transform="rotate(-6 31 34)"/><rect x="7" y="15" width="50" height="32" rx="6" fill="url(#cFront3d)" stroke="#dcfce7" stroke-width="1.6"/><rect x="11" y="19" width="42" height="24" rx="3.5" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="1.2"/><rect x="26" y="15" width="12" height="32" fill="url(#cBand3d)" opacity="0.92"/><circle cx="32" cy="31" r="7.5" fill="#14532d" stroke="#fef08a" stroke-width="1.4"/><text x="32" y="35" text-anchor="middle" font-size="11" font-weight="900" fill="#fef08a" font-family="Arial,sans-serif">₹</text><path d="M11 18 H53" stroke="#ffffff" stroke-opacity="0.55" stroke-width="2" stroke-linecap="round"/></svg><span>Cash</span></button>
         <div class="autocomplete-wrapper">
           <input type="text" id="mPayApp" placeholder="App (GPay, Amazon Pay...)" autocomplete="off"
                  oninput="filterPayApps('mPayApp', 'mPayAppList')" onfocus="filterPayApps('mPayApp', 'mPayAppList')" />
           <div id="mPayAppList" class="autocomplete-list"></div>
         </div>
         <button type="button" class="pay-qr-3d-btn" onclick="openUpiQrModal(document.getElementById('mAmount').value)" title="Show UPI QR" aria-label="Show QR"><svg viewBox="0 0 64 64" width="46" height="46" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="qrBg3d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#34d399"/><stop offset="55%" stop-color="#059669"/><stop offset="100%" stop-color="#064e3b"/></linearGradient></defs><rect x="6" y="6" width="52" height="52" rx="14" fill="url(#qrBg3d)" stroke="#d1fae5" stroke-width="2"/><rect x="14" y="14" width="14" height="14" rx="2.5" fill="none" stroke="#fff" stroke-width="3"/><rect x="18.5" y="18.5" width="5" height="5" rx="1" fill="#fff"/><rect x="36" y="14" width="14" height="14" rx="2.5" fill="none" stroke="#fff" stroke-width="3"/><rect x="40.5" y="18.5" width="5" height="5" rx="1" fill="#fff"/><rect x="14" y="36" width="14" height="14" rx="2.5" fill="none" stroke="#fff" stroke-width="3"/><rect x="18.5" y="40.5" width="5" height="5" rx="1" fill="#fff"/><rect x="36" y="36" width="5" height="5" rx="1" fill="#fef08a"/><rect x="44" y="36" width="6" height="5" rx="1" fill="#fff"/><rect x="36" y="44" width="6" height="6" rx="1" fill="#fff"/><rect x="45" y="44" width="5" height="6" rx="1" fill="#fef08a"/></svg></button>
+        <label class="pending-3d-btn" id="mPendingBtn" title="Pending ആണെങ്കിൽ ക്ലിക്ക് ചെയ്യുക">
+          <input type="checkbox" id="mPendingToggle" onchange="onPendingToggleClick('entry', this)" />
+          <svg class="p3d-ico" viewBox="0 0 64 64" width="24" height="24" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="hgCap3d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="55%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#92400e"/></linearGradient><linearGradient id="hgGlass3d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.95"/><stop offset="50%" stop-color="#7dd3fc" stop-opacity="0.55"/><stop offset="100%" stop-color="#0369a1" stop-opacity="0.75"/></linearGradient><linearGradient id="hgSand3d" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fde047"/><stop offset="100%" stop-color="#ea580c"/></linearGradient></defs><rect x="12" y="6" width="40" height="7" rx="3.5" fill="url(#hgCap3d)"/><rect x="12" y="51" width="40" height="7" rx="3.5" fill="url(#hgCap3d)"/><path d="M18 13 H46 C46 24, 37 29, 34 32 C37 35, 46 40, 46 51 H18 C18 40, 27 35, 30 32 C27 29, 18 24, 18 13 Z" fill="url(#hgGlass3d)" stroke="#ffffff" stroke-opacity="0.65" stroke-width="1.6"/><path d="M23 19 H41 C40 24, 35 28, 32 30 C29 28, 24 24, 23 19 Z" fill="url(#hgSand3d)"/><path d="M21 49 C23 43, 29 39, 32 37 C35 39, 41 43, 43 49 Z" fill="url(#hgSand3d)"/><line x1="32" y1="30" x2="32" y2="41" stroke="#fde047" stroke-width="2" stroke-linecap="round"/></svg><span class="p3d-txt">Pending</span>
+        </label>
       </div>
 
       <!-- Split Payment Panel -->
       <div id="entrySplitPanel" class="split-panel">
         <div>
           <label>💵 Cash തുക (₹)</label>
-          <input type="number" id="entrySplitCash" placeholder="0" step="0.01" oninput="onSplitCashInput('entry')" />
+          <input type="text" inputmode="decimal" id="entrySplitCash" placeholder="" step="0.01" oninput="onSplitCashInput('entry')" />
         </div>
         <div>
           <label>📱 QR / Bank തുക (₹)</label>
-          <input type="number" id="entrySplitQr" placeholder="0" step="0.01" oninput="onSplitQrInput('entry')" />
+          <input type="text" inputmode="decimal" id="entrySplitQr" placeholder="" step="0.01" oninput="onSplitQrInput('entry')" />
         </div>
       </div>
 
       <div class="form-group" id="entryBillSizeWrap">
         <label>Bill Paper Size (ബിൽ വേണമെങ്കിൽ)</label>
-        <select id="entryBillSize">
-          <option value="thermal" selected>🧾 Thermal Roll (80mm)</option>
-          <option value="a6">📄 A6</option>
-          <option value="a5">📄 A5</option>
-          <option value="a4">📄 A4</option>
-        </select>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <select id="entryBillSize" style="flex:1;">
+            <option value="thermal" selected>🧾 Thermal Roll (80mm)</option>
+            <option value="a6">📄 A6</option>
+            <option value="a5">📄 A5</option>
+            <option value="a4">📄 A4</option>
+            <option value="a3">📄 A3</option>
+          </select>
+          <button type="button" class="btn-secondary" style="white-space:nowrap; padding:11px 13px; border-color:var(--primary); color:var(--primary);" onclick="previewEntryBillModal()" title="തിരഞ്ഞെടുത്ത പേപ്പർ സൈസിൽ ബിൽ പ്രിവ്യൂ കാണുക">👁️ Preview</button>
+        </div>
       </div>
       <div class="gst-toggle-bar">
         <div class="gst-toggle-left">
@@ -1386,11 +1788,11 @@
       <div class="form-grid">
         <div>
           <label id="pAmtLabel">Customer Paid (₹)</label>
-          <input type="number" id="pCustAmt" placeholder="0" step="0.01" required oninput="calcPartnerEntry(); syncSplitFromTotal('partner')" />
+          <input type="text" inputmode="decimal" id="pCustAmt" placeholder="" step="0.01" required oninput="calcPartnerEntry(); syncSplitFromTotal('partner')" />
         </div>
         <div>
           <label>Partner Charge (₹)</label>
-          <input type="number" id="pCharge" placeholder="0" step="0.01" oninput="calcPartnerEntry()" />
+          <input type="text" inputmode="decimal" id="pCharge" placeholder="" step="0.01" oninput="calcPartnerEntry()" />
         </div>
         <div>
           <label>Our Profit (Auto ₹)</label>
@@ -1400,31 +1802,31 @@
 
       <label>Payment Mode (ക്ലിക്ക് ചെയ്ത് Cash / QR / Split മാറ്റാം)</label>
       <div class="pay-combo-row">
-        <button type="button" class="mode-btn active" id="pPayToggle" onclick="togglePayMode('partner')">💵 Cash</button>
+        <button type="button" class="mode-btn active" id="pPayToggle" onclick="togglePayMode('partner')"><svg class="pay3d-ico" viewBox="0 0 64 64" width="26" height="26" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cBack3d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#15803d"/><stop offset="100%" stop-color="#052e16"/></linearGradient><linearGradient id="cFront3d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#86efac"/><stop offset="45%" stop-color="#22c55e"/><stop offset="100%" stop-color="#15803d"/></linearGradient><linearGradient id="cBand3d" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="55%" stop-color="#eab308"/><stop offset="100%" stop-color="#a16207"/></linearGradient></defs><rect x="6" y="18" width="50" height="32" rx="6" fill="url(#cBack3d)" transform="rotate(-6 31 34)"/><rect x="7" y="15" width="50" height="32" rx="6" fill="url(#cFront3d)" stroke="#dcfce7" stroke-width="1.6"/><rect x="11" y="19" width="42" height="24" rx="3.5" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="1.2"/><rect x="26" y="15" width="12" height="32" fill="url(#cBand3d)" opacity="0.92"/><circle cx="32" cy="31" r="7.5" fill="#14532d" stroke="#fef08a" stroke-width="1.4"/><text x="32" y="35" text-anchor="middle" font-size="11" font-weight="900" fill="#fef08a" font-family="Arial,sans-serif">₹</text><path d="M11 18 H53" stroke="#ffffff" stroke-opacity="0.55" stroke-width="2" stroke-linecap="round"/></svg><span>Cash</span></button>
         <div class="autocomplete-wrapper">
           <input type="text" id="pPayApp" placeholder="App (GPay, Amazon Pay...)" autocomplete="off"
                  oninput="filterPayApps('pPayApp', 'pPayAppList')" onfocus="filterPayApps('pPayApp', 'pPayAppList')" />
           <div id="pPayAppList" class="autocomplete-list"></div>
         </div>
         <button type="button" class="pay-qr-3d-btn" onclick="openUpiQrModal(document.getElementById('pCustAmt').value)" title="Show UPI QR" aria-label="Show QR"><svg viewBox="0 0 64 64" width="46" height="46" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="qrBg3d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#34d399"/><stop offset="55%" stop-color="#059669"/><stop offset="100%" stop-color="#064e3b"/></linearGradient></defs><rect x="6" y="6" width="52" height="52" rx="14" fill="url(#qrBg3d)" stroke="#d1fae5" stroke-width="2"/><rect x="14" y="14" width="14" height="14" rx="2.5" fill="none" stroke="#fff" stroke-width="3"/><rect x="18.5" y="18.5" width="5" height="5" rx="1" fill="#fff"/><rect x="36" y="14" width="14" height="14" rx="2.5" fill="none" stroke="#fff" stroke-width="3"/><rect x="40.5" y="18.5" width="5" height="5" rx="1" fill="#fff"/><rect x="14" y="36" width="14" height="14" rx="2.5" fill="none" stroke="#fff" stroke-width="3"/><rect x="18.5" y="40.5" width="5" height="5" rx="1" fill="#fff"/><rect x="36" y="36" width="5" height="5" rx="1" fill="#fef08a"/><rect x="44" y="36" width="6" height="5" rx="1" fill="#fff"/><rect x="36" y="44" width="6" height="6" rx="1" fill="#fff"/><rect x="45" y="44" width="5" height="6" rx="1" fill="#fef08a"/></svg></button>
+        <label class="pending-3d-btn" id="pPendingBtn" title="Pending ആണെങ്കിൽ ക്ലിക്ക് ചെയ്യുക">
+          <input type="checkbox" id="pPendingToggle" onchange="setPartnerPayStatus(this.checked ? 'PENDING' : 'PAID'); onPendingToggleClick('partner', this);" />
+          <svg class="p3d-ico" viewBox="0 0 64 64" width="24" height="24" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="hgCap3d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="55%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#92400e"/></linearGradient><linearGradient id="hgGlass3d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.95"/><stop offset="50%" stop-color="#7dd3fc" stop-opacity="0.55"/><stop offset="100%" stop-color="#0369a1" stop-opacity="0.75"/></linearGradient><linearGradient id="hgSand3d" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fde047"/><stop offset="100%" stop-color="#ea580c"/></linearGradient></defs><rect x="12" y="6" width="40" height="7" rx="3.5" fill="url(#hgCap3d)"/><rect x="12" y="51" width="40" height="7" rx="3.5" fill="url(#hgCap3d)"/><path d="M18 13 H46 C46 24, 37 29, 34 32 C37 35, 46 40, 46 51 H18 C18 40, 27 35, 30 32 C27 29, 18 24, 18 13 Z" fill="url(#hgGlass3d)" stroke="#ffffff" stroke-opacity="0.65" stroke-width="1.6"/><path d="M23 19 H41 C40 24, 35 28, 32 30 C29 28, 24 24, 23 19 Z" fill="url(#hgSand3d)"/><path d="M21 49 C23 43, 29 39, 32 37 C35 39, 41 43, 43 49 Z" fill="url(#hgSand3d)"/><line x1="32" y1="30" x2="32" y2="41" stroke="#fde047" stroke-width="2" stroke-linecap="round"/></svg><span class="p3d-txt">Pending</span>
+        </label>
       </div>
 
       <div id="partnerSplitPanel" class="split-panel">
         <div>
           <label>💵 Cash തുക (₹)</label>
-          <input type="number" id="partnerSplitCash" placeholder="0" step="0.01" oninput="onSplitCashInput('partner')" />
+          <input type="text" inputmode="decimal" id="partnerSplitCash" placeholder="" step="0.01" oninput="onSplitCashInput('partner')" />
         </div>
         <div>
           <label>📱 QR / Bank തുക (₹)</label>
-          <input type="number" id="partnerSplitQr" placeholder="0" step="0.01" oninput="onSplitQrInput('partner')" />
+          <input type="text" inputmode="decimal" id="partnerSplitQr" placeholder="" step="0.01" oninput="onSplitQrInput('partner')" />
         </div>
       </div>
 
-      <label>Payment Status</label>
-      <div class="toggle-row">
-        <button type="button" class="mode-btn active-green" id="pStatusPaid" onclick="setPartnerPayStatus('PAID')">✅ Paid</button>
-        <button type="button" class="mode-btn" id="pStatusPending" onclick="setPartnerPayStatus('PENDING')">⏳ Pending</button>
-      </div>
+
 
       <div class="profit-bar">
         <span>Partner Charge: <strong id="pPrevTotal" style="color: var(--primary);">₹0</strong></span>
@@ -1533,7 +1935,7 @@
         <div id="cartStockBalancePreview" style="display:none;margin:4px 0 7px;padding:7px 10px;border:1px solid rgba(148,163,184,.28);border-radius:10px;background:rgba(2,6,23,.48);font-size:.82rem;pointer-events:none;user-select:none">
           <div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span>📦 Available stock</span><strong id="cartStockCurrent">—</strong><span style="color:#fbbf24">Bill quantity <b id="cartStockBillQty">—</b></span></div>
         </div>
-        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><input type="number" id="cartItemQty" value="1" min="0.01" step="any" aria-label="Enter quantity" placeholder="Enter quantity" style="flex:1;min-width:75px" oninput="onCartQtyInputSync()" onchange="onCartQtyInputSync()" /><select id="cartQtyMode" aria-label="Select unit" style="max-width:125px;min-width:112px"><option value="Piece">Piece</option><option value="Carton">Carton</option><option value="Dozen">Dozen</option><option value="Kg">Kg</option><option value="Gram">Gram</option><option value="Litre">Litre</option><option value="ml">ml</option><option value="Box">Box</option><option value="Pack">Pack</option><option value="Set">Set</option></select></div>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><input type="text" inputmode="decimal" id="cartItemQty" value="1" min="0.01" step="any" aria-label="Enter quantity" placeholder="Enter quantity" style="flex:1;min-width:75px" oninput="onCartQtyInputSync()" onchange="onCartQtyInputSync()" /><select id="cartQtyMode" aria-label="Select unit" style="max-width:125px;min-width:112px"><option value="Piece">Piece</option><option value="Carton">Carton</option><option value="Dozen">Dozen</option><option value="Kg">Kg</option><option value="Gram">Gram</option><option value="Litre">Litre</option><option value="ml">ml</option><option value="Box">Box</option><option value="Pack">Pack</option><option value="Set">Set</option></select></div>
         <div style="display:none;justify-content:space-between;gap:8px;align-items:center;margin-top:7px;padding:7px 10px;border-radius:10px;background:rgba(16,185,129,.08);color:#34d399;font-size:.84rem;pointer-events:none;user-select:none" id="cartStockBalanceBottom"><span>✅ ബാക്കി സ്റ്റോക്ക് (Expected Balance)</span><strong id="cartStockRemaining">—</strong></div>
         <span id="cartStockOutgoing" style="display:none">—</span>
       </div>
@@ -1541,7 +1943,7 @@
         <label>വില / Rate (₹)</label>
         <div id="cartRateCostHint" style="display:none;margin:0 0 4px 2px;font-size:.75rem;color:#fbbf24;line-height:1.2;pointer-events:none;user-select:none"></div>
         <div style="display:flex;gap:6px;align-items:center">
-          <input type="number" id="cartItemRate" placeholder="₹0" step="0.01" style="flex:1;min-width:0" />
+          <input type="text" inputmode="decimal" id="cartItemRate" placeholder="" step="0.01" style="flex:1;min-width:0" />
           <button type="button" id="cartRateCostEye" onclick="toggleCartRateCostReveal()" aria-label="Show purchase price" title="വാങ്ങിയ വില കാണുക" style="flex:0 0 43px;width:43px;height:43px;border-radius:10px;border:1px solid rgba(52,211,153,.4);background:rgba(6,78,59,.45);color:#fbbf24;font-size:1.15rem;cursor:pointer">👁️</button>
         </div>
       </div>
@@ -1586,34 +1988,42 @@
       <div><label>📅 Date (Auto / Manual)</label><input type="date" id="cartDate" /></div>
       <div>
         <label>Bill Paper Size</label>
-        <select id="cartBillSize">
-          <option value="thermal" selected>🧾 Thermal Roll (80mm)</option>
-          <option value="a6">📄 A6</option>
-          <option value="a5">📄 A5</option>
-          <option value="a4">📄 A4</option>
-        </select>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <select id="cartBillSize" style="flex:1;">
+            <option value="thermal" selected>🧾 Thermal Roll (80mm)</option>
+            <option value="a6">📄 A6</option>
+            <option value="a5">📄 A5</option>
+            <option value="a4">📄 A4</option>
+            <option value="a3">📄 A3</option>
+          </select>
+          <button type="button" class="btn-secondary" style="white-space:nowrap; padding:11px 11px; border-color:var(--primary); color:var(--primary);" onclick="previewCartBillModal()" title="തിരഞ്ഞെടുത്ത പേപ്പർ സൈസിൽ ബിൽ പ്രിവ്യൂ കാണുക">👁️ Preview</button>
+        </div>
       </div>
     </div>
 
     <label>പേയ്‌മെന്റ് രീതി (ക്ലിക്ക് ചെയ്ത് Cash / QR / Split മാറ്റാം)</label>
     <div class="pay-combo-row">
-      <button type="button" class="mode-btn active" id="cartPayToggle" onclick="togglePayMode('cart')">💵 Cash</button>
+      <button type="button" class="mode-btn active" id="cartPayToggle" onclick="togglePayMode('cart')"><svg class="pay3d-ico" viewBox="0 0 64 64" width="26" height="26" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cBack3d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#15803d"/><stop offset="100%" stop-color="#052e16"/></linearGradient><linearGradient id="cFront3d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#86efac"/><stop offset="45%" stop-color="#22c55e"/><stop offset="100%" stop-color="#15803d"/></linearGradient><linearGradient id="cBand3d" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="55%" stop-color="#eab308"/><stop offset="100%" stop-color="#a16207"/></linearGradient></defs><rect x="6" y="18" width="50" height="32" rx="6" fill="url(#cBack3d)" transform="rotate(-6 31 34)"/><rect x="7" y="15" width="50" height="32" rx="6" fill="url(#cFront3d)" stroke="#dcfce7" stroke-width="1.6"/><rect x="11" y="19" width="42" height="24" rx="3.5" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="1.2"/><rect x="26" y="15" width="12" height="32" fill="url(#cBand3d)" opacity="0.92"/><circle cx="32" cy="31" r="7.5" fill="#14532d" stroke="#fef08a" stroke-width="1.4"/><text x="32" y="35" text-anchor="middle" font-size="11" font-weight="900" fill="#fef08a" font-family="Arial,sans-serif">₹</text><path d="M11 18 H53" stroke="#ffffff" stroke-opacity="0.55" stroke-width="2" stroke-linecap="round"/></svg><span>Cash</span></button>
       <div class="autocomplete-wrapper">
         <input type="text" id="cartPayApp" placeholder="App (GPay, Amazon Pay...)" autocomplete="off"
                oninput="filterPayApps('cartPayApp', 'cartPayAppList')" onfocus="filterPayApps('cartPayApp', 'cartPayAppList')" />
         <div id="cartPayAppList" class="autocomplete-list"></div>
       </div>
       <button type="button" class="pay-qr-3d-btn" onclick="openUpiQrModal(cartItems.reduce((s,i)=>s+i.qty*i.rate,0))" title="Show UPI QR" aria-label="Show QR"><svg viewBox="0 0 64 64" width="46" height="46" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="qrBg3d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#34d399"/><stop offset="55%" stop-color="#059669"/><stop offset="100%" stop-color="#064e3b"/></linearGradient></defs><rect x="6" y="6" width="52" height="52" rx="14" fill="url(#qrBg3d)" stroke="#d1fae5" stroke-width="2"/><rect x="14" y="14" width="14" height="14" rx="2.5" fill="none" stroke="#fff" stroke-width="3"/><rect x="18.5" y="18.5" width="5" height="5" rx="1" fill="#fff"/><rect x="36" y="14" width="14" height="14" rx="2.5" fill="none" stroke="#fff" stroke-width="3"/><rect x="40.5" y="18.5" width="5" height="5" rx="1" fill="#fff"/><rect x="14" y="36" width="14" height="14" rx="2.5" fill="none" stroke="#fff" stroke-width="3"/><rect x="18.5" y="40.5" width="5" height="5" rx="1" fill="#fff"/><rect x="36" y="36" width="5" height="5" rx="1" fill="#fef08a"/><rect x="44" y="36" width="6" height="5" rx="1" fill="#fff"/><rect x="36" y="44" width="6" height="6" rx="1" fill="#fff"/><rect x="45" y="44" width="5" height="6" rx="1" fill="#fef08a"/></svg></button>
+      <label class="pending-3d-btn" id="cartPendingBtn" title="Pending ആണെങ്കിൽ ക്ലിക്ക് ചെയ്യുക">
+        <input type="checkbox" id="cartPendingToggle" onchange="onPendingToggleClick('cart', this)" />
+        <svg class="p3d-ico" viewBox="0 0 64 64" width="24" height="24" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="hgCap3d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="55%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#92400e"/></linearGradient><linearGradient id="hgGlass3d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.95"/><stop offset="50%" stop-color="#7dd3fc" stop-opacity="0.55"/><stop offset="100%" stop-color="#0369a1" stop-opacity="0.75"/></linearGradient><linearGradient id="hgSand3d" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fde047"/><stop offset="100%" stop-color="#ea580c"/></linearGradient></defs><rect x="12" y="6" width="40" height="7" rx="3.5" fill="url(#hgCap3d)"/><rect x="12" y="51" width="40" height="7" rx="3.5" fill="url(#hgCap3d)"/><path d="M18 13 H46 C46 24, 37 29, 34 32 C37 35, 46 40, 46 51 H18 C18 40, 27 35, 30 32 C27 29, 18 24, 18 13 Z" fill="url(#hgGlass3d)" stroke="#ffffff" stroke-opacity="0.65" stroke-width="1.6"/><path d="M23 19 H41 C40 24, 35 28, 32 30 C29 28, 24 24, 23 19 Z" fill="url(#hgSand3d)"/><path d="M21 49 C23 43, 29 39, 32 37 C35 39, 41 43, 43 49 Z" fill="url(#hgSand3d)"/><line x1="32" y1="30" x2="32" y2="41" stroke="#fde047" stroke-width="2" stroke-linecap="round"/></svg><span class="p3d-txt">Pending</span>
+      </label>
     </div>
 
     <div id="cartSplitPanel" class="split-panel">
       <div>
         <label>💵 Cash തുക (₹)</label>
-        <input type="number" id="cartSplitCash" placeholder="0" step="0.01" oninput="onSplitCashInput('cart')" />
+        <input type="text" inputmode="decimal" id="cartSplitCash" placeholder="" step="0.01" oninput="onSplitCashInput('cart')" />
       </div>
       <div>
         <label>📱 QR / Bank തുക (₹)</label>
-        <input type="number" id="cartSplitQr" placeholder="0" step="0.01" oninput="onSplitQrInput('cart')" />
+        <input type="text" inputmode="decimal" id="cartSplitQr" placeholder="" step="0.01" oninput="onSplitQrInput('cart')" />
       </div>
     </div>
 
@@ -1728,11 +2138,18 @@
       </div>
       <div class="form-group">
         <label>തുക / Amount (₹)</label>
-        <input type="number" id="cmAmount" placeholder="₹0" step="0.01" min="0.01" required />
+        <input type="text" inputmode="decimal" id="cmAmount" placeholder="" step="0.01" min="0.01" required />
       </div>
       <div class="form-group">
         <label>കുറിപ്പ് / Note (Optional)</label>
         <input type="text" id="cmNote" placeholder="ഉദാ: ബാങ്കിൽ നിക്ഷേപിച്ചത് / ചില്ലറ" />
+      </div>
+            <div id="cmPendingWrap" style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px;">
+        <span style="font-size:0.86rem; color:var(--text-muted); font-weight:700;">Pending ആണോ?</span>
+        <label class="pending-3d-btn" id="cmPendingBtn" title="Pending ആണെങ്കിൽ ക്ലിക്ക് ചെയ്യുക">
+          <input type="checkbox" id="cmPendingToggle" onchange="onPendingToggleClick('cash', this)" />
+          <svg class="p3d-ico" viewBox="0 0 64 64" width="24" height="24" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="hgCap3d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="55%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#92400e"/></linearGradient><linearGradient id="hgGlass3d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.95"/><stop offset="50%" stop-color="#7dd3fc" stop-opacity="0.55"/><stop offset="100%" stop-color="#0369a1" stop-opacity="0.75"/></linearGradient><linearGradient id="hgSand3d" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fde047"/><stop offset="100%" stop-color="#ea580c"/></linearGradient></defs><rect x="12" y="6" width="40" height="7" rx="3.5" fill="url(#hgCap3d)"/><rect x="12" y="51" width="40" height="7" rx="3.5" fill="url(#hgCap3d)"/><path d="M18 13 H46 C46 24, 37 29, 34 32 C37 35, 46 40, 46 51 H18 C18 40, 27 35, 30 32 C27 29, 18 24, 18 13 Z" fill="url(#hgGlass3d)" stroke="#ffffff" stroke-opacity="0.65" stroke-width="1.6"/><path d="M23 19 H41 C40 24, 35 28, 32 30 C29 28, 24 24, 23 19 Z" fill="url(#hgSand3d)"/><path d="M21 49 C23 43, 29 39, 32 37 C35 39, 41 43, 43 49 Z" fill="url(#hgSand3d)"/><line x1="32" y1="30" x2="32" y2="41" stroke="#fde047" stroke-width="2" stroke-linecap="round"/></svg><span class="p3d-txt">Pending</span>
+        </label>
       </div>
       <button type="submit" id="cmSaveBtn" class="btn-action btn-primary">💾 Save</button>
     </form>
@@ -1748,7 +2165,7 @@
     </div>
     <div class="form-group" style="text-align:left;">
       <label>തുക / Amount (₹) — Optional</label>
-      <input type="number" id="qrAmtInput" placeholder="തുക നൽകിയാൽ ഓട്ടോമാറ്റിക് ആയി QR മാറും..." step="0.01" oninput="renderUpiQr()" />
+      <input type="text" inputmode="decimal" id="qrAmtInput" placeholder="തുക നൽകിയാൽ ഓട്ടോമാറ്റിക് ആയി QR മാറും..." step="0.01" oninput="renderUpiQr()" />
     </div>
     <div class="qr-display-wrap">
       <div id="upiQrBox"></div>
@@ -1815,9 +2232,9 @@
         </div>
       </div>
       <div class="form-grid">
-        <div><label>എണ്ണം (Qty)</label><input type="number" id="esQty" min="0" required /></div>
-        <div><label>വാങ്ങുന്ന വില (₹)</label><input type="number" id="esBuy" step="0.01" required /></div>
-        <div><label>വിൽക്കുന്ന വില (₹)</label><input type="number" id="esSell" step="0.01" required /></div>
+        <div><label>എണ്ണം (Qty)</label><input type="text" inputmode="decimal" id="esQty" min="0" required /></div>
+        <div><label>വാങ്ങുന്ന വില (₹)</label><input type="text" inputmode="decimal" id="esBuy" step="0.01" required /></div>
+        <div><label>വിൽക്കുന്ന വില (₹)</label><input type="text" inputmode="decimal" id="esSell" step="0.01" required /></div>
       </div>
       <div class="form-group">
         <label>📷 ഫോട്ടോ മാറ്റുക / പുതിയ ഫോട്ടോ ചേർക്കുക</label>
@@ -1906,7 +2323,7 @@
 
     <div class="form-group">
       <label>1 Unit-ൽ എത്ര എണ്ണം/അളവ്? (Qty per Unit)</label>
-      <input type="number" id="bpQtyPerUnit" value="1" min="0.01" step="0.01" />
+      <input type="text" inputmode="decimal" id="bpQtyPerUnit" value="1" min="0.01" step="0.01" />
     </div>
 
     <div class="profit-bar" id="bpPreviewBar" style="margin-bottom:14px;">
@@ -2009,18 +2426,33 @@
 </div>
 
 
-<!-- MODAL 19: Live Bill Print / Letterhead Preview (Eye Icon & Save+View) -->
+<!-- MODAL 19: Live Bill Print / Letterhead Preview (All Paper Sizes: Thermal, A6, A5, A4, A3) -->
 <div class="modal-overlay" id="billPreviewModal">
-  <div class="modal-box wide" style="max-width: 780px; background:#0f172a; padding:18px;">
-    <div class="modal-header" style="margin-bottom:12px;">
-      <h3>👁️ ബിൽ പ്രിന്റ് പ്രിവ്യൂ (Letterhead Preview)</h3>
-      <button type="button" class="close-btn" onclick="closeModal('billPreviewModal')">✕</button>
+  <div class="modal-box wide" style="max-width: 940px; background:#0f172a; padding:18px;">
+    <div class="modal-header" style="margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+      <h3 id="billPreviewModalTitle" style="margin:0;">👁️ ബിൽ പ്രിന്റ് പ്രിവ്യൂ</h3>
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <select id="billPreviewSizeSelect" onchange="onBillPreviewSizeChange(this.value)" style="width:auto; padding:7px 12px; font-size:0.86rem; border-color:var(--primary);">
+          <option value="thermal">🧾 Thermal (80mm)</option>
+          <option value="a6">📄 A6</option>
+          <option value="a5">📄 A5</option>
+          <option value="a4" selected>📄 A4</option>
+          <option value="a3">📄 A3</option>
+        </select>
+        <button type="button" class="close-btn" onclick="closeModal('billPreviewModal')">✕</button>
+      </div>
     </div>
-    <!-- White A4-like Paper Sheet -->
-    <div id="billPreviewPaper" style="background:#ffffff; color:#0f172a; border-radius:10px; padding:24px 28px; box-shadow:0 12px 32px rgba(0,0,0,0.5); max-height:66vh; overflow-y:auto;"></div>
-    <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:14px;">
+    <div class="bill-preview-stage">
+      <div id="billPreviewPaper" class="bill-paper-sheet size-a4"></div>
+    </div>
+    <div id="billPreviewActionsStock" style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:14px;">
       <button type="button" class="btn-action btn-primary" onclick="saveAndSubmitStockBill('pdf'); closeModal('billPreviewModal');">📄 Save &amp; PDF</button>
       <button type="button" class="btn-action btn-income" onclick="saveAndSubmitStockBill('print'); closeModal('billPreviewModal');">🖨️ Save &amp; Print</button>
+      <button type="button" class="btn-secondary" style="font-size:0.95rem;" onclick="closeModal('billPreviewModal')">✕ Close</button>
+    </div>
+    <div id="billPreviewActionsCust" style="display:none; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:14px;">
+      <button type="button" class="btn-action btn-primary" onclick="downloadCurrentPreviewPDF()">📄 Download PDF</button>
+      <button type="button" class="btn-action btn-income" onclick="printCurrentPreviewBill()">🖨️ Print Bill</button>
       <button type="button" class="btn-secondary" style="font-size:0.95rem;" onclick="closeModal('billPreviewModal')">✕ Close</button>
     </div>
   </div>
@@ -2270,6 +2702,7 @@
     if (btn) btn.classList.add("active");
     if (id === "reports") renderReportPreview();
     if (id === "partners") renderPartnerSection();
+    if (id === "pending" && typeof renderPendingTab === "function") renderPendingTab();
   }
 
   function formatINR(num) { return "₹" + Number(num || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 }); }
@@ -2376,6 +2809,8 @@
       saveBtn.textContent = "➖ Withdraw Save ചെയ്യുക";
     }
 
+    const _cmP = document.getElementById("cmPendingToggle"); if (_cmP) { _cmP.checked = false; if (typeof syncPending3DBtn === "function") syncPending3DBtn(_cmP); }
+    const _cmPw = document.getElementById("cmPendingWrap"); if (_cmPw) _cmPw.style.display = (type === "Transfer") ? "none" : "flex";
     document.getElementById("cashManageModal").classList.add("open");
     setTimeout(() => document.getElementById("cmAmount").focus(), 100);
   }
@@ -2389,7 +2824,23 @@
     if (amount <= 0) { alert("ശരിയായ തുക നൽകുക!"); return; }
 
     const catLabel = type === "Transfer" ? mode : `${type} (${mode})`;
-    addAccountRecord(type, catLabel, note || mode, mode, amount, 0, true);
+    const _cmPend = type !== "Transfer" && !!document.getElementById("cmPendingToggle")?.checked;
+    const _cmCfg = _cmPend && window._dhPendCfg ? window._dhPendCfg.cash : null;
+    if (_cmPend) {
+      const pType = type === "Cash In" ? "Income" : "Expense";
+      if (_cmCfg && _cmCfg.mode === "PARTIAL" && _cmCfg.paid > 0 && _cmCfg.pending > 0 && _cmCfg.paid < amount) {
+        const paidNow = +Math.min(amount, _cmCfg.paid).toFixed(2);
+        const pendBal = +(amount - paidNow).toFixed(2);
+        addAccountRecord(type, catLabel, `${note || mode} | Part Paid`, mode, paidNow, 0, false);
+        accounts.unshift({ id: Date.now() + Math.random() + 0.1, date: getTodayKey(), type: pType, cat: catLabel, note: note || mode, mode, amount: pendBal, profit: 0, status: "PENDING", origAmount: amount, paidAmount: paidNow });
+      } else {
+        accounts.unshift({ id: Date.now() + Math.random(), date: getTodayKey(), type: pType, cat: catLabel, note: note || mode, mode, amount, profit: 0, status: "PENDING", origAmount: amount, paidAmount: 0 });
+      }
+      if (window._dhPendCfg) window._dhPendCfg.cash = null;
+      saveLocalOnly(); renderAll(); syncToGoogle();
+    } else {
+      addAccountRecord(type, catLabel, note || mode, mode, amount, 0, true);
+    }
     closeModal("cashManageModal");
   };
 
@@ -2422,12 +2873,12 @@
     panelEl.classList.remove("open");
 
     if (mode === "QR") {
-      btnEl.textContent = "📱 QR";
+      btnEl.innerHTML = '<svg class="pay3d-ico" viewBox="0 0 64 64" width="26" height="26" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="qTile3d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="55%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0c4a6e"/></linearGradient><linearGradient id="qLaser3d" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#fef08a" stop-opacity="0.2"/><stop offset="50%" stop-color="#4ade80"/><stop offset="100%" stop-color="#fef08a" stop-opacity="0.2"/></linearGradient></defs><rect x="6" y="6" width="52" height="52" rx="14" fill="url(#qTile3d)" stroke="#bae6fd" stroke-width="1.8"/><path d="M14 10 H50" stroke="#ffffff" stroke-opacity="0.5" stroke-width="2.2" stroke-linecap="round"/><rect x="14" y="14" width="14" height="14" rx="3" fill="none" stroke="#ffffff" stroke-width="3"/><rect x="18.5" y="18.5" width="5" height="5" rx="1" fill="#ffffff"/><rect x="36" y="14" width="14" height="14" rx="3" fill="none" stroke="#ffffff" stroke-width="3"/><rect x="40.5" y="18.5" width="5" height="5" rx="1" fill="#ffffff"/><rect x="14" y="36" width="14" height="14" rx="3" fill="none" stroke="#ffffff" stroke-width="3"/><rect x="18.5" y="40.5" width="5" height="5" rx="1" fill="#ffffff"/><rect x="36" y="36" width="5" height="5" rx="1" fill="#fde047"/><rect x="44" y="36" width="6" height="5" rx="1" fill="#ffffff"/><rect x="36" y="44" width="6" height="6" rx="1" fill="#ffffff"/><rect x="45" y="44" width="5" height="6" rx="1" fill="#fde047"/><rect x="10" y="30.5" width="44" height="3" rx="1.5" fill="url(#qLaser3d)"/></svg><span>QR</span>';
       btnEl.className = "mode-btn active-green";
       appEl.placeholder = "App Name (GPay, Amazon Pay...)";
       appEl.style.opacity = "1";
     } else if (mode === "Split") {
-      btnEl.textContent = "✂️ Split";
+      btnEl.innerHTML = '<svg class="pay3d-ico" viewBox="0 0 64 64" width="26" height="26" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="spCash3d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#86efac"/><stop offset="100%" stop-color="#15803d"/></linearGradient><linearGradient id="spQr3d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="100%" stop-color="#0369a1"/></linearGradient><linearGradient id="spOrb3d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="100%" stop-color="#ea580c"/></linearGradient></defs><rect x="5" y="10" width="32" height="24" rx="5" fill="url(#spCash3d)" stroke="#dcfce7" stroke-width="1.5"/><text x="21" y="27" text-anchor="middle" font-size="14" font-weight="900" fill="#052e16" font-family="Arial,sans-serif">₹</text><rect x="27" y="30" width="32" height="26" rx="6" fill="url(#spQr3d)" stroke="#e0f2fe" stroke-width="1.5"/><rect x="32" y="35" width="8" height="8" rx="1.5" fill="none" stroke="#ffffff" stroke-width="2"/><rect x="46" y="35" width="8" height="8" rx="1.5" fill="none" stroke="#ffffff" stroke-width="2"/><rect x="32" y="47" width="8" height="4" rx="1" fill="#fde047"/><rect x="46" y="47" width="8" height="4" rx="1" fill="#ffffff"/><circle cx="32" cy="31" r="9.5" fill="url(#spOrb3d)" stroke="#ffffff" stroke-width="1.5"/><path d="M27 29 H37 M34 26 L37 29 L34 32 M37 33 H27 M30 30 L27 33 L30 36" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Split</span>';
       btnEl.className = "mode-btn active-warn";
       appEl.placeholder = "QR App (GPay / Bank...)";
       appEl.style.opacity = "1";
@@ -2436,7 +2887,7 @@
       document.getElementById(cash).value = tot > 0 ? (tot / 2).toFixed(2) : "";
       document.getElementById(qr).value = tot > 0 ? (tot / 2).toFixed(2) : "";
     } else {
-      btnEl.textContent = "💵 Cash";
+      btnEl.innerHTML = '<svg class="pay3d-ico" viewBox="0 0 64 64" width="26" height="26" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cBack3d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#15803d"/><stop offset="100%" stop-color="#052e16"/></linearGradient><linearGradient id="cFront3d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#86efac"/><stop offset="45%" stop-color="#22c55e"/><stop offset="100%" stop-color="#15803d"/></linearGradient><linearGradient id="cBand3d" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="55%" stop-color="#eab308"/><stop offset="100%" stop-color="#a16207"/></linearGradient></defs><rect x="6" y="18" width="50" height="32" rx="6" fill="url(#cBack3d)" transform="rotate(-6 31 34)"/><rect x="7" y="15" width="50" height="32" rx="6" fill="url(#cFront3d)" stroke="#dcfce7" stroke-width="1.6"/><rect x="11" y="19" width="42" height="24" rx="3.5" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="1.2"/><rect x="26" y="15" width="12" height="32" fill="url(#cBand3d)" opacity="0.92"/><circle cx="32" cy="31" r="7.5" fill="#14532d" stroke="#fef08a" stroke-width="1.4"/><text x="32" y="35" text-anchor="middle" font-size="11" font-weight="900" fill="#fef08a" font-family="Arial,sans-serif">₹</text><path d="M11 18 H53" stroke="#ffffff" stroke-opacity="0.55" stroke-width="2" stroke-linecap="round"/></svg><span>Cash</span>';
       btnEl.className = "mode-btn active";
       appEl.placeholder = "Optional App / Note";
       appEl.style.opacity = "0.75";
@@ -2599,8 +3050,11 @@
 
   function setPartnerPayStatus(status) {
     partnerPayStatus = status;
-    document.getElementById("pStatusPaid").className = "mode-btn" + (status === "PAID" ? " active-green" : "");
-    document.getElementById("pStatusPending").className = "mode-btn" + (status === "PENDING" ? " active-warn" : "");
+    const chk = document.getElementById("pPendingToggle");
+    if (chk) {
+      chk.checked = (status === "PENDING");
+      if (typeof syncPending3DBtn === "function") syncPending3DBtn(chk);
+    }
   }
 
   function filterPartnerWorks() {
@@ -2670,8 +3124,10 @@
       partnerTotal: charge,
       profit,
       mode: getFormattedPayMode("partner"),
-      status: partnerPayStatus
+      status: partnerPayStatus,
+      paidAmount: (partnerPayStatus === "PENDING" && window._dhPendCfg && window._dhPendCfg.partner && window._dhPendCfg.partner.mode === "PARTIAL") ? Math.min(charge, Number(window._dhPendCfg.partner.paid) || 0) : (partnerPayStatus === "PAID" ? charge : 0)
     });
+    if (window._dhPendCfg) window._dhPendCfg.partner = null;
 
     savePartnerStorage();
     closeModal("partnerEntryModal");
@@ -3730,6 +4186,7 @@
     document.getElementById("entryActionBtns").style.gridTemplateColumns = type === "Income" ? "1fr 1fr" : "1fr";
     document.getElementById("mSaveBtn").className = "btn-action " + (type === "Income" ? "btn-income" : "btn-expense");
     setPayModeUI("entry", "Cash");
+    const mPt = document.getElementById("mPendingToggle"); if (mPt) { mPt.checked = false; if (typeof syncPending3DBtn === "function") syncPending3DBtn(mPt); }
     document.getElementById("entryModal").classList.add("open");
     setTimeout(() => document.getElementById("mAmount").focus(), 100);
   }
@@ -3782,7 +4239,19 @@
 
     if (amount <= 0) { alert("ശരിയായ തുക നൽകുക!"); return; }
     const finalNote = gstAmt > 0 ? (note ? `${note} (GST ${gstPct}%: ₹${gstAmt})` : `GST ${gstPct}%: ₹${gstAmt}`) : note;
-    accounts.unshift({ id: Date.now() + Math.random(), date: customDate, type: activeEntryType, cat: activeEntryCat, note: finalNote, mode, amount, profit });
+    const _isPend = !!document.getElementById("mPendingToggle")?.checked;
+    const _eCfg = _isPend && window._dhPendCfg ? window._dhPendCfg.entry : null;
+    if (_isPend && _eCfg && _eCfg.mode === "PARTIAL" && _eCfg.paid > 0 && _eCfg.pending > 0 && _eCfg.paid < amount) {
+      const paidNow = +Math.min(amount, _eCfg.paid).toFixed(2);
+      const pendBal = +(amount - paidNow).toFixed(2);
+      const paidProf = +(profit * (paidNow / amount)).toFixed(2);
+      const pendProf = +(profit - paidProf).toFixed(2);
+      accounts.unshift({ id: Date.now() + Math.random(), date: customDate, type: activeEntryType, cat: activeEntryCat, note: `${finalNote ? finalNote + " | " : ""}Part Paid`, mode, amount: paidNow, profit: paidProf, status: "PAID", origAmount: amount, paidAmount: paidNow });
+      accounts.unshift({ id: Date.now() + Math.random() + 0.1, date: customDate, type: activeEntryType, cat: activeEntryCat, note: finalNote, mode, amount: pendBal, profit: pendProf, status: "PENDING", origAmount: amount, paidAmount: paidNow });
+    } else {
+      accounts.unshift({ id: Date.now() + Math.random(), date: customDate, type: activeEntryType, cat: activeEntryCat, note: finalNote, mode, amount, profit, status: _isPend ? "PENDING" : "PAID", origAmount: amount, paidAmount: _isPend ? 0 : amount });
+    }
+    if (window._dhPendCfg) window._dhPendCfg.entry = null;
     saveLocalOnly(); renderAll(); syncToGoogle();
     closeModal("entryModal");
 
@@ -3928,6 +4397,7 @@
 
     accounts.forEach(a => {
       a.date = normalizeDateKey(a.date);
+      if (a.status === "PENDING") return;
       const m = String(a.mode || "Cash");
       const isQRorBank = m.startsWith("QR") || m === "Bank" || m.toLowerCase().includes("bank transfer");
       const splitObj = parseSplitAmounts(m, Number(a.amount) || 0);
@@ -3997,6 +4467,7 @@
     const dateFilterIso = (document.getElementById("accDateFilter")?.value || "").trim();
     const dateFilterKey = dateFilterIso ? isoToDdmmyyyy(dateFilterIso) : "";
     const list = accounts.filter(a => {
+      if (a.status === "PENDING") return false;
       const dMatch = !dateFilterKey || a.date === dateFilterKey;
       const qMatch = !q || a.cat.toLowerCase().includes(q) || (a.note && a.note.toLowerCase().includes(q)) || a.date.includes(q);
       return dMatch && qMatch;
@@ -4228,9 +4699,9 @@
     document.getElementById("esId").value = s.id;
     document.getElementById("esName").value = s.name || "";
     document.getElementById("esBarcode").value = s.barcode || "";
-    document.getElementById("esQty").value = s.qty ?? 0;
-    document.getElementById("esBuy").value = s.buy ?? 0;
-    document.getElementById("esSell").value = s.sell ?? 0;
+    document.getElementById("esQty").value = (s.qty !== undefined && s.qty !== null) ? s.qty : "";
+    document.getElementById("esBuy").value = s.buy ? s.buy : "";
+    document.getElementById("esSell").value = s.sell ? s.sell : "";
     document.getElementById("esPhotoInput").value = "";
     const esGstT = document.getElementById("esGstToggle");
     const esGstS = document.getElementById("esGstRateSelect");
@@ -4650,6 +5121,7 @@
     const cs = document.getElementById("cartSupplier"); if (cs) cs.value = "";
     const ci = document.getElementById("cartInvoiceNo"); if (ci) ci.value = "";
     setPayModeUI("cart", "Cash");
+    const cPt = document.getElementById("cartPendingToggle"); if (cPt) { cPt.checked = false; if (typeof syncPending3DBtn === "function") syncPending3DBtn(cPt); }
     document.getElementById("cartModal").classList.add("open");
     setTimeout(() => document.getElementById("cartItemName").focus(), 100);
   }
@@ -4762,28 +5234,56 @@
     const splitObj = parseSplitAmounts(mode, grand);
 
     const isCustReturn = (window.cartPartyMode === 'CustomerReturn');
-    cartItems.forEach(c => {
-      if (c.stockId) {
-        const st = stocks.find(s => s.id === c.stockId);
-        if (st) {
-          if (isCustReturn) st.qty += c.qty;
-          else if (st.qty >= c.qty) st.qty -= c.qty;
+    const _cartPend = !isCustReturn && !!document.getElementById("cartPendingToggle")?.checked;
+    const _cCfg = _cartPend && window._dhPendCfg ? window._dhPendCfg.cart : null;
+    const _isCartPartial = _cartPend && _cCfg && _cCfg.mode === "PARTIAL" && _cCfg.paid > 0 && _cCfg.pending > 0 && _cCfg.paid < grand;
+    const _cartDateKey = cartDateVal ? isoToDdmmyyyy(cartDateVal) : getTodayKey();
+
+    if (_isCartPartial) {
+      let totalProf = 0;
+      const itemNames = [];
+      cartItems.forEach(c => {
+        if (c.stockId) {
+          const st = stocks.find(s => s.id === c.stockId);
+          if (st && st.qty >= c.qty) st.qty -= c.qty;
         }
-      }
-      let itemMode = mode;
-      if (splitObj && grand > 0) {
-        const ratio = c.total / grand;
-        const ic = +(splitObj.cash * ratio).toFixed(2);
-        const iq = +(c.total - ic).toFixed(2);
-        itemMode = `Split (Cash:${ic} | QR:${iq})`;
-      }
-      if (isCustReturn) {
-        const retProfitLoss = -((Number(c.rate) - Number(c.buy || 0)) * Number(c.qty));
-        addAccountRecord("Expense", `Return: ${c.name} (x${c.qty})`, note, itemMode, c.total, +retProfitLoss.toFixed(2), false);
-      } else {
-        addAccountRecord("Income", `${c.name} (x${c.qty})`, note, itemMode, c.total, (c.rate - c.buy) * c.qty, false);
-      }
-    });
+        totalProf += (Number(c.rate) - Number(c.buy || 0)) * Number(c.qty);
+        itemNames.push(`${c.name} (x${c.qty})`);
+      });
+      const paidNow = +Math.min(grand, _cCfg.paid).toFixed(2);
+      const pendBal = +(grand - paidNow).toFixed(2);
+      const paidProf = grand > 0 ? +(totalProf * (paidNow / grand)).toFixed(2) : 0;
+      const pendProf = +(totalProf - paidProf).toFixed(2);
+      const billCat = cartItems.length === 1 ? itemNames[0] : `Bill (${cartItems.length} items): ${itemNames.slice(0, 2).join(", ")}${cartItems.length > 2 ? "..." : ""}`;
+      accounts.unshift({ id: Date.now() + Math.random(), date: _cartDateKey, type: "Income", cat: billCat, note: `${note ? note + " | " : ""}Part Paid`, mode, amount: paidNow, profit: paidProf, status: "PAID", origAmount: grand, paidAmount: paidNow });
+      accounts.unshift({ id: Date.now() + Math.random() + 0.1, date: _cartDateKey, type: "Income", cat: billCat, note, mode, amount: pendBal, profit: pendProf, status: "PENDING", origAmount: grand, paidAmount: paidNow });
+      saveLocalOnly(); renderAll();
+    } else {
+      cartItems.forEach(c => {
+        if (c.stockId) {
+          const st = stocks.find(s => s.id === c.stockId);
+          if (st) {
+            if (isCustReturn) st.qty += c.qty;
+            else if (st.qty >= c.qty) st.qty -= c.qty;
+          }
+        }
+        let itemMode = mode;
+        if (splitObj && grand > 0) {
+          const ratio = c.total / grand;
+          const ic = +(splitObj.cash * ratio).toFixed(2);
+          const iq = +(c.total - ic).toFixed(2);
+          itemMode = `Split (Cash:${ic} | QR:${iq})`;
+        }
+        if (isCustReturn) {
+          const retProfitLoss = -((Number(c.rate) - Number(c.buy || 0)) * Number(c.qty));
+          addAccountRecord("Expense", `Return: ${c.name} (x${c.qty})`, note, itemMode, c.total, +retProfitLoss.toFixed(2), false);
+        } else {
+          accounts.unshift({ id: Date.now() + Math.random(), date: _cartDateKey, type: "Income", cat: `${c.name} (x${c.qty})`, note, mode: itemMode, amount: c.total, profit: (c.rate - c.buy) * c.qty, status: _cartPend ? "PENDING" : "PAID", origAmount: c.total, paidAmount: _cartPend ? 0 : c.total });
+          saveLocalOnly(); renderAll();
+        }
+      });
+    }
+    if (window._dhPendCfg) window._dhPendCfg.cart = null;
 
     syncToGoogle();
     closeModal("cartModal");
@@ -4888,7 +5388,7 @@
       return;
     }
 
-    const format = ["a4", "a5", "a6"].includes(String(size).toLowerCase()) ? String(size).toLowerCase() : "a4";
+    const format = ["a3", "a4", "a5", "a6"].includes(String(size).toLowerCase()) ? String(size).toLowerCase() : "a4";
     const doc = new jsPDF({ orientation: "portrait", unit: "mm", format });
     const pageW = doc.internal.pageSize.getWidth();
     const pageH = doc.internal.pageSize.getHeight();
@@ -5054,6 +5554,7 @@
     }
 
     return accounts.filter(a => {
+      if (a.status === "PENDING") return false;
       const normDate = normalizeDateKey(a.date);
       const parts = normDate.split("/");
       if (parts.length !== 3) return false;
@@ -6772,8 +7273,29 @@ function saveAndSubmitStockBill(actionType) {
         });
       }
     });
+    const _siPendChk = document.getElementById("siPendingToggle");
+    if (_siPendChk && _siPendChk.checked && typeof accounts !== "undefined") {
+      const billGrand = +currentBillItems.reduce((sum, it) => sum + (Number(it.total) || ((Number(it.qty) || 0) * (Number(it.buy) || 0))), 0).toFixed(2);
+      const _sCfg = window._dhPendCfg ? window._dhPendCfg.stock : null;
+      const _dt = stockDate || (typeof getTodayKey === "function" ? getTodayKey() : "");
+      if (billGrand > 0) {
+        const supLabel = partyName ? `${partyName} | ${currentBillItems.length} items` : `${currentBillItems.length} items`;
+        if (_sCfg && _sCfg.mode === "PARTIAL" && _sCfg.paid > 0 && _sCfg.pending > 0 && _sCfg.paid < billGrand) {
+          const paidNow = +Math.min(billGrand, _sCfg.paid).toFixed(2);
+          const pendBal = +(billGrand - paidNow).toFixed(2);
+          accounts.unshift({ id: Date.now() + Math.random(), date: _dt, type: "Expense", cat: `Stock Purchase (${invoiceNo})`, note: `${supLabel} | Part Paid`, mode: "Cash", amount: paidNow, profit: 0, status: "PAID", origAmount: billGrand, paidAmount: paidNow });
+          accounts.unshift({ id: Date.now() + Math.random() + 0.1, date: _dt, type: "Expense", cat: `Stock Purchase (${invoiceNo})`, note: supLabel, mode: "Cash", amount: pendBal, profit: 0, status: "PENDING", origAmount: billGrand, paidAmount: paidNow });
+        } else {
+          accounts.unshift({ id: Date.now() + Math.random(), date: _dt, type: "Expense", cat: `Stock Purchase (${invoiceNo})`, note: supLabel, mode: "Cash", amount: billGrand, profit: 0, status: "PENDING", origAmount: billGrand, paidAmount: 0 });
+        }
+      }
+      if (window._dhPendCfg) window._dhPendCfg.stock = null;
+      _siPendChk.checked = false;
+      if (typeof syncPending3DBtn === "function") syncPending3DBtn(_siPendChk);
+    }
     if (typeof saveLocalOnly === "function") saveLocalOnly();
-    if (typeof renderStocks === "function") renderStocks();
+    if (typeof renderAll === "function") renderAll();
+    else if (typeof renderStocks === "function") renderStocks();
     if (typeof syncToGoogle === "function") syncToGoogle();
   }
 
@@ -7368,10 +7890,10 @@ function renderOcrBatchTable() {
         </div>
       </td>
       <td style="min-width:150px;"><input type="text" value="${(it.name || '').replace(/"/g, '&quot;')}" style="padding:5px 7px; font-size:0.78rem;" oninput="updateOcrRow(${i}, 'name', this.value)" /></td>
-      <td style="width:65px;"><input type="number" value="${it.qty}" min="1" style="padding:5px; font-size:0.78rem;" oninput="updateOcrRow(${i}, 'qty', this.value)" /></td>
-      <td style="width:75px;"><input type="number" value="${it.mrp}" step="0.01" style="padding:5px; font-size:0.78rem;" oninput="updateOcrRow(${i}, 'mrp', this.value)" /></td>
-      <td style="width:80px;"><input type="number" value="${it.buy}" step="0.01" style="padding:5px; font-size:0.78rem;" oninput="updateOcrRow(${i}, 'buy', this.value)" /></td>
-      <td style="width:65px;"><input type="number" value="${it.gstRate}" step="1" style="padding:5px; font-size:0.78rem;" oninput="updateOcrRow(${i}, 'gstRate', this.value)" /></td>
+      <td style="width:65px;"><input type="text" inputmode="decimal" value="${it.qty}" min="1" style="padding:5px; font-size:0.78rem;" oninput="updateOcrRow(${i}, 'qty', this.value)" /></td>
+      <td style="width:75px;"><input type="text" inputmode="decimal" value="${it.mrp}" step="0.01" style="padding:5px; font-size:0.78rem;" oninput="updateOcrRow(${i}, 'mrp', this.value)" /></td>
+      <td style="width:80px;"><input type="text" inputmode="decimal" value="${it.buy}" step="0.01" style="padding:5px; font-size:0.78rem;" oninput="updateOcrRow(${i}, 'buy', this.value)" /></td>
+      <td style="width:65px;"><input type="text" inputmode="decimal" value="${it.gstRate}" step="1" style="padding:5px; font-size:0.78rem;" oninput="updateOcrRow(${i}, 'gstRate', this.value)" /></td>
       <td id="ocrRowTot_${i}" style="font-weight:700; color:var(--income-bright); white-space:nowrap;">₹${(it.total || 0).toFixed(2)}</td>
       <td><button type="button" class="del-btn" style="padding:4px 7px;" onclick="removeOcrRow(${i})">✕</button></td>
     </tr>`).join("");
@@ -7481,11 +8003,11 @@ function applyOcrBatchToCurrentBill() {
       <div class="dh-wiz-field">
         <label style="display:flex;align-items:center;justify-content:space-between;gap:4px;"><span>Qty <small id="dhWizUnitBadge" style="color:#38bdf8;font-weight:800">[Piece]</small></span><span id="dhWizStockQtyBadge" title="നിലവിലെ സ്റ്റോക്ക് (Available Stock)" style="font-size:.82rem;font-weight:900;padding:1px 7px;border-radius:10px;line-height:1.25;white-space:nowrap;">Stock: 0</span></label>
         <div class="dh-wiz-inline">
-          <input type="number" id="dhWizQty" step="any" min="0" oninput="dhWizCalcLine()" />
+          <input type="text" inputmode="decimal" id="dhWizQty" step="any" min="0" oninput="dhWizCalcLine()" />
           <button type="button" class="dh-wiz-unit-icon" title="Box / Unit / Price Mode മാറ്റാൻ ക്ലിക്ക് ചെയ്യുക" onclick="dhWizToggleUnitPanel()">📦</button>
         </div>
       </div>
-      <div class="dh-wiz-field"><label>MRP</label><input type="number" id="dhWizMrp" step="any" min="0" placeholder="MRP" /></div>
+      <div class="dh-wiz-field"><label>MRP</label><input type="text" inputmode="decimal" id="dhWizMrp" step="any" min="0" placeholder="MRP" /></div>
     </div>
 
     <!-- Per-Item Expandable Box / Unit / Price Mode Panel -->
@@ -7510,19 +8032,19 @@ function applyOcrBatchToCurrentBill() {
         </div>
         <div>
           <label style="font-size:.76rem;color:#cbd5e1">1 Unit-ൽ എത്ര?</label>
-          <input type="number" id="dhWizQtyPerUnit" value="1" min="0.01" step="0.01" style="padding:8px 10px;font-size:.9rem" oninput="dhWizUpdateUnitState()" />
+          <input type="text" inputmode="decimal" id="dhWizQtyPerUnit" value="1" min="0.01" step="0.01" style="padding:8px 10px;font-size:.9rem" oninput="dhWizUpdateUnitState()" />
         </div>
       </div>
     </div>
 
     <div class="dh-wiz-row">
-      <div class="dh-wiz-field"><label id="dhWizRateLabel">Purchase</label><input type="number" id="dhWizRate" step="any" min="0" placeholder="Purchase" oninput="dhWizCalcLine()" /></div>
-      <div class="dh-wiz-field"><label>Sell Price</label><input type="number" id="dhWizSell" step="any" min="0" placeholder="Manual" /></div>
+      <div class="dh-wiz-field"><label id="dhWizRateLabel">Purchase</label><input type="text" inputmode="decimal" id="dhWizRate" step="any" min="0" placeholder="Purchase" oninput="dhWizCalcLine()" /></div>
+      <div class="dh-wiz-field"><label>Sell Price</label><input type="text" inputmode="decimal" id="dhWizSell" step="any" min="0" placeholder="Manual" /></div>
     </div>
 
     <div class="dh-wiz-field">
       <label>Total Amount <small id="dhWizUnitCostHint" style="color:#34d399;font-weight:700"></small></label>
-      <input type="number" id="dhWizTotal" step="any" readonly style="color:#fde68a;font-size:1.35rem;text-align:right" />
+      <input type="text" inputmode="decimal" id="dhWizTotal" step="any" readonly style="color:#fde68a;font-size:1.35rem;text-align:right" />
     </div>
 
     <div class="dh-wiz-row-3" style="margin-top:14px">
@@ -7616,7 +8138,7 @@ function applyOcrBatchToCurrentBill() {
       <label class="switch"><input type="checkbox" id="dhSumGstSwitch" onchange="dhWizUpdateSummary()" /><span class="slider"></span></label>
     </div>
     <div class="dh-wiz-sum-row"><span>18% GST Amount</span><strong id="dhSumGst">₹0.00</strong></div>
-    <div class="dh-wiz-field" style="margin-top:12px"><label>Discount (ഡിസ്കൗണ്ട് ഉണ്ടെങ്കിൽ ₹)</label><input type="number" id="dhSumDiscount" placeholder="0" step="any" min="0" oninput="dhWizUpdateSummary()" /></div>
+    <div class="dh-wiz-field" style="margin-top:12px"><label>Discount (ഡിസ്കൗണ്ട് ഉണ്ടെങ്കിൽ ₹)</label><input type="text" inputmode="decimal" id="dhSumDiscount" placeholder="" step="any" min="0" oninput="dhWizUpdateSummary()" /></div>
     <div class="dh-wiz-sum-row dh-wiz-grand"><span>Grand Total</span><span id="dhSumGrand">₹0.00</span></div>
     <div class="dh-wiz-row" style="margin-top:16px">
       <button type="button" class="dh-wiz-btn-3d dh-wiz-prev" onclick="dhWizBackToLast()">⬅ Back / + Add</button>
@@ -8180,7 +8702,7 @@ window.openOcrBatchModal = function() { dhWizOpen(0); };
               <small style="display:block;color:var(--text-muted);">@ ${formatINR(c.rate)}</small>
             </div>
             <div style="display:flex;align-items:center;gap:6px;">
-              <input type="number" class="dh-v50-qty-inline" min="1" step="1" value="${c.qty}" onchange="dhUpdateCartRowQty(${idx}, this.value)" oninput="dhUpdateCartRowQty(${idx}, this.value)" title="എണ്ണം മാറ്റുക" />
+              <input type="text" inputmode="decimal" class="dh-v50-qty-inline" min="1" step="1" value="${c.qty}" onchange="dhUpdateCartRowQty(${idx}, this.value)" oninput="dhUpdateCartRowQty(${idx}, this.value)" title="എണ്ണം മാറ്റുക" />
               <strong style="color:var(--primary);min-width:68px;text-align:right;">${formatINR(lineTot)}</strong>
               <button type="button" class="del-btn" style="padding:3px 7px;" onclick="removeCartItem(${idx})">✕</button>
             </div>
@@ -11994,5 +12516,995 @@ window.openOcrBatchModal = function() { dhWizOpen(0); };
 })();
 </script>
 
+
+<!-- MODAL: Pending Partial / Accept Payment -->
+<div class="modal-overlay" id="pendingAcceptModal">
+  <div class="modal-box" style="max-width: 440px;">
+    <div class="modal-header">
+      <h3 id="paModalTitle">⏳ Pending Payment Accept</h3>
+      <button type="button" class="close-btn" onclick="closeModal('pendingAcceptModal')">✕</button>
+    </div>
+    <div id="paInfoBox" style="padding:10px 12px; border-radius:12px; background:var(--input-bg); border:1px solid var(--glass-border); margin-bottom:14px; font-size:0.9rem;"></div>
+    <form id="pendingAcceptForm" onsubmit="submitPendingPartialPayment(event)">
+      <input type="hidden" id="paSource" />
+      <input type="hidden" id="paId" />
+      <div class="form-group">
+        <label>📅 പൈസ കിട്ടിയ തീയതി (Received Date)</label>
+        <input type="date" id="paDate" required />
+      </div>
+      <div class="form-group">
+        <label>💰 ഇപ്പോൾ കിട്ടിയ തുക (₹) — കുറച്ച് മാത്രമേ കിട്ടിയുള്ളൂ എങ്കിൽ അത് അടിക്കുക</label>
+        <input type="text" inputmode="decimal" id="paAmount" step="0.01" min="0.01" required />
+      </div>
+      <div class="form-group">
+        <label>💳 പേയ്‌മെന്റ് രീതി (Mode)</label>
+        <select id="paMode">
+          <option value="Cash">💵 Cash</option>
+          <option value="QR">📱 QR / Bank</option>
+        </select>
+      </div>
+      <div class="toggle-row">
+        <button type="submit" class="btn-action btn-primary">💾 Save Payment</button>
+        <button type="button" class="btn-action btn-income" onclick="submitPendingFullNow()">✅ Full OK</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+(function initPendingSystem() {
+  window.syncPending3DBtn = function(chk) {
+    if (!chk) return;
+    const lbl = chk.closest(".pending-3d-btn");
+    if (!lbl) return;
+    lbl.classList.toggle("is-pending", !!chk.checked);
+    const txt = lbl.querySelector(".p3d-txt");
+    if (txt) txt.textContent = chk.checked ? "Pending ON" : "Pending";
+  };
+
+  window.renderPendingTab = function() {
+    const filterSrc = document.getElementById("pendingFilterSource")?.value || "ALL";
+    const q = (document.getElementById("pendingSearch")?.value || "").trim().toLowerCase();
+
+    const rows = [];
+    let pendIn = 0, pendOut = 0;
+
+    // 1. Pending Accounts (Services, Expenses, Multi-Item Cart Bills)
+    (accounts || []).forEach(a => {
+      if (a.status !== "PENDING") return;
+      const rem = Number(a.amount) || 0;
+      const orig = Number(a.origAmount) || rem;
+      const paid = Number(a.paidAmount) || Math.max(0, orig - rem);
+      if (a.type === "Income") pendIn += rem;
+      else if (a.type === "Expense") pendOut += rem;
+
+      const srcType = a.type === "Expense" ? "EXPENSE" : "INCOME";
+      rows.push({
+        source: "ACCOUNT",
+        srcType,
+        id: a.id,
+        date: normalizeDateKey(a.date),
+        sectionLabel: a.type === "Expense" ? "⬆️ Expense" : "⬇️ Service / Bill",
+        details: a.cat || "-",
+        note: a.note || "-",
+        orig,
+        paid,
+        rem,
+        mode: a.mode || "Cash"
+      });
+    });
+
+    // 2. Pending Partner Ledger entries
+    (partnerTxns || []).forEach(t => {
+      if (t.status !== "PENDING") return;
+      const pObj = (partners || []).find(p => p.id === t.partnerId);
+      const pName = pObj ? pObj.name : "Partner";
+      const chg = typeof getPartnerChargeVal === "function" ? getPartnerChargeVal(t) : Number(t.charge || t.partnerTotal || 0);
+      const paid = Number(t.paidAmount) || 0;
+      const rem = Math.max(0, chg - paid);
+      if (t.type === "RECEIVED") pendIn += rem;
+      else pendOut += rem;
+
+      rows.push({
+        source: "PARTNER",
+        srcType: "PARTNER",
+        id: t.id,
+        date: normalizeDateKey(t.date),
+        sectionLabel: `🤝 ${pName} (${t.type === "GIVEN" ? "⬆️ Given" : "⬇️ Recv"})`,
+        details: `${t.custName || "-"} — ${t.workName || ""}`,
+        note: t.desc || t.custPhone || "-",
+        orig: chg,
+        paid,
+        rem,
+        mode: t.mode || "Cash"
+      });
+    });
+
+    // Update top tab badge
+    const badge = document.getElementById("pendingTabBadge");
+    if (badge) {
+      badge.textContent = rows.length;
+      badge.style.display = rows.length > 0 ? "inline-block" : "none";
+    }
+
+    const sIn = document.getElementById("pendStatIn");
+    const sOut = document.getElementById("pendStatOut");
+    const sCnt = document.getElementById("pendStatCount");
+    if (sIn) sIn.textContent = formatINR(pendIn);
+    if (sOut) sOut.textContent = formatINR(pendOut);
+    if (sCnt) sCnt.textContent = String(rows.length);
+
+    const filtered = rows.filter(r => {
+      if (filterSrc !== "ALL" && r.srcType !== filterSrc) return false;
+      if (q && !(
+        r.details.toLowerCase().includes(q) ||
+        r.note.toLowerCase().includes(q) ||
+        r.sectionLabel.toLowerCase().includes(q) ||
+        r.date.includes(q)
+      )) return false;
+      return true;
+    });
+
+    const tbody = document.getElementById("pendingTableBody");
+    if (!tbody) return;
+    tbody.innerHTML = filtered.map(r => `
+      <tr>
+        <td>${r.date}</td>
+        <td><span class="badge badge-warn">${r.sectionLabel}</span></td>
+        <td><strong>${r.details}</strong></td>
+        <td style="color:var(--text-muted)">${r.note}</td>
+        <td>${formatINR(r.orig)}</td>
+        <td style="color:var(--income-bright); font-weight:700;">${formatINR(r.paid)}</td>
+        <td style="color:var(--warn); font-weight:800;">${formatINR(r.rem)}</td>
+        <td style="white-space:nowrap;">
+          <button type="button" class="btn-secondary" style="padding:6px 10px; border-color:var(--income-bright); color:var(--income-bright); margin-right:4px;" onclick="quickAcceptPending('${r.source}', ${r.id})" title="മുഴുവൻ തുകയും കിട്ടി — ഒറ്റയടിക്ക് OK">✅ OK</button>
+          <button type="button" class="btn-secondary" style="padding:6px 10px; border-color:var(--primary); color:var(--primary); margin-right:4px;" onclick="openPendingPartialModal('${r.source}', ${r.id})" title="കുറച്ച് തുക കിട്ടിയതോ തീയതി മാറ്റാനോ എഡിറ്റ് ചെയ്യുക">✏️ Partial</button>
+        </td>
+      </tr>
+    `).join("") || `<tr><td colspan="8" style="text-align:center; color:var(--text-muted); padding:16px;">🎉 പെൻഡിങ് കണക്കുകൾ ഒന്നുമില്ല!</td></tr>`;
+  };
+
+  window.quickAcceptPending = function(source, id) {
+    const todayKey = getTodayKey();
+    if (source === "ACCOUNT") {
+      const a = accounts.find(x => String(x.id) === String(id));
+      if (!a) return;
+      a.status = "PAID";
+      a.date = todayKey;
+      a.paidAmount = Number(a.origAmount) || Number(a.amount) || 0;
+      a.note = a.note ? `${a.note} (Paid ${todayKey})` : `Paid ${todayKey}`;
+      saveLocalOnly();
+      renderAll();
+      syncToGoogle();
+    } else if (source === "PARTNER") {
+      const t = partnerTxns.find(x => String(x.id) === String(id));
+      if (!t) return;
+      t.status = "PAID";
+      t.date = todayKey;
+      savePartnerStorage();
+      renderAll();
+      syncToGoogle();
+    }
+  };
+
+  window.openPendingPartialModal = function(source, id) {
+    let title = "", rem = 0, orig = 0, paid = 0, mode = "Cash";
+    if (source === "ACCOUNT") {
+      const a = accounts.find(x => String(x.id) === String(id));
+      if (!a) return;
+      title = `${a.cat} (${a.note || "-"})`;
+      rem = Number(a.amount) || 0;
+      orig = Number(a.origAmount) || rem;
+      paid = Number(a.paidAmount) || Math.max(0, orig - rem);
+      mode = String(a.mode || "Cash").startsWith("QR") ? "QR" : "Cash";
+    } else {
+      const t = partnerTxns.find(x => String(x.id) === String(id));
+      if (!t) return;
+      title = `${t.custName} — ${t.workName}`;
+      orig = typeof getPartnerChargeVal === "function" ? getPartnerChargeVal(t) : Number(t.charge || 0);
+      paid = Number(t.paidAmount) || 0;
+      rem = Math.max(0, orig - paid);
+      mode = String(t.mode || "Cash").startsWith("QR") ? "QR" : "Cash";
+    }
+    document.getElementById("paSource").value = source;
+    document.getElementById("paId").value = id;
+    document.getElementById("paDate").value = ddmmyyyyToIso(getTodayKey());
+    document.getElementById("paAmount").value = rem;
+    document.getElementById("paAmount").max = rem;
+    document.getElementById("paMode").value = mode;
+    document.getElementById("paInfoBox").innerHTML = `
+      <strong>${title}</strong><br/>
+      <span style="color:var(--text-muted);">ആകെ: ${formatINR(orig)} | ഇതുവരെ കിട്ടിയത്: ${formatINR(paid)} | ബാക്കി പെൻഡിങ്: <strong style="color:var(--warn);">${formatINR(rem)}</strong></span>
+    `;
+    document.getElementById("pendingAcceptModal").classList.add("open");
+    setTimeout(() => document.getElementById("paAmount").focus(), 100);
+  };
+
+  window.submitPendingFullNow = function() {
+    const source = document.getElementById("paSource").value;
+    const id = document.getElementById("paId").value;
+    const dateKey = isoToDdmmyyyy(document.getElementById("paDate").value);
+    const mode = document.getElementById("paMode").value || "Cash";
+    if (source === "ACCOUNT") {
+      const a = accounts.find(x => String(x.id) === String(id));
+      if (!a) return;
+      a.status = "PAID";
+      a.date = dateKey;
+      a.mode = mode;
+      a.paidAmount = Number(a.origAmount) || Number(a.amount) || 0;
+      saveLocalOnly(); renderAll(); syncToGoogle();
+    } else {
+      const t = partnerTxns.find(x => String(x.id) === String(id));
+      if (!t) return;
+      t.status = "PAID";
+      t.date = dateKey;
+      t.mode = mode;
+      savePartnerStorage(); renderAll(); syncToGoogle();
+    }
+    closeModal("pendingAcceptModal");
+  };
+
+  window.submitPendingPartialPayment = function(e) {
+    e.preventDefault();
+    const source = document.getElementById("paSource").value;
+    const id = document.getElementById("paId").value;
+    const dateKey = isoToDdmmyyyy(document.getElementById("paDate").value);
+    const payAmt = parseFloat(document.getElementById("paAmount").value) || 0;
+    const mode = document.getElementById("paMode").value || "Cash";
+    if (payAmt <= 0) { alert("ശരിയായ തുക നൽകുക!"); return; }
+
+    if (source === "ACCOUNT") {
+      const a = accounts.find(x => String(x.id) === String(id));
+      if (!a) return;
+      const rem = Number(a.amount) || 0;
+      if (payAmt >= rem) {
+        submitPendingFullNow();
+        return;
+      }
+      // Partial payment: create a PAID entry for payAmt on dateKey, reduce pending balance
+      const ratio = rem > 0 ? (payAmt / rem) : 1;
+      const partialProfit = +((Number(a.profit) || 0) * ratio).toFixed(2);
+      accounts.unshift({
+        id: Date.now() + Math.random(),
+        date: dateKey,
+        type: a.type,
+        cat: a.cat,
+        note: `${a.note ? a.note + " | " : ""}Partial Paid`,
+        mode,
+        amount: payAmt,
+        profit: partialProfit,
+        status: "PAID"
+      });
+      a.origAmount = Number(a.origAmount) || rem;
+      a.paidAmount = +((Number(a.paidAmount) || 0) + payAmt).toFixed(2);
+      a.amount = +(rem - payAmt).toFixed(2);
+      a.profit = +((Number(a.profit) || 0) - partialProfit).toFixed(2);
+      saveLocalOnly(); renderAll(); syncToGoogle();
+    } else {
+      const t = partnerTxns.find(x => String(x.id) === String(id));
+      if (!t) return;
+      const orig = typeof getPartnerChargeVal === "function" ? getPartnerChargeVal(t) : Number(t.charge || 0);
+      const prevPaid = Number(t.paidAmount) || 0;
+      const rem = Math.max(0, orig - prevPaid);
+      if (payAmt >= rem) {
+        submitPendingFullNow();
+        return;
+      }
+      t.paidAmount = +(prevPaid + payAmt).toFixed(2);
+      t.desc = `${t.desc ? t.desc + " | " : ""}Paid ₹${payAmt} (${dateKey})`;
+      savePartnerStorage(); renderAll(); syncToGoogle();
+    }
+    closeModal("pendingAcceptModal");
+  };
+
+  // Hook into renderAll so Pending tab & badge always stay updated
+  const _origRenderAllForPending = window.renderAll;
+  if (typeof _origRenderAllForPending === "function") {
+    window.renderAll = function() {
+      _origRenderAllForPending.apply(this, arguments);
+      try { window.renderPendingTab(); } catch (_) {}
+    };
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => setTimeout(() => { try { window.renderPendingTab(); } catch (_) {} }, 300));
+  } else {
+    setTimeout(() => { try { window.renderPendingTab(); } catch (_) {} }, 300);
+  }
+})();
+</script>
+
+<script>
+(function initAccountsPendingAndPaperPreview() {
+  // =========================================================================
+  // PART A: AUTO-APPEARING SEPARATE PENDING TABS INSIDE ACCOUNTS SECTION
+  // =========================================================================
+  window._accSubView = "HISTORY";
+
+  function classifyAccountsPending() {
+    const groups = {
+      CUST_IN: { key: "CUST_IN", label: "⬇️ Customer കിട്ടാനുള്ളത്", cls: "tab-in", total: 0, rows: [] },
+      PURCH_OUT: { key: "PURCH_OUT", label: "📦 Purchase കൊടുക്കാനുള്ളത്", cls: "tab-out", total: 0, rows: [] },
+      EXP_OUT: { key: "EXP_OUT", label: "⬆️ Expense കൊടുക്കാനുള്ളത്", cls: "tab-out", total: 0, rows: [] },
+      PARTNER_IN: { key: "PARTNER_IN", label: "🤝 Partner കിട്ടാനുള്ളത്", cls: "tab-in", total: 0, rows: [] },
+      PARTNER_OUT: { key: "PARTNER_OUT", label: "🤝 Partner കൊടുക്കാനുള്ളത്", cls: "tab-out", total: 0, rows: [] }
+    };
+
+    (accounts || []).forEach(a => {
+      if (a.status !== "PENDING") return;
+      const rem = Number(a.amount) || 0;
+      const orig = Number(a.origAmount) || rem;
+      const paid = Number(a.paidAmount) || Math.max(0, orig - rem);
+      const catStr = String(a.cat || "");
+      const isPurchase = /stock\s*(purchase|buy)/i.test(catStr);
+      const row = {
+        source: "ACCOUNT",
+        id: a.id,
+        date: typeof normalizeDateKey === "function" ? normalizeDateKey(a.date) : (a.date || ""),
+        sectionLabel: a.type === "Expense" ? (isPurchase ? "📦 Stock Purchase" : "⬆️ Expense") : "⬇️ Customer Bill",
+        details: catStr || "-",
+        note: a.note || "-",
+        orig, paid, rem
+      };
+      if (a.type === "Expense") {
+        if (isPurchase) {
+          groups.PURCH_OUT.rows.push(row);
+          groups.PURCH_OUT.total += rem;
+        } else {
+          groups.EXP_OUT.rows.push(row);
+          groups.EXP_OUT.total += rem;
+        }
+      } else {
+        groups.CUST_IN.rows.push(row);
+        groups.CUST_IN.total += rem;
+      }
+    });
+
+    (partnerTxns || []).forEach(t => {
+      if (t.status !== "PENDING") return;
+      const pObj = (partners || []).find(p => p.id === t.partnerId);
+      const pName = pObj ? pObj.name : "Partner";
+      const chg = typeof getPartnerChargeVal === "function" ? getPartnerChargeVal(t) : Number(t.charge || t.partnerTotal || 0);
+      const paid = Number(t.paidAmount) || 0;
+      const rem = Math.max(0, chg - paid);
+      const row = {
+        source: "PARTNER",
+        id: t.id,
+        date: typeof normalizeDateKey === "function" ? normalizeDateKey(t.date) : (t.date || ""),
+        sectionLabel: `🤝 ${pName} (${t.type === "GIVEN" ? "⬆️ Given" : "⬇️ Recv"})`,
+        details: `${t.custName || "-"} — ${t.workName || ""}`,
+        note: t.desc || t.custPhone || "-",
+        orig: chg, paid, rem
+      };
+      if (t.type === "RECEIVED") {
+        groups.PARTNER_IN.rows.push(row);
+        groups.PARTNER_IN.total += rem;
+      } else {
+        groups.PARTNER_OUT.rows.push(row);
+        groups.PARTNER_OUT.total += rem;
+      }
+    });
+
+    return groups;
+  }
+
+  window.setAccountsSubView = function(viewKey) {
+    window._accSubView = viewKey || "HISTORY";
+    window.renderAccountsPendingTabs();
+  };
+
+  window.renderAccountsPendingTabs = function() {
+    const bar = document.getElementById("accPendingTabsBar");
+    const viewPanel = document.getElementById("accPendingViewPanel");
+    const histPanel = document.getElementById("accHistoryPanel");
+    if (!bar || !viewPanel || !histPanel) return;
+
+    const groups = classifyAccountsPending();
+    const activeGroups = Object.values(groups).filter(g => g.rows.length > 0 && g.total > 0);
+
+    if (!activeGroups.length) {
+      bar.style.display = "none";
+      bar.innerHTML = "";
+      window._accSubView = "HISTORY";
+      viewPanel.style.display = "none";
+      histPanel.style.display = "block";
+      return;
+    }
+
+    if (window._accSubView !== "HISTORY" && (!groups[window._accSubView] || !groups[window._accSubView].rows.length)) {
+      window._accSubView = "HISTORY";
+    }
+
+    bar.style.display = "flex";
+    const histActive = window._accSubView === "HISTORY" ? " active" : "";
+    let btnsHtml = `<button type="button" class="acc-pend-tab-btn tab-hist${histActive}" onclick="setAccountsSubView('HISTORY')">📑 Account History</button>`;
+    activeGroups.forEach(g => {
+      const isAct = window._accSubView === g.key ? " active" : "";
+      btnsHtml += `<button type="button" class="acc-pend-tab-btn ${g.cls}${isAct}" onclick="setAccountsSubView('${g.key}')">${g.label} <span class="ap-amt">${formatINR(g.total)} (${g.rows.length})</span></button>`;
+    });
+    bar.innerHTML = btnsHtml;
+
+    if (window._accSubView === "HISTORY") {
+      viewPanel.style.display = "none";
+      histPanel.style.display = "block";
+    } else {
+      const grp = groups[window._accSubView];
+      histPanel.style.display = "none";
+      viewPanel.style.display = "block";
+      const titleEl = document.getElementById("accPendingViewTitle");
+      if (titleEl) titleEl.textContent = `${grp.label} — ആകെ: ${formatINR(grp.total)} (${grp.rows.length})`;
+      const tbody = document.getElementById("accPendingViewBody");
+      if (tbody) {
+        tbody.innerHTML = grp.rows.map(r => `
+          <tr>
+            <td>${r.date}</td>
+            <td><span class="badge badge-warn">${r.sectionLabel}</span></td>
+            <td><strong>${r.details}</strong></td>
+            <td style="color:var(--text-muted)">${r.note}</td>
+            <td>${formatINR(r.orig)}</td>
+            <td style="color:var(--income-bright); font-weight:700;">${formatINR(r.paid)}</td>
+            <td style="color:var(--warn); font-weight:800;">${formatINR(r.rem)}</td>
+            <td style="white-space:nowrap;">
+              <button type="button" class="btn-secondary" style="padding:6px 10px; border-color:var(--income-bright); color:var(--income-bright); margin-right:4px;" onclick="quickAcceptPending('${r.source}', ${r.id})" title="മുഴുവൻ തുകയും ക്ലിയർ ചെയ്യുക">✅ OK</button>
+              <button type="button" class="btn-secondary" style="padding:6px 10px; border-color:var(--primary); color:var(--primary);" onclick="openPendingPartialModal('${r.source}', ${r.id})" title="കുറച്ച് തുക / തീയതി എഡിറ്റ്">✏️ Partial</button>
+            </td>
+          </tr>
+        `).join("");
+      }
+    }
+  };
+
+  // =========================================================================
+  // PART B: PAPER-SIZE RESPONSIVE PREVIEW, PRINT & PDF (Thermal, A6, A5, A4, A3)
+  // =========================================================================
+  window._dhPreviewCtx = {
+    mode: "STOCK",
+    size: "a4",
+    data: null
+  };
+
+  function getPaperPageCss(size) {
+    const s = String(size || "a4").toLowerCase();
+    if (s === "thermal") return "@page { size: 80mm auto; margin: 2.5mm; } body { width: 75mm; margin: 0 auto; font-size: 11px; }";
+    if (s === "a6") return "@page { size: A6 portrait; margin: 6mm; } body { width: 100%; margin: 0; font-size: 11px; }";
+    if (s === "a5") return "@page { size: A5 portrait; margin: 9mm; } body { width: 100%; margin: 0; font-size: 12px; }";
+    if (s === "a3") return "@page { size: A3 portrait; margin: 14mm; } body { width: 100%; margin: 0; font-size: 14px; }";
+    return "@page { size: A4 portrait; margin: 12mm; } body { width: 100%; margin: 0; font-size: 13px; }";
+  }
+
+  function buildFittedBillHtml(ctx) {
+    const size = String(ctx.size || "a4").toLowerCase();
+    const isThermal = size === "thermal";
+    const isCompact = isThermal || size === "a6";
+    const logoSrc = (typeof customLogoData === "string" && customLogoData) ? customLogoData : "";
+    const d = ctx.data || {};
+    const items = Array.isArray(d.items) ? d.items : [];
+    const grandTotal = items.reduce((s, it) => s + (Number(it.total) || 0), 0);
+    const totalQty = items.reduce((s, it) => s + (Number(it.qty) || 0), 0);
+
+    if (isThermal) {
+      return `
+        <div style="text-align:center; border-bottom:1px dashed #334155; padding-bottom:8px; margin-bottom:8px;">
+          ${logoSrc ? `<img src="${logoSrc}" alt="DiGi HuB" style="width:38px; height:38px; border-radius:50%; object-fit:cover; margin-bottom:4px;" /><br/>` : ""}
+          <div style="font-size:16px; font-weight:900; letter-spacing:0.3px;">DiGi HuB</div>
+          <div style="font-size:9.5px; color:#475569;">DIGITAL SERVICES | PRINTING | RETAIL</div>
+          <div style="font-size:11px; font-weight:800; margin-top:4px; text-transform:uppercase;">${d.title || "INVOICE"}</div>
+        </div>
+        <div style="font-size:10.5px; margin-bottom:8px; line-height:1.45;">
+          <div><strong>${ctx.mode === "STOCK" ? "Invoice" : "Bill No"}:</strong> ${d.billNo || "-"}</div>
+          <div><strong>Date:</strong> ${d.dateStr || getTodayKey()}</div>
+          <div><strong>${ctx.mode === "STOCK" ? "Supplier" : "Customer"}:</strong> ${d.party || "Walk-in Customer"}</div>
+          ${d.mode ? `<div><strong>Payment:</strong> ${d.mode}</div>` : ""}
+        </div>
+        <table style="width:100%; border-collapse:collapse;">
+          <thead>
+            <tr style="border-top:1px solid #0f172a; border-bottom:1px solid #0f172a;">
+              <th style="text-align:left;">ITEM</th>
+              <th style="text-align:right;">QTY</th>
+              <th style="text-align:right;">RATE</th>
+              <th style="text-align:right;">AMT</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${items.map(it => `
+              <tr>
+                <td style="text-align:left; word-break:break-word;">${it.name || "-"}</td>
+                <td style="text-align:right;">${it.qty ?? 0}</td>
+                <td style="text-align:right;">${Number(it.rate ?? it.buy ?? 0).toFixed(2)}</td>
+                <td style="text-align:right; font-weight:700;">${Number(it.total || 0).toFixed(2)}</td>
+              </tr>
+            `).join("") || `<tr><td colspan="4" style="text-align:center; color:#64748b; padding:10px;">No items</td></tr>`}
+          </tbody>
+        </table>
+        <div style="border-top:1px solid #0f172a; margin-top:8px; padding-top:6px; display:flex; justify-content:space-between; font-size:11px;">
+          <span>Total Qty: ${totalQty}</span>
+          <strong style="font-size:14px;">TOTAL: ₹${grandTotal.toFixed(2)}</strong>
+        </div>
+        <div style="text-align:center; font-size:10px; color:#64748b; border-top:1px dashed #cbd5e1; margin-top:10px; padding-top:6px;">
+          Thank you. Please visit again.
+        </div>
+      `;
+    }
+
+    const headCols = ctx.mode === "STOCK"
+      ? `<th style="width:7%;">#</th><th style="text-align:left;">Item Name</th><th style="text-align:right;">Qty</th><th style="text-align:right;">Buy</th><th style="text-align:right;">Sell</th><th style="text-align:right;">Amount</th>`
+      : `<th style="width:7%;">#</th><th style="text-align:left;">Description / Item</th><th style="text-align:right;">Qty</th><th style="text-align:right;">Rate (₹)</th><th style="text-align:right;">Amount (₹)</th>`;
+
+    const bodyRows = ctx.mode === "STOCK"
+      ? items.map((it, i) => `<tr><td>${i+1}</td><td style="text-align:left;"><strong>${it.name || "-"}</strong></td><td style="text-align:right;">${it.qty ?? 0}</td><td style="text-align:right;">₹${Number(it.buy || 0).toFixed(2)}</td><td style="text-align:right;">₹${Number(it.sell || 0).toFixed(2)}</td><td style="text-align:right; font-weight:700;">₹${Number(it.total || 0).toFixed(2)}</td></tr>`).join("")
+      : items.map((it, i) => `<tr><td>${i+1}</td><td style="text-align:left;"><strong>${it.name || "-"}</strong></td><td style="text-align:right;">${it.qty ?? 0}</td><td style="text-align:right;">₹${Number(it.rate || 0).toFixed(2)}</td><td style="text-align:right; font-weight:700;">₹${Number(it.total || 0).toFixed(2)}</td></tr>`).join("");
+
+    return `
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #0f172a; padding-bottom:${isCompact ? '8px' : '12px'}; margin-bottom:${isCompact ? '10px' : '14px'};">
+        <div style="display:flex; align-items:center; gap:${isCompact ? '8px' : '12px'};">
+          ${logoSrc ? `<img src="${logoSrc}" alt="DiGi HuB" style="width:${isCompact ? '36px' : '50px'}; height:${isCompact ? '36px' : '50px'}; border-radius:50%; object-fit:cover; border:2px solid #0284c7;" />` : ""}
+          <div>
+            <div style="font-size:${isCompact ? '16px' : '22px'}; font-weight:900; color:#0f172a; line-height:1.1;">DiGi HuB</div>
+            <div style="font-size:${isCompact ? '9.5px' : '11.5px'}; color:#475569;">DIGITAL SERVICES | PRINTING | RETAIL</div>
+          </div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:${isCompact ? '12px' : '15px'}; font-weight:900; color:#0284c7;">${d.title || "INVOICE"}</div>
+          <div style="font-size:${isCompact ? '10px' : '12px'}; color:#334155;"><strong>No:</strong> ${d.billNo || "-"}</div>
+          <div style="font-size:${isCompact ? '10px' : '12px'}; color:#334155;"><strong>Date:</strong> ${d.dateStr || getTodayKey()}</div>
+        </div>
+      </div>
+      <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:${isCompact ? '7px 9px' : '10px 14px'}; margin-bottom:${isCompact ? '10px' : '14px'};">
+        <div><strong>${ctx.mode === "STOCK" ? "Supplier" : "Customer"}:</strong> ${d.party || "Walk-in Customer"}</div>
+        ${d.mode ? `<div><strong>Payment:</strong> ${d.mode}</div>` : `<div><strong>Total Items:</strong> ${items.length}</div>`}
+      </div>
+      <table style="width:100%; border-collapse:collapse;">
+        <thead><tr style="background:#f1f5f9;">${headCols}</tr></thead>
+        <tbody>${bodyRows || `<tr><td colspan="6" style="text-align:center; color:#64748b; padding:14px;">ബില്ലിൽ സാധനങ്ങൾ ഒന്നും ചേർത്തിട്ടില്ല</td></tr>`}</tbody>
+      </table>
+      <div style="display:flex; justify-content:space-between; align-items:center; border-top:2px solid #0f172a; margin-top:${isCompact ? '10px' : '16px'}; padding-top:${isCompact ? '8px' : '10px'};">
+        <span style="color:#475569; font-weight:700;">Total Qty: ${totalQty} &nbsp;|&nbsp; Paper: ${size.toUpperCase()}</span>
+        <span style="font-size:${isCompact ? '15px' : '19px'}; font-weight:900; color:#0f172a;">Grand Total: ₹${grandTotal.toFixed(2)}</span>
+      </div>
+      <div style="text-align:center; font-size:11px; color:#64748b; margin-top:16px;">Thank you for choosing DiGi HuB.</div>
+    `;
+  }
+
+  function renderUnifiedBillPreview() {
+    const paper = document.getElementById("billPreviewPaper");
+    const sel = document.getElementById("billPreviewSizeSelect");
+    const stockBtns = document.getElementById("billPreviewActionsStock");
+    const custBtns = document.getElementById("billPreviewActionsCust");
+    const titleEl = document.getElementById("billPreviewModalTitle");
+    if (!paper) return;
+
+    const sz = String(window._dhPreviewCtx.size || "a4").toLowerCase();
+    if (sel) sel.value = sz;
+    paper.className = "bill-paper-sheet size-" + sz;
+    paper.innerHTML = buildFittedBillHtml(window._dhPreviewCtx);
+
+    if (stockBtns) stockBtns.style.display = window._dhPreviewCtx.mode === "STOCK" ? "grid" : "none";
+    if (custBtns) custBtns.style.display = window._dhPreviewCtx.mode === "CUSTOMER" ? "grid" : "none";
+    if (titleEl) {
+      titleEl.textContent = window._dhPreviewCtx.mode === "STOCK"
+        ? `👁️ Purchase Bill Preview (${sz.toUpperCase()})`
+        : `👁️ Customer Bill Preview (${sz.toUpperCase()})`;
+    }
+  }
+
+  window.onBillPreviewSizeChange = function(newSize) {
+    window._dhPreviewCtx.size = String(newSize || "a4").toLowerCase();
+    renderUnifiedBillPreview();
+  };
+
+  window.printCurrentPreviewBill = function() {
+    const ctx = window._dhPreviewCtx;
+    const sz = String(ctx.size || "a4").toLowerCase();
+    const innerHtml = buildFittedBillHtml(ctx);
+    const pageCss = getPaperPageCss(sz);
+    const htmlDoc = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${(ctx.data && ctx.data.billNo) || "DiGi HuB Bill"}</title>
+    <style>
+      ${pageCss}
+      * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+      body { color: #0f172a; background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      table { width: 100%; border-collapse: collapse; }
+      th, td { border-bottom: 1px solid #cbd5e1; padding: ${sz === "thermal" ? "4px 2px" : (sz === "a6" ? "5px 4px" : "7px 6px")}; }
+    </style></head><body>${innerHtml}</body></html>`;
+    const w = window.open("", "_blank", "width=850,height=680");
+    if (w) {
+      w.document.open();
+      w.document.write(htmlDoc);
+      w.document.close();
+      w.focus();
+      setTimeout(() => w.print(), 300);
+    }
+  };
+
+  window.downloadCurrentPreviewPDF = function() {
+    const ctx = window._dhPreviewCtx;
+    const d = ctx.data || {};
+    const sz = String(ctx.size || "a4").toLowerCase();
+    if (ctx.mode === "STOCK") {
+      if (typeof generateSupplierBillPDF === "function") {
+        generateSupplierBillPDF(d.party || "", d.billNo || "INV", d.dateStr || getTodayKey(), d.items || [], sz);
+      }
+    } else {
+      if (typeof generateInvoicePDF === "function") {
+        generateInvoicePDF({
+          customer: d.party || "Walk-in Customer",
+          mode: d.mode || "Cash",
+          size: sz,
+          items: d.items || [],
+          title: d.title || "INVOICE",
+          billNo: d.billNo,
+          billDate: d.dateStr || getTodayKey()
+        });
+      }
+    }
+  };
+
+  window.openBillPreviewModal = function() {
+    const itemsToShow = (typeof currentBillItems !== "undefined" ? currentBillItems : []).slice();
+    const pName = (document.getElementById("siName")?.value || "").trim();
+    const pQty = parseFloat(document.getElementById("siQty")?.value) || 0;
+    if (pName && pQty > 0) {
+      const pBuy = typeof getEffectiveUnitBuyPrice === "function" ? +getEffectiveUnitBuyPrice().toFixed(2) : (parseFloat(document.getElementById("siPurchasePrice")?.value) || 0);
+      const pSell = parseFloat(document.getElementById("siSellingPrice")?.value) || 0;
+      const gOn = !!document.getElementById("siGstToggle")?.checked;
+      const gRate = gOn ? (parseFloat(document.getElementById("siGstRateSelect")?.value) || 0) : 0;
+      itemsToShow.push({
+        name: pName,
+        qty: pQty, buy: pBuy, sell: pSell, gstEnabled: gOn, gstRate: gRate,
+        total: +(pQty * pBuy * (1 + gRate / 100)).toFixed(2)
+      });
+    }
+    const sup = (document.getElementById("siPartyName")?.value || "").trim() || "-";
+    const inv = (document.getElementById("siInvoiceNo")?.value || "").trim() || ("INV-" + Date.now().toString().slice(-4));
+    const dVal = document.getElementById("siDate")?.value || "";
+    const dateStr = dVal ? (typeof isoToDdmmyyyy === "function" ? isoToDdmmyyyy(dVal) : dVal) : getTodayKey();
+
+    window._dhPreviewCtx = {
+      mode: "STOCK",
+      size: window._dhPreviewCtx.size || "a4",
+      data: { title: "PURCHASE BILL", billNo: inv, dateStr, party: sup, items: itemsToShow }
+    };
+    renderUnifiedBillPreview();
+    document.getElementById("billPreviewModal").classList.add("open");
+  };
+
+  window.printSupplierLetterheadBill = function(supplier, invoiceNo, dateStr, items, optSize) {
+    const sz = optSize || (window._dhPreviewCtx && window._dhPreviewCtx.size) || "a4";
+    window._dhPreviewCtx = {
+      mode: "STOCK",
+      size: sz,
+      data: { title: "PURCHASE BILL", billNo: invoiceNo, dateStr, party: supplier || "-", items: items || [] }
+    };
+    window.printCurrentPreviewBill();
+  };
+
+  const _origGenSupPdf = window.generateSupplierBillPDF;
+  window.generateSupplierBillPDF = function(supplier, invoiceNo, dateStr, items, optSize) {
+    const sz = String(optSize || (window._dhPreviewCtx && window._dhPreviewCtx.size) || "a4").toLowerCase();
+    if (sz === "a4" && typeof _origGenSupPdf === "function") {
+      return _origGenSupPdf(supplier, invoiceNo, dateStr, items);
+    }
+    const mapped = (items || []).map(it => ({
+      name: it.name,
+      qty: Number(it.qty) || 0,
+      rate: Number(it.buy) || 0,
+      total: Number(it.total) || ((Number(it.qty) || 0) * (Number(it.buy) || 0))
+    }));
+    if (typeof generateInvoicePDF === "function") {
+      generateInvoicePDF({
+        customer: supplier || "Supplier",
+        mode: "Purchase",
+        size: sz,
+        items: mapped,
+        title: "PURCHASE BILL",
+        billNo: invoiceNo,
+        billDate: dateStr
+      });
+    }
+  };
+
+  window.previewEntryBillModal = function() {
+    let amount = parseFloat(document.getElementById("mAmount")?.value) || 0;
+    const gstOn = !!document.getElementById("gstMasterToggle")?.checked;
+    const gstPct = gstOn ? (parseFloat(document.getElementById("gstRateSelect")?.value) || 0) : 0;
+    if (gstOn && gstPct > 0) amount = +(amount + amount * gstPct / 100).toFixed(2);
+    if (amount <= 0) { alert("പ്രിവ്യൂ കാണാൻ ആദ്യം തുക നൽകുക!"); return; }
+    const rawNote = (document.getElementById("mNote")?.value || "").trim();
+    const dateVal = (document.getElementById("mDate")?.value || "").trim();
+    const dateStr = dateVal ? isoToDdmmyyyy(dateVal) : getTodayKey();
+    const size = document.getElementById("entryBillSize")?.value || "thermal";
+    const mode = typeof getFormattedPayMode === "function" ? getFormattedPayMode("entry") : "Cash";
+    window._dhPreviewCtx = {
+      mode: "CUSTOMER",
+      size,
+      data: {
+        title: "INVOICE",
+        billNo: "PREVIEW",
+        dateStr,
+        party: rawNote || "Walk-in Customer",
+        mode,
+        items: [{ name: activeEntryCat || "Service", qty: 1, rate: amount, total: amount }]
+      }
+    };
+    renderUnifiedBillPreview();
+    document.getElementById("billPreviewModal").classList.add("open");
+  };
+
+  window.previewCartBillModal = function() {
+    if (!Array.isArray(cartItems) || !cartItems.length) {
+      alert("പ്രിവ്യൂ കാണാൻ ആദ്യം ബില്ലിലേക്ക് സാധനങ്ങൾ ചേർക്കുക!");
+      return;
+    }
+    const cust = (document.getElementById("cartCustomer")?.value || document.getElementById("cartSupplier")?.value || "").trim() || "Walk-in Customer";
+    const invNo = (document.getElementById("cartInvoiceNo")?.value || "").trim() || "PREVIEW";
+    const dateVal = (document.getElementById("cartDate")?.value || "").trim();
+    const dateStr = dateVal ? isoToDdmmyyyy(dateVal) : getTodayKey();
+    const size = document.getElementById("cartBillSize")?.value || "thermal";
+    const mode = typeof getFormattedPayMode === "function" ? getFormattedPayMode("cart") : "Cash";
+    window._dhPreviewCtx = {
+      mode: "CUSTOMER",
+      size,
+      data: {
+        title: "INVOICE",
+        billNo: invNo,
+        dateStr,
+        party: cust,
+        mode,
+        items: cartItems.map(i => ({ name: i.name, qty: i.qty, rate: i.rate, total: i.total }))
+      }
+    };
+    renderUnifiedBillPreview();
+    document.getElementById("billPreviewModal").classList.add("open");
+  };
+
+  window.reprintSingleAccountBill = function(id) {
+    const a = (accounts || []).find(x => x.id === id);
+    if (!a) return;
+    window._dhPreviewCtx = {
+      mode: "CUSTOMER",
+      size: "thermal",
+      data: {
+        title: "INVOICE",
+        billNo: "DH-" + String(id).slice(-4),
+        dateStr: a.date || getTodayKey(),
+        party: a.note || "Walk-in Customer",
+        mode: a.mode || "Cash",
+        items: [{ name: a.cat || "Item", qty: 1, rate: Number(a.amount) || 0, total: Number(a.amount) || 0 }]
+      }
+    };
+    renderUnifiedBillPreview();
+    document.getElementById("billPreviewModal").classList.add("open");
+  };
+
+  const _origRenderAllV102 = window.renderAll;
+  if (typeof _origRenderAllV102 === "function") {
+    window.renderAll = function() {
+      _origRenderAllV102.apply(this, arguments);
+      try { window.renderAccountsPendingTabs(); } catch (_) {}
+    };
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => setTimeout(() => { try { window.renderAccountsPendingTabs(); } catch (_) {} }, 350));
+  } else {
+    setTimeout(() => { try { window.renderAccountsPendingTabs(); } catch (_) {} }, 350);
+  }
+})();
+</script>
+
+<!-- MODAL 21: 3D Pending Amount Choice Popup (Full Pending vs Partial Pending) -->
+<div class="modal-overlay" id="pendingChoiceModal">
+  <div class="modal-box pend-choice-3d-box">
+    <div class="modal-header" style="border-bottom-color: rgba(251,191,36,0.28);">
+      <h3 style="display:flex; align-items:center; gap:8px; margin:0; color:#fbbf24;">
+        <svg viewBox="0 0 64 64" width="28" height="28" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="pcCap" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="100%" stop-color="#b45309"/></linearGradient><linearGradient id="pcSand" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fde047"/><stop offset="100%" stop-color="#ea580c"/></linearGradient></defs><rect x="12" y="6" width="40" height="7" rx="3.5" fill="url(#pcCap)"/><rect x="12" y="51" width="40" height="7" rx="3.5" fill="url(#pcCap)"/><path d="M18 13 H46 C46 24, 37 29, 34 32 C37 35, 46 40, 46 51 H18 C18 40, 27 35, 30 32 C27 29, 18 24, 18 13 Z" fill="rgba(125,211,252,0.45)" stroke="#fff" stroke-width="1.6"/><path d="M23 19 H41 C40 24, 35 28, 32 30 C29 28, 24 24, 23 19 Z" fill="url(#pcSand)"/><path d="M21 49 C23 43, 29 39, 32 37 C35 39, 41 43, 43 49 Z" fill="url(#pcSand)"/></svg>
+        <span>പെൻഡിങ് തുക തിരഞ്ഞെടുക്കുക</span>
+      </h3>
+      <button type="button" class="close-btn" onclick="cancelPendingChoiceModal()">✕</button>
+    </div>
+
+    <div class="pend-choice-total-pill">
+      <span style="color:var(--text-muted); font-size:0.9rem;">ആകെ ബിൽ തുക (Total):</span>
+      <strong id="pcTotalDisplay" style="font-size:1.3rem; color:var(--income-bright);">₹0</strong>
+    </div>
+
+    <button type="button" class="pend-3d-full-btn" onclick="applyFullPendingChoice()">
+      <span>⏳ Full Pending (മുഴുവൻ തുകയും പെൻഡിങ്)</span>
+    </button>
+
+    <div class="pend-partial-3d-card">
+      <div style="font-weight:800; font-size:0.9rem; color:var(--primary); margin-bottom:10px;">
+        ✂️ അല്ലെങ്കിൽ കുറച്ച് പൈസ തന്നു / ബാക്കി പെൻഡിങ് (Partial):
+      </div>
+      <div class="form-grid" style="margin-bottom:10px;">
+        <div>
+          <label style="font-size:0.82rem;">💵 ഇപ്പോൾ തന്ന / കൊടുത്ത തുക (₹)</label>
+          <input type="text" inputmode="decimal" id="pcPaidInput" placeholder="" autocomplete="off" oninput="onPcPaidInput()" />
+        </div>
+        <div>
+          <label style="font-size:0.82rem;">⏳ ബാക്കി പെൻഡിങ് തുക (₹)</label>
+          <input type="text" inputmode="decimal" id="pcPendingInput" placeholder="" autocomplete="off" oninput="onPcPendingInput()" />
+        </div>
+      </div>
+      <div id="pcSplitSummary" style="font-size:0.82rem; color:var(--text-muted); display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:12px;">
+        <span>കണക്കിലേക്ക്: <strong id="pcSumPaid" style="color:var(--income-bright);">₹0</strong></span>
+        <span>പെൻഡിങ്: <strong id="pcSumPend" style="color:var(--warn);">₹0</strong></span>
+      </div>
+      <button type="button" class="pend-3d-apply-btn" onclick="applyPartialPendingChoice()">
+        ✅ ഇത്രയും തുക പെൻഡിങ് ആയി Apply ചെയ്യുക
+      </button>
+    </div>
+
+    <button type="button" class="btn-danger-outline" style="margin-top:4px;" onclick="cancelPendingChoiceModal()">
+      ❌ വേണ്ട (Paid ആക്കുക)
+    </button>
+  </div>
+</div>
+
+<script>
+(function initPendingChoicePopup() {
+  window._dhPendCfg = { entry: null, cart: null, partner: null, stock: null, cash: null };
+  let _pcActiveCtx = null;
+  let _pcActiveTotal = 0;
+
+  const CTX_CHK_MAP = {
+    entry: "mPendingToggle",
+    cart: "cartPendingToggle",
+    partner: "pPendingToggle",
+    stock: "siPendingToggle",
+    cash: "cmPendingToggle"
+  };
+
+  function getContextTotal(ctxKey) {
+    if (ctxKey === "entry") {
+      let amt = parseFloat(document.getElementById("mAmount")?.value) || 0;
+      const gstOn = !!document.getElementById("gstMasterToggle")?.checked;
+      const gstPct = gstOn ? (parseFloat(document.getElementById("gstRateSelect")?.value) || 0) : 0;
+      if (gstOn && gstPct > 0) amt = +(amt + amt * gstPct / 100).toFixed(2);
+      return amt;
+    }
+    if (ctxKey === "cart") {
+      return (Array.isArray(cartItems) ? cartItems : []).reduce((s, i) => s + (Number(i.total) || 0), 0);
+    }
+    if (ctxKey === "partner") {
+      return parseFloat(document.getElementById("pCharge")?.value) || parseFloat(document.getElementById("pCustAmt")?.value) || 0;
+    }
+    if (ctxKey === "stock") {
+      let tot = (typeof currentBillItems !== "undefined" && Array.isArray(currentBillItems))
+        ? currentBillItems.reduce((s, it) => s + (Number(it.total) || ((Number(it.qty) || 0) * (Number(it.buy) || 0))), 0)
+        : 0;
+      const pName = (document.getElementById("siName")?.value || "").trim();
+      const pQty = parseFloat(document.getElementById("siQty")?.value) || 0;
+      if (pName && pQty > 0) {
+        const pBuy = typeof getEffectiveUnitBuyPrice === "function" ? getEffectiveUnitBuyPrice() : (parseFloat(document.getElementById("siPurchasePrice")?.value) || 0);
+        const gOn = !!document.getElementById("siGstToggle")?.checked;
+        const gRate = gOn ? (parseFloat(document.getElementById("siGstRateSelect")?.value) || 0) : 0;
+        tot += pQty * pBuy * (1 + gRate / 100);
+      }
+      return +tot.toFixed(2);
+    }
+    if (ctxKey === "cash") {
+      return parseFloat(document.getElementById("cmAmount")?.value) || 0;
+    }
+    return 0;
+  }
+
+  function updatePendingBtnVisual(ctxKey, chk) {
+    if (!chk) return;
+    const lbl = chk.closest(".pending-3d-btn");
+    if (!lbl) return;
+    lbl.classList.toggle("is-pending", !!chk.checked);
+    const txt = lbl.querySelector(".p3d-txt");
+    if (!txt) return;
+    const cfg = window._dhPendCfg[ctxKey];
+    if (!chk.checked) {
+      txt.textContent = "Pending";
+    } else if (cfg && cfg.mode === "PARTIAL" && cfg.pending > 0) {
+      txt.textContent = `Pend: ${formatINR(cfg.pending)}`;
+    } else {
+      txt.textContent = "Full Pending";
+    }
+  }
+
+  function refreshPcSummary() {
+    const paid = parseFloat(document.getElementById("pcPaidInput")?.value) || 0;
+    const pend = parseFloat(document.getElementById("pcPendingInput")?.value) || 0;
+    const sp = document.getElementById("pcSumPaid");
+    const se = document.getElementById("pcSumPend");
+    if (sp) sp.textContent = formatINR(paid);
+    if (se) se.textContent = formatINR(pend);
+  }
+
+  window.onPendingToggleClick = function(ctxKey, chk) {
+    if (!chk) return;
+    if (!chk.checked) {
+      window._dhPendCfg[ctxKey] = null;
+      if (ctxKey === "partner" && typeof setPartnerPayStatus === "function") setPartnerPayStatus("PAID");
+      updatePendingBtnVisual(ctxKey, chk);
+      return;
+    }
+    _pcActiveCtx = ctxKey;
+    _pcActiveTotal = getContextTotal(ctxKey);
+    const totEl = document.getElementById("pcTotalDisplay");
+    if (totEl) totEl.textContent = formatINR(_pcActiveTotal);
+    const paidInp = document.getElementById("pcPaidInput");
+    const pendInp = document.getElementById("pcPendingInput");
+    if (paidInp) paidInp.value = "";
+    if (pendInp) pendInp.value = "";
+    refreshPcSummary();
+    document.getElementById("pendingChoiceModal").classList.add("open");
+    setTimeout(() => { if (paidInp) paidInp.focus(); }, 100);
+  };
+
+  window.onPcPaidInput = function() {
+    const paid = parseFloat(document.getElementById("pcPaidInput")?.value) || 0;
+    const pendInp = document.getElementById("pcPendingInput");
+    if (_pcActiveTotal > 0 && pendInp) {
+      const rem = Math.max(0, +(_pcActiveTotal - paid).toFixed(2));
+      pendInp.value = rem > 0 ? rem : "";
+    }
+    refreshPcSummary();
+  };
+
+  window.onPcPendingInput = function() {
+    const pend = parseFloat(document.getElementById("pcPendingInput")?.value) || 0;
+    const paidInp = document.getElementById("pcPaidInput");
+    if (_pcActiveTotal > 0 && paidInp) {
+      const paid = Math.max(0, +(_pcActiveTotal - pend).toFixed(2));
+      paidInp.value = paid > 0 ? paid : "";
+    }
+    refreshPcSummary();
+  };
+
+  window.applyFullPendingChoice = function() {
+    if (!_pcActiveCtx) return;
+    window._dhPendCfg[_pcActiveCtx] = { mode: "FULL", paid: 0, pending: _pcActiveTotal, total: _pcActiveTotal };
+    const chk = document.getElementById(CTX_CHK_MAP[_pcActiveCtx]);
+    if (chk) {
+      chk.checked = true;
+      updatePendingBtnVisual(_pcActiveCtx, chk);
+    }
+    closeModal("pendingChoiceModal");
+  };
+
+  window.applyPartialPendingChoice = function() {
+    if (!_pcActiveCtx) return;
+    const paid = parseFloat(document.getElementById("pcPaidInput")?.value) || 0;
+    const pend = parseFloat(document.getElementById("pcPendingInput")?.value) || 0;
+    if (pend <= 0) {
+      alert("പെൻഡിങ് തുക നൽകുക അല്ലെങ്കിൽ 'Full Pending' ക്ലിക്ക് ചെയ്യുക!");
+      return;
+    }
+    if (paid <= 0) {
+      window.applyFullPendingChoice();
+      return;
+    }
+    window._dhPendCfg[_pcActiveCtx] = {
+      mode: "PARTIAL",
+      paid: +paid.toFixed(2),
+      pending: +pend.toFixed(2),
+      total: _pcActiveTotal || +(paid + pend).toFixed(2)
+    };
+    const chk = document.getElementById(CTX_CHK_MAP[_pcActiveCtx]);
+    if (chk) {
+      chk.checked = true;
+      updatePendingBtnVisual(_pcActiveCtx, chk);
+    }
+    closeModal("pendingChoiceModal");
+  };
+
+  window.cancelPendingChoiceModal = function() {
+    if (_pcActiveCtx) {
+      window._dhPendCfg[_pcActiveCtx] = null;
+      const chk = document.getElementById(CTX_CHK_MAP[_pcActiveCtx]);
+      if (chk) {
+        chk.checked = false;
+        updatePendingBtnVisual(_pcActiveCtx, chk);
+      }
+      if (_pcActiveCtx === "partner" && typeof setPartnerPayStatus === "function") {
+        setPartnerPayStatus("PAID");
+      }
+    }
+    closeModal("pendingChoiceModal");
+  };
+})();
+</script>
 </body>
 </html>
