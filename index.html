@@ -1104,6 +1104,7 @@
       <div class="panel-title">
         <span id="partnerPanelTitle" style="color: var(--primary);">🤝 Akshaya</span>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn-secondary" id="partnerDefaultDirBtn" onclick="toggleActivePartnerDefaultDir()" style="border-color:var(--accent-green); color:var(--accent-green);" title="ഈ പാർട്ണർക്ക് എപ്പോഴും തുറക്കേണ്ട ഡിഫോൾട്ട് രീതി (Work Given / Work Received) മാറ്റുക">⭐ Default: ⬆️ Given</button>
           <button class="btn-secondary" onclick="renameActivePartner()">✏️ Rename</button>
           <button class="btn-secondary" onclick="deleteActivePartner()" style="color:var(--expense-bright);">🗑️ Delete Partner</button>
         </div>
@@ -1839,12 +1840,17 @@
       <button class="close-btn" onclick="closeModal('partnerEntryModal')">✕</button>
     </div>
 
-    <div class="toggle-row">
+    <div class="toggle-row" style="margin-bottom:8px;">
       <button type="button" class="mode-btn active-red" id="pmModeGiven" onclick="setPartnerDir('GIVEN')">
         <span class="arrow-red">⬆️</span> Work Given (കൊടുത്തത്)
       </button>
       <button type="button" class="mode-btn" id="pmModeReceived" onclick="setPartnerDir('RECEIVED')">
         <span class="arrow-green">⬇️</span> Work Received (കിട്ടിയത്)
+      </button>
+    </div>
+    <div style="display:flex; justify-content:flex-end; margin-bottom:12px;">
+      <button type="button" class="btn-secondary" id="pmSaveDefaultDirBtn" onclick="saveCurrentDirAsPartnerDefault()" style="padding:5px 11px; font-size:0.78rem; border-color:var(--accent-green); color:var(--accent-green);">
+        ⭐ ഈ പാർട്ണർക്ക് ഇത് Default ആക്കുക
       </button>
     </div>
 
@@ -3134,14 +3140,35 @@
     localStorage.setItem("digi_partner_services_v1", JSON.stringify(partnerServices));
   }
 
-  function openPartnerEntryModal(partnerId, defaultDir = "GIVEN") {
+  function toggleActivePartnerDefaultDir() {
+    const p = partners.find(x => x.id === activePartnerId);
+    if (!p) return;
+    p.defaultDir = (p.defaultDir === "RECEIVED") ? "GIVEN" : "RECEIVED";
+    savePartnerStorage();
+    renderAll();
+    syncToGoogle();
+  }
+
+  function saveCurrentDirAsPartnerDefault() {
+    const p = partners.find(x => x.id === activePartnerId);
+    if (!p) return;
+    p.defaultDir = partnerDir;
+    savePartnerStorage();
+    renderAll();
+    syncToGoogle();
+    const lbl = partnerDir === "RECEIVED" ? "⬇️ Work Received" : "⬆️ Work Given";
+    alert(`✅ "${p.name}" പാർട്ണർക്ക് ${lbl} ഡിഫോൾട്ട് ആയി സേവ് ചെയ്തു!`);
+  }
+
+  function openPartnerEntryModal(partnerId, defaultDir) {
     editingPartnerTxnId = null;
     activePartnerId = partnerId;
     const p = partners.find(x => x.id === activePartnerId);
+    const resolvedDir = defaultDir || (p && p.defaultDir) || "GIVEN";
     document.getElementById("partnerModalTitle").textContent = `🤝 ${p ? p.name : 'Partner'} Entry`;
     document.getElementById("partnerTxnForm").reset();
     document.getElementById("pDate").value = ddmmyyyyToIso(getTodayKey());
-    setPartnerDir(defaultDir);
+    setPartnerDir(resolvedDir);
     setPayModeUI("partner", "Cash");
     setPartnerPayStatus("PAID");
     calcPartnerEntry();
@@ -3206,7 +3233,7 @@
     partnerDir = dir;
     document.getElementById("pmModeGiven").className = "mode-btn" + (dir === "GIVEN" ? " active-red" : "");
     document.getElementById("pmModeReceived").className = "mode-btn" + (dir === "RECEIVED" ? " active-green" : "");
-    document.getElementById("pAmtLabel").textContent = dir === "GIVEN" ? "Customer Paid (₹)" : "Total Bill / Received (₹)";
+    document.getElementById("pAmtLabel").textContent = dir === "GIVEN" ? "Customer Paid (₹)" : "Total Bill (₹)";
     calcPartnerEntry();
   }
 
@@ -3272,9 +3299,10 @@
     const profit = amt - charge;
     partnerServices[workName] = { charge };
 
+    const effAmt = charge > 0 ? charge : amt;
     const pPaidAmt = (partnerPayStatus === "PENDING" && window._dhPendCfg && window._dhPendCfg.partner && window._dhPendCfg.partner.mode === "PARTIAL")
-      ? Math.min(charge, Number(window._dhPendCfg.partner.paid) || 0)
-      : (partnerPayStatus === "PAID" ? charge : 0);
+      ? Math.min(effAmt, Number(window._dhPendCfg.partner.paid) || 0)
+      : (partnerPayStatus === "PAID" ? effAmt : 0);
 
     if (editingPartnerTxnId !== null) {
       const existing = partnerTxns.find(x => String(x.id) === String(editingPartnerTxnId));
@@ -3380,6 +3408,13 @@
     return Number(t.charge !== undefined ? t.charge : (t.partnerTotal || 0));
   }
 
+  // Returns the effective bill/receivable/payable amount for a Partner entry:
+  // If Partner Charge > 0, use Partner Charge; otherwise fall back to Total Bill (t.amt).
+  function getPartnerEffectiveAmt(t) {
+    const chg = getPartnerEffectiveAmt(t);
+    return chg > 0 ? chg : (Number(t.amt) || 0);
+  }
+
   function getFilteredPartnerTxns(overrideDir = null) {
     const f = overrideDir || (document.getElementById("pFilterType")?.value || "ALL");
     const q = (document.getElementById("pSearch")?.value || "").trim().toLowerCase();
@@ -3406,14 +3441,16 @@
       const pending = partnerTxns
         .filter(t => t.partnerId === p.id && t.status === "PENDING")
         .reduce((s, t) => {
-          const chg = getPartnerChargeVal(t);
-          return s + (t.type === "GIVEN" ? -chg : chg);
+          const eff = getPartnerEffectiveAmt(t);
+          const rem = Math.max(0, eff - (Number(t.paidAmount) || 0));
+          return s + (t.type === "GIVEN" ? -rem : rem);
         }, 0);
       const tag = pending === 0 ? "Settled" : (pending > 0 ? `⬇️ Get ${formatINR(pending)}` : `⬆️ Pay ${formatINR(Math.abs(pending))}`);
+      const defBadge = p.defaultDir === "RECEIVED" ? "⬇️" : "⬆️";
       return `
-        <button class="service-card card-partner" onclick="openPartnerEntryModal('${p.id}', 'GIVEN')">
+        <button class="service-card card-partner" onclick="openPartnerEntryModal('${p.id}')">
           <span class="card-icon">🤝</span>
-          <span>${p.name}</span>
+          <span>${p.name} <small style="opacity:0.75;">${defBadge}</small></span>
           <span class="profit-tag">${tag}</span>
         </button>`;
     }).join("") +
@@ -3426,6 +3463,11 @@
     if (!partners.some(p => p.id === activePartnerId) && partners.length) activePartnerId = partners[0].id;
     const cur = partners.find(p => p.id === activePartnerId);
     document.getElementById("partnerPanelTitle").textContent = cur ? `🤝 ${cur.name}` : "🤝 Partner Ledger";
+    const defBtn = document.getElementById("partnerDefaultDirBtn");
+    if (defBtn && cur) {
+      const isRecv = cur.defaultDir === "RECEIVED";
+      defBtn.textContent = isRecv ? "⭐ Default: ⬇️ Received" : "⭐ Default: ⬆️ Given";
+    }
 
     document.getElementById("partnerBar").innerHTML =
       partners.map(p => `<button class="partner-chip ${p.id === activePartnerId ? 'active' : ''}" onclick="activePartnerId='${p.id}'; renderPartnerSection();">${p.name}</button>`).join("") +
@@ -3439,13 +3481,16 @@
     let givenSum = 0, recSum = 0, profSum = 0, pendingNet = 0;
 
     allForPartner.forEach(t => {
-      const chg = getPartnerChargeVal(t);
+      const chg = getPartnerEffectiveAmt(t);
+      const eff = getPartnerEffectiveAmt(t);
       const prof = Number(t.amt || 0) - chg;
-      if (t.type === "GIVEN") givenSum += chg;
-      else recSum += chg;
-      profSum += prof;
+      if (t.type === "GIVEN") givenSum += eff;
+      else recSum += eff;
       if (t.status === "PENDING") {
-        pendingNet += (t.type === "GIVEN" ? -chg : chg);
+        const rem = Math.max(0, eff - (Number(t.paidAmount) || 0));
+        pendingNet += (t.type === "GIVEN" ? -rem : rem);
+      } else {
+        profSum += prof;
       }
     });
 
@@ -3460,8 +3505,11 @@
 
     const list = getFilteredPartnerTxns().slice().sort(sortEntriesNewestFirst);
     document.getElementById("partnerTableBody").innerHTML = list.map(t => {
-      const chg = getPartnerChargeVal(t);
+      const chg = getPartnerEffectiveAmt(t);
+      const eff = getPartnerEffectiveAmt(t);
       const prof = Number(t.amt || 0) - chg;
+      const isPend = t.status === "PENDING";
+      const rem = isPend ? Math.max(0, eff - (Number(t.paidAmount) || 0)) : 0;
       return `
       <tr>
         <td><input type="checkbox" class="p-row-chk" value="${t.id}" /></td>
@@ -3473,7 +3521,7 @@
         <td style="color:var(--text-muted)">${t.desc || "-"}</td>
         <td>${formatINR(t.amt)}</td>
         <td><strong style="color:${t.type === 'GIVEN' ? 'var(--expense-bright)' : 'var(--income-bright)'}">${formatINR(chg)}</strong></td>
-        <td style="color:var(--primary); font-weight:700;">${formatINR(prof)}</td>
+        <td style="color:${isPend ? 'var(--warn)' : 'var(--primary)'}; font-weight:700;">${isPend ? `⏳ ${formatINR(rem)}` : formatINR(prof)}</td>
         <td>${t.mode || "Cash"}</td>
         <td>
           <span class="badge badge-click ${t.status === 'PAID' ? 'badge-in' : 'badge-warn'}" onclick="togglePartnerTxnStatus(${t.id})" title="Click to toggle Paid/Pending">
@@ -3576,7 +3624,7 @@
     if (modeType === "GIVEN" || modeType === "RECEIVED") {
       let totalPartnerCharge = 0;
       const body = list.map((t, i) => {
-        const chg = getPartnerChargeVal(t);
+        const chg = getPartnerEffectiveAmt(t);
         totalPartnerCharge += chg;
         return [i + 1, t.date, t.custName, t.custPhone || "-", t.workName, `Rs. ${chg.toFixed(2)}`];
       });
@@ -3600,7 +3648,7 @@
     } else {
       let totalGiven = 0, totalRecv = 0;
       const body = list.map((t, i) => {
-        const chg = getPartnerChargeVal(t);
+        const chg = getPartnerEffectiveAmt(t);
         if (t.type === "GIVEN") totalGiven += chg;
         else totalRecv += chg;
         return [i + 1, t.date, t.type === "GIVEN" ? "Given" : "Recv", t.custName, t.workName, `Rs. ${chg.toFixed(2)}`];
@@ -3651,7 +3699,7 @@
       ["#", "Date", "Type", "Customer Name", "Ref / Phone", "Work / Service", "Description", "Partner Charge", "Status"]
     ];
     list.forEach((t, i) => {
-      const chg = getPartnerChargeVal(t);
+      const chg = getPartnerEffectiveAmt(t);
       if (t.type === "GIVEN") totalGiven += chg;
       else totalRecv += chg;
       rows.push([
@@ -12836,7 +12884,7 @@ window.openOcrBatchModal = function() { dhWizOpen(0); };
       if (t.status !== "PENDING") return;
       const pObj = (partners || []).find(p => p.id === t.partnerId);
       const pName = pObj ? pObj.name : "Partner";
-      const chg = typeof getPartnerChargeVal === "function" ? getPartnerChargeVal(t) : Number(t.charge || t.partnerTotal || 0);
+      const chg = typeof getPartnerEffectiveAmt === "function" ? getPartnerEffectiveAmt(t) : (Number(t.charge || t.partnerTotal || 0) || Number(t.amt || 0));
       const paid = Number(t.paidAmount) || 0;
       const rem = Math.max(0, chg - paid);
       if (t.type === "RECEIVED") pendIn += rem;
@@ -13001,7 +13049,7 @@ window.openOcrBatchModal = function() { dhWizOpen(0); };
       const t = partnerTxns.find(x => String(x.id) === String(id));
       if (!t) return;
       title = `${t.custName} — ${t.workName}`;
-      orig = typeof getPartnerChargeVal === "function" ? getPartnerChargeVal(t) : Number(t.charge || 0);
+      orig = typeof getPartnerEffectiveAmt === "function" ? getPartnerEffectiveAmt(t) : (Number(t.charge || 0) || Number(t.amt || 0));
       paid = Number(t.paidAmount) || 0;
       rem = Math.max(0, orig - paid);
       mode = String(t.mode || "Cash").startsWith("QR") ? "QR" : "Cash";
@@ -13131,7 +13179,7 @@ window.openOcrBatchModal = function() { dhWizOpen(0); };
     } else {
       const t = partnerTxns.find(x => String(x.id) === String(id));
       if (!t) return;
-      const orig = typeof getPartnerChargeVal === "function" ? getPartnerChargeVal(t) : Number(t.charge || 0);
+      const orig = typeof getPartnerEffectiveAmt === "function" ? getPartnerEffectiveAmt(t) : (Number(t.charge || 0) || Number(t.amt || 0));
       const prevPaid = Number(t.paidAmount) || 0;
       t.paidAmount = +(prevPaid + payAmt).toFixed(2);
       t.desc = `${t.desc ? t.desc + " | " : ""}Paid ₹${payAmt} (${dateKey})`;
@@ -13206,7 +13254,7 @@ window.openOcrBatchModal = function() { dhWizOpen(0); };
       if (t.status !== "PENDING") return;
       const pObj = (partners || []).find(p => p.id === t.partnerId);
       const pName = pObj ? pObj.name : "Partner";
-      const chg = typeof getPartnerChargeVal === "function" ? getPartnerChargeVal(t) : Number(t.charge || t.partnerTotal || 0);
+      const chg = typeof getPartnerEffectiveAmt === "function" ? getPartnerEffectiveAmt(t) : (Number(t.charge || t.partnerTotal || 0) || Number(t.amt || 0));
       const paid = Number(t.paidAmount) || 0;
       const rem = Math.max(0, chg - paid);
       const row = {
@@ -14204,7 +14252,7 @@ window.openOcrBatchModal = function() { dhWizOpen(0); };
       const dKey = typeof normalizeDateKey === "function" ? normalizeDateKey(t.date) : String(t.date || "");
       if (dKey !== targetKey) return;
       if (t.status === "PENDING") {
-        const chg = typeof getPartnerChargeVal === "function" ? getPartnerChargeVal(t) : (Number(t.charge) || 0);
+        const chg = typeof getPartnerEffectiveAmt === "function" ? getPartnerEffectiveAmt(t) : (Number(t.charge) || Number(t.amt) || 0);
         const paid = Number(t.paidAmount) || 0;
         dayPending += Math.max(0, chg - paid);
       }

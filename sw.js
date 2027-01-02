@@ -1,4 +1,4 @@
-const CACHE_NAME = "digihub-v109-pending-confirm-popup";
+const CACHE_NAME = "digihub-v110-partner-pending-default-dir";
 const ASSETS = ["./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(ASSETS)).catch(() => {}));

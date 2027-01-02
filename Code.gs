@@ -368,7 +368,7 @@ function doPost(e) {
 
     const mergedPartners = mergeArraysById(readSheetAsJson(ss, "Partners"), body.partners);
     if (Array.isArray(body.partners)) {
-      writeJsonToSheet(ss, "Partners", ["id", "name"], mergedPartners);
+      writeJsonToSheet(ss, "Partners", ["id", "name", "defaultDir"], mergedPartners);
     }
 
     const mergedPartnerTxns = mergeArraysById(readSheetAsJson(ss, "PartnerTxns"), body.partnerTxns);
